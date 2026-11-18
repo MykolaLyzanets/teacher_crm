@@ -156,6 +156,7 @@ module Teachers
 
     def senior_teacher_enabled?
       return false if !actor&.owner?
+      return false if !params.key?(:senior_teacher)
 
       ActiveModel::Type::Boolean.new.cast(params[:senior_teacher])
     end
