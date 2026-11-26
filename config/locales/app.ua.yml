@@ -171,7 +171,7 @@ ua:
       updated: "%{name} успішно оновлено."
       deleted: "%{name} успішно видалено."
       archived: "%{name} переміщено в архів."
-      invite_sent: "Запрошення в портал надіслано для %{name}."
+      invite_sent: "Запрошення в портал надіслано. Учень: %{name}."
       send_invite: Запросити в портал учня
       resend_invite: Надіслати запрошення в портал ще раз
       invite_hint: Надсилає лист із посиланням, щоб встановити пароль і увійти в портал учня.
@@ -412,13 +412,13 @@ ua:
       adjust_balance: Скоригувати баланс
       balance_low_hint: "Не вистачає на наступний урок (%{amount})"
       balance_covers_lessons:
-        one: Вистачає на 1 урок
+        one: Вистачає на %{count} урок
         few: Вистачає на %{count} уроки
         many: Вистачає на %{count} уроків
         other: Вистачає на %{count} уроків
       balance_not_applied: Не застосовано
       pending_awaiting_confirmation:
-        one: 1 очікує підтвердження
+        one: "%{count} очікує підтвердження"
         few: "%{count} очікують підтвердження"
         many: "%{count} очікують підтвердження"
         other: "%{count} очікують підтвердження"
@@ -600,7 +600,7 @@ ua:
       reschedule_teacher_absent_warning: Цього викладача позначено відсутнім у цей день.
       reschedule_teacher_booked: Викладач уже зайнятий у цей час.
       reschedule_teacher_booked_warning: "Час перетинається з іншим уроком (%{range})."
-      reschedule_student_conflict: "Конфлікт розкладу для %{name}: %{range}."
+      reschedule_student_conflict: "Конфлікт розкладу. Учень: %{name}. %{range}."
       reschedule_outside_availability: Обраний час поза доступністю викладача.
       reschedule_outside_availability_warning: Час поза тижневою доступністю викладача.
       reschedule_teacher_available: Викладач доступний.
@@ -912,7 +912,7 @@ ua:
       remove_confirm_title: Зняти призначення викладача?
       remove_confirm_text: Учень стане без викладача. Існуючі уроки не зміняться.
       removing: Знімаємо…
-      removed_toast: "Знято призначення для %{name}."
+      removed_toast: "Призначення знято: %{name}."
       assigned_toast: "Призначено учнів (%{count}) до %{name}."
       assign_dialog_title: Призначити учнів
       assign_dialog_text: Оберіть учнів для цього викладача.
@@ -938,7 +938,7 @@ ua:
       meeting_placeholder: "https://meet.example.com/…"
       max_lessons_placeholder: Необовʼязково
       select_students: Оберіть учнів
-      remove_for: "Зняти призначення для %{name}"
+      remove_for: "Зняти призначення: %{name}"
       enter_first_name: Введіть імʼя.
       enter_last_name: Введіть прізвище.
       enter_email: Введіть коректну email-адресу.
@@ -1000,6 +1000,8 @@ ua:
       end: Кінець
       start_time: Початок
       end_time: Кінець
+      end_before_start: Кінець має бути пізніше початку.
+      past_time: Обраний час уже минув. Урок усе одно можна створити.
       subject: Предмет / курс
       select_subject: Оберіть предмет або курс
       subject_need_teacher: Спочатку оберіть викладача, щоб вибрати предмет.
@@ -1010,6 +1012,7 @@ ua:
       select_lesson: Оберіть урок
       select_teacher_first: Спочатку оберіть викладача.
       lesson_empty: Для цього викладача не налаштовано уроків.
+      setup_lessons: Налаштувати уроки
       manage_lessons: Керувати уроками та цінами
       students: Учень(і)
       browse: Обрати
@@ -1048,9 +1051,14 @@ ua:
       override_reason: Причина винятку
       override_reason_placeholder: Додайте причину, чому створюєте урок попри конфлікт.
       repeat_conflict_hint: "Буде створено %{count} уроків. Перевірте конфлікти перед продовженням."
-      repeat_weekly_summary: "Повторюється щотижня (%{count} уроків) до %{until}."
-      repeat_biweekly_summary: "Повторюється щодва тижні (%{count} уроків)."
-      repeat_custom_summary: "Повторюється у %{days} (%{count} уроків) до %{until}."
+      repeat_lesson_word:
+        one: урок
+        few: уроки
+        many: уроків
+        other: уроків
+      repeat_weekly_summary: "Повторюється щотижня (%{count} %{lessons}) до %{until}."
+      repeat_biweekly_summary: "Повторюється щодва тижні (%{count} %{lessons})."
+      repeat_custom_summary: "Повторюється у %{days} (%{count} %{lessons}) до %{until}."
       repeat_custom_days_fallback: вибрані дні
       lesson_price: Ціна уроку
       currency: Валюта
@@ -1086,6 +1094,7 @@ ua:
       date_time: Дата і час
       details: Деталі
       meeting_link: Посилання на зустріч
+      meeting_link_invalid: Посилання має починатися з http:// або https://
       place: Місце / адреса
       place_placeholder: Студія, клас або адреса
       repeat_settings: Повторення
@@ -1131,6 +1140,19 @@ ua:
         october: Жовтень
         november: Листопад
         december: Грудень
+      months_genitive:
+        january: січня
+        february: лютого
+        march: березня
+        april: квітня
+        may: травня
+        june: червня
+        july: липня
+        august: серпня
+        september: вересня
+        october: жовтня
+        november: листопада
+        december: грудня
       months_short:
         jan: Січ
         feb: Лют
@@ -1179,6 +1201,17 @@ ua:
       filter_payments: Оплати
       filter_students: Учні
       attention_empty: Усе під контролем. Немає пунктів, що потребують уваги.
+      attention_debt_title: "%{name} має борг"
+      attention_debt_badge: Борг
+      attention_low_title: "%{name}: може не вистачити на наступний урок"
+      attention_low_badge: Низький баланс
+      attention_view_balance: Переглянути баланс учня
+      attention_payment_title: Оплата очікує підтвердження
+      attention_payment_badge: Очікує
+      attention_confirm: Підтвердити
+      attention_payout_title: "Залишок виплати: %{name}"
+      attention_payout_badge: До виплати
+      attention_record_payout: Записати виплату
       confirm: Підтвердити
       reject: Відхилити
       payment_confirmed: Оплату підтверджено.
@@ -1199,12 +1232,12 @@ ua:
         one: "%{count} урок сьогодні"
         few: "%{count} уроки сьогодні"
         many: "%{count} уроків сьогодні"
-        other: "%{count} уроку сьогодні"
+        other: "%{count} уроків сьогодні"
       hours_count:
         one: "%{count} година викладання"
         few: "%{count} години викладання"
         many: "%{count} годин викладання"
-        other: "%{count} години викладання"
+        other: "%{count} годин викладання"
       next_at: "наступний о %{time}"
       availability:
         teaching_now: Зараз викладає
@@ -1448,9 +1481,9 @@ ua:
       title: Домашні
       subtitle: Відстежуйте завдання та перевіряйте роботи учнів.
       add: Додати домашнє
-      add_desc: Створіть завдання для %{name} на основі цього уроку.
+      add_desc: "Створіть завдання на основі цього уроку. Учень: %{name}."
       edit_title: Редагувати домашнє
-      edit_desc: Оновіть завдання для %{name}.
+      edit_desc: "Оновіть завдання. Учень: %{name}."
       assign: Призначити домашнє
       save: Зберегти зміни
       view: Переглянути

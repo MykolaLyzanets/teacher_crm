@@ -6,21 +6,28 @@ section.students-page__card#lesson-pricing
   .sp-pricing data-controller="student-lesson-pricing" data-student-lesson-pricing-initial-value=initial.to_json data-student-lesson-pricing-catalog-url-value=catalog_subjects_path data-student-lesson-pricing-currency-value="UAH" data-student-lesson-pricing-i18n-value=app_i18n_json('app.students.lesson_prices_form', 'app.students', 'app.common')
     input type="hidden" name="lesson_pricing" value=initial.to_json data-student-lesson-pricing-target="payload"
 
-    span.students-page__admin-chip
-      = icon_tag 'lock', size: 14
-      = t('app.students.lesson_prices_form.admin_only')
+    - if !current_workspace&.individual?
+      span.students-page__admin-chip
+        = icon_tag 'lock', size: 14
+        = t('app.students.lesson_prices_form.admin_only')
 
-    .students-page__fields.sp-pricing__add
+    .sp-pricing__setup hidden="hidden" data-student-lesson-pricing-target="setup"
+      p.sp-pricing__setup-row
+        = icon_tag 'alert-triangle', size: 16
+        span = t('app.calendar.lesson_empty')
+      = link_to t('app.calendar.setup_lessons'), settings_lesson_types_path, class: 'sp-pricing__setup-link', data: { turbo_frame: '_top' }
+
+    .students-page__fields.sp-pricing__add data-student-lesson-pricing-target="addForm"
       label.students-page__field
         span = t('app.students.lesson_prices_form.add_label')
         select data-student-lesson-pricing-target="typeSelect" data-action="change->student-lesson-pricing#prefillDraftPrice"
       label.students-page__field
         span = t('app.students.lesson_prices_form.price_label')
         .students-page__affix-input
-          span.students-page__affix-prefix UAH
-          input type="text" inputmode="decimal" placeholder="0" data-student-lesson-pricing-target="priceInput"
+          span.students-page__affix-prefix ₴
+          input type="text" inputmode="numeric" placeholder="0" data-student-lesson-pricing-target="priceInput" data-action="input->student-lesson-pricing#onPriceInput"
       .sp-pricing__add-action
-        button.students-page__olive-btn type="button" data-slp-add=true
+        button.students-page__olive-btn type="button" data-action="click->student-lesson-pricing#addRow"
           = icon_tag 'plus', size: 16
           span = t('app.students.lesson_prices_form.add_btn')
 
@@ -28,5 +35,6 @@ section.students-page__card#lesson-pricing
 
     p.sp-pricing__empty data-student-lesson-pricing-target="empty" hidden=(initial.any? ? true : nil)
       = t('app.students.lesson_prices_form.empty')
+      =< link_to t('app.calendar.setup_lessons'), settings_lesson_types_path, class: 'sp-pricing__setup-link', data: { turbo_frame: '_top' }
 
     ul.sp-pricing__list data-student-lesson-pricing-target="list" hidden=(initial.any? ? nil : true)

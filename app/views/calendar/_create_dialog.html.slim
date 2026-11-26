@@ -56,7 +56,7 @@
           p.calendar-page__notice-row
             = icon_tag 'alert-triangle', size: 16
             span = t('app.calendar.lesson_empty')
-          a.calendar-page__notice-link href=teachers_path hidden="hidden" data-turbo-frame="_top" data-calendar-target="manageLessonsLink" = t('app.calendar.manage_lessons')
+          a.calendar-page__notice-link href=lesson_setup_path(teacher_id) hidden=(lesson_setup_path(teacher_id).blank?) data-turbo-frame="_top" data-calendar-target="manageLessonsLink" = t('app.calendar.setup_lessons')
         select hidden="hidden" data-calendar-target="draftSubject" data-action="change->calendar#onSubjectChange"
           option value="" = t('app.calendar.select_lesson')
 
@@ -133,7 +133,9 @@
           span
             = t('app.calendar.end_time')
             abbr.calendar-page__req title="required" *
-          input type="time" value=end_value data-calendar-target="draftEnd" data-action="change->calendar#syncDrawerFields"
+          input type="time" value=end_value data-calendar-target="draftEnd" data-action="change->calendar#syncDrawerFields" aria-describedby="lesson-time-error"
+      p#lesson-time-error.calendar-page__form-error hidden="hidden" data-calendar-target="timeError" role="alert"
+      p.calendar-page__notice hidden="hidden" data-calendar-target="pastWarning" role="status"
       p.calendar-page__timezone
         = icon_tag 'clock', size: 16
         span data-calendar-target="timezoneLabel" = "#{t('app.calendar.workspace_timezone')}: #{@workspace_timezone.to_s.tr('_', ' ')}"
@@ -173,7 +175,8 @@
             span.calendar-page__optional = t('app.calendar.optional')
           .calendar-page__icon-input
             = icon_tag 'video', size: 18
-            input type="url" placeholder=t('app.teachers.meeting_placeholder') data-calendar-target="draftMeeting" data-action="change->calendar#syncDrawerFields"
+            input type="url" placeholder=t('app.teachers.meeting_placeholder') data-calendar-target="draftMeeting" data-action="input->calendar#syncDrawerFields" aria-describedby="lesson-meeting-error"
+          p#lesson-meeting-error.calendar-page__form-error hidden="hidden" data-calendar-target="meetingError" role="alert"
         label.calendar-page__field data-calendar-target="placeField" hidden="hidden"
           span
             = t('app.calendar.place')

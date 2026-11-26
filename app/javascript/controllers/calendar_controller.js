@@ -66,6 +66,8 @@ export default class extends Controller {
     "draftDate",
     "draftStart",
     "draftEnd",
+    "timeError",
+    "pastWarning",
     "draftType",
     "draftLessonType",
     "lessonTypeHint",
@@ -74,6 +76,7 @@ export default class extends Controller {
     "lessonTypeChanged",
     "draftLocation",
     "draftMeeting",
+    "meetingError",
     "draftPlace",
     "draftRepeat",
     "draftRepeatEnd",
@@ -168,13 +171,32 @@ export default class extends Controller {
     subjectsUrl: String,
     lessonTypesUrl: String,
     teacherUrl: String,
+    lessonSetupUrl: String,
     actor: String,
-    embedded: { type: Boolean, default: false },
+    inPopup: { type: Boolean, default: false },
     editId: String
   }
 
   monthName(index) {
     return this.i18nValue?.calendar?.months?.[MONTH_KEYS[index]] || MONTH_KEYS[index]
+  }
+
+  monthGenitiveName(index) {
+    return this.i18nValue?.calendar?.months_genitive?.[MONTH_KEYS[index]] || this.monthName(index)
+  }
+
+  formatUntilDate(value) {
+    const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})$/)
+    if (!match) return value
+    const month = this.monthGenitiveName(Number(match[2]) - 1)
+    return `${Number(match[3])} ${month} ${match[1]}`
+  }
+
+  lessonCountWord(count) {
+    const forms = this.i18nValue?.calendar?.repeat_lesson_word
+    if (!forms || typeof forms !== "object") return ""
+    const key = pluralKey(count)
+    return forms[key] || forms.other || forms.many || forms.one || ""
   }
 
   monthShortName(index) {
@@ -222,12 +244,12 @@ export default class extends Controller {
     this.boundPointer = this.onPointerDown.bind(this)
     document.addEventListener("mousedown", this.boundPointer)
 
-    if (!this.embeddedValue) {
+    if (!this.inPopupValue) {
       this.boundLessonSaved = this.onLessonSaved.bind(this)
       window.addEventListener("calendar:lesson-saved", this.boundLessonSaved)
     }
 
-    if (this.embeddedValue) return
+    if (this.inPopupValue) return
 
     this.populateLessonTypeFilter()
     this.render()
@@ -627,6 +649,7 @@ export default class extends Controller {
       this.teacherChoice = "auto"
     }
     await this.rebuildSubjects(this.teacherRecord(teacherId))
+    this.syncTeacherUi()
     this.autoSelectSingleSubject()
     await this.rebuildLessonTypeSelect()
     this.autoSelectSingleLessonType()
@@ -923,12 +946,15 @@ export default class extends Controller {
     }
     if (this.hasTeacherClearTarget) this.teacherClearTarget.hidden = !teacher
     if (this.hasManageLessonsLinkTarget) {
-      this.manageLessonsLinkTarget.hidden = !this.canManageTeachersValue || !teacher
-      if (teacher) {
-        const template = this.teacherUrlValue || "/teachers/__ID__"
-        this.manageLessonsLinkTarget.href = `${template.replace("__ID__", encodeURIComponent(String(teacher.id)))}#lesson-types`
-      }
+      const href = this.lessonSetupHref(teacher)
+      this.manageLessonsLinkTarget.hidden = !href
+      if (href) this.manageLessonsLinkTarget.href = href
     }
+  }
+
+  lessonSetupHref(teacher) {
+    if (!teacher?.id) return ""
+    return this.lessonSetupUrlValue || ""
   }
 
   syncLessonTypeUi() {
@@ -1091,7 +1117,8 @@ export default class extends Controller {
     if (this.hasCustomDaysTarget) this.customDaysTarget.hidden = repeat !== "custom"
     if (this.hasRepeatSummaryTarget && repeat !== "none") {
       const dates = generateOccurrenceDates(this.draftDateTarget?.value, repeat, this.draftRepeatEndTarget?.value, this.customWeekdays)
-      const until = this.draftRepeatEndTarget?.value || ""
+      const until = this.formatUntilDate(this.draftRepeatEndTarget?.value || "")
+      const lessons = this.lessonCountWord(dates.length)
       if (repeat === "custom") {
         const dayLabels = this.customWeekdays.map((day) => {
           const button = this.hasWeekdayBtnTarget
@@ -1103,18 +1130,63 @@ export default class extends Controller {
         this.repeatSummaryTarget.textContent = this.t("calendar", "repeat_custom_summary")
           .replace("%{days}", days)
           .replace("%{count}", String(dates.length))
+          .replace("%{lessons}", lessons)
           .replace("%{until}", until)
       } else {
         const key = repeat === "weekly" ? "repeat_weekly_summary" : "repeat_biweekly_summary"
         this.repeatSummaryTarget.textContent = this.t("calendar", key)
           .replace("%{count}", String(dates.length))
+          .replace("%{lessons}", lessons)
           .replace("%{until}", until)
       }
     }
     this.syncAvailability()
+    this.syncTimeRangeError()
+    this.syncPastWarning()
+    this.syncMeetingLinkError()
     this.syncLessonTypeChangeNotice()
     this.updateSummary()
     this.syncSubmit()
+  }
+
+  syncTimeRangeError() {
+    if (!this.hasTimeErrorTarget) return
+    const start = this.hasDraftStartTarget ? this.draftStartTarget.value : ""
+    const end = this.hasDraftEndTarget ? this.draftEndTarget.value : ""
+    const invalid = Boolean(start && end && timeToMinutes(end) <= timeToMinutes(start))
+    this.timeErrorTarget.hidden = !invalid
+    this.timeErrorTarget.textContent = invalid ? this.t("calendar", "end_before_start") : ""
+    if (this.hasDraftEndTarget) this.draftEndTarget.setAttribute("aria-invalid", invalid ? "true" : "false")
+  }
+
+  syncPastWarning() {
+    if (!this.hasPastWarningTarget) return
+    const date = this.hasDraftDateTarget ? this.draftDateTarget.value : ""
+    const start = this.hasDraftStartTarget ? this.draftStartTarget.value : ""
+    const past = slotIsPast(date, start, this.effectiveTimezone())
+    this.pastWarningTarget.hidden = !past
+    this.pastWarningTarget.textContent = past ? this.t("calendar", "past_time") : ""
+  }
+
+  meetingLinkInvalid() {
+    const location = this.hasDraftLocationTarget ? this.draftLocationTarget.value : "online"
+    if (location !== "online") return false
+    const value = this.hasDraftMeetingTarget ? this.draftMeetingTarget.value.trim() : ""
+    if (!value) return false
+    try {
+      const url = new URL(value)
+      return url.protocol !== "http:" && url.protocol !== "https:"
+    } catch {
+      return true
+    }
+  }
+
+  syncMeetingLinkError() {
+    if (!this.hasMeetingErrorTarget) return
+    const invalid = this.meetingLinkInvalid()
+    this.meetingErrorTarget.hidden = !invalid
+    this.meetingErrorTarget.textContent = invalid ? this.t("calendar", "meeting_link_invalid") : ""
+    if (this.hasDraftMeetingTarget) this.draftMeetingTarget.setAttribute("aria-invalid", invalid ? "true" : "false")
   }
 
   syncAvailability() {
@@ -1218,6 +1290,7 @@ export default class extends Controller {
     if (this._teacherAbsent) return false
     if (!this.selectedLessonTypeId) return false
     if (timeToMinutes(end) <= timeToMinutes(start)) return false
+    if (this.meetingLinkInvalid()) return false
     if (this.lessonType === "group") {
       if (this.studentIds.length < 1) return false
     } else if (this.studentIds.length !== 1) return false
@@ -1355,7 +1428,7 @@ export default class extends Controller {
   applySavedLesson(result) {
     const lessons = this.unpackLessons(result)
     if (!lessons.length) return
-    if (this.embeddedValue) {
+    if (this.inPopupValue) {
       window.dispatchEvent(new CustomEvent("calendar:lesson-saved", {
         detail: {
           lesson: lessons[0],
@@ -1390,7 +1463,7 @@ export default class extends Controller {
   }
 
   hostReloadsAfterSave() {
-    return this.embeddedValue && Boolean(document.querySelector("[data-controller~='lessons']"))
+    return this.inPopupValue && Boolean(document.querySelector("[data-controller~='lessons']"))
   }
 
   onLessonSaved(event) {
@@ -1529,8 +1602,9 @@ export default class extends Controller {
     const lessons = this.filteredLessons()
     const byDate = this.lessonsByDate(lessons)
     this.months = MONTH_KEYS.map((_, index) => this.monthName(index))
+    this.monthsGenitive = MONTH_KEYS.map((_, index) => this.monthGenitiveName(index))
     this.weekdays = WEEKDAY_KEYS.map((_, index) => this.weekdayName(index))
-    if (this.hasTitleTarget) this.titleTarget.textContent = periodTitle(this.cursor, this.view, this.months, this.weekdays)
+    if (this.hasTitleTarget) this.titleTarget.textContent = periodTitle(this.cursor, this.view, this.months, this.monthsGenitive, this.weekdays)
     this.syncViewTabs()
     this.syncFilterCount()
     this.renderMonth(byDate)
@@ -1587,7 +1661,7 @@ export default class extends Controller {
         }</div>`
       }
 
-      return `<div class="${classes}" data-date="${key}" data-action="click->calendar#selectDay" role="button" tabindex="0" aria-label="${this.weekdays[(day.getDay() + 6) % 7]}, ${day.getMonth() + 1}/${day.getDate()}/${day.getFullYear()}">
+      return `<div class="${classes}" data-date="${key}" data-action="click->calendar#selectDay" role="button" tabindex="0" aria-label="${this.weekdays[(day.getDay() + 6) % 7]}, ${day.getDate()} ${this.monthsGenitive[day.getMonth()]} ${day.getFullYear()}">
         <span class="${numberClass}">${day.getDate()}</span>
         ${body}
       </div>`
@@ -1666,7 +1740,7 @@ export default class extends Controller {
     this.agendaListTarget.innerHTML = Object.keys(groups).map((key) => {
       const date = parseDateKey(key)
       return `<section class="calendar-page__agenda-group">
-        <h3>${isSameDay(date, this.today) ? `<span class="calendar-page__today-pill">${this.t("calendar", "today")}</span>` : ""}${formatAgendaDate(date, this.months, this.weekdays)}</h3>
+        <h3>${isSameDay(date, this.today) ? `<span class="calendar-page__today-pill">${this.t("calendar", "today")}</span>` : ""}${formatAgendaDate(date, this.monthsGenitive, this.weekdays)}</h3>
         <div class="calendar-page__agenda-list">${groups[key].map((lesson) => eventHtml(lesson, "agenda", this)).join("")}</div>
       </section>`
     }).join("")
@@ -1676,7 +1750,7 @@ export default class extends Controller {
     if (!this.hasSelectedTitleTarget || !this.hasSelectedListTarget) return
     const key = toDateKey(this.selectedDate)
     const list = byDate[key] || []
-    this.selectedTitleTarget.textContent = formatAgendaDate(this.selectedDate, this.months, this.weekdays)
+    this.selectedTitleTarget.textContent = formatAgendaDate(this.selectedDate, this.monthsGenitive, this.weekdays)
     this.selectedListTarget.innerHTML = list.length
       ? list.map((lesson) => eventHtml(lesson, "agenda", this)).join("")
       : `<p class="calendar-page__event-meta">${this.t("calendar", "no_lessons_day")}</p>`
@@ -1686,7 +1760,7 @@ export default class extends Controller {
     if (!this.hasOverflowTarget || !this.overflowDate) return
     const date = parseDateKey(this.overflowDate)
     const list = this.lessonsByDate(this.filteredLessons())[this.overflowDate] || []
-    this.overflowTitleTarget.textContent = formatAgendaDate(date, this.months, this.weekdays)
+    this.overflowTitleTarget.textContent = formatAgendaDate(date, this.monthsGenitive, this.weekdays)
     this.overflowListTarget.innerHTML = list.map((lesson) =>
       `<a class="calendar-page__overflow-item" ${lessonEventAttrs(lesson, this)} data-action="click->calendar#closeOverflow">
         <p>${escapeHtml(lesson.title)}</p>
@@ -1890,30 +1964,37 @@ function shiftPeriod(date, view, direction) {
   return addMonths(date, direction)
 }
 
-function periodTitle(date, view, months, weekdays) {
+function periodTitle(date, view, months, monthsGenitive, weekdays) {
   if (view === "day") {
-    return `${weekdays[mondayIndex(date)]}, ${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`
+    return `${weekdays[mondayIndex(date)]}, ${date.getDate()} ${monthsGenitive[date.getMonth()]} ${date.getFullYear()}`
   }
   if (view === "week") {
     const start = startOfWeek(date)
     const end = addDays(start, 6)
     if (start.getMonth() === end.getMonth()) {
-      return `${months[start.getMonth()]} ${start.getDate()} – ${end.getDate()}, ${start.getFullYear()}`
+      return `${start.getDate()}–${end.getDate()} ${monthsGenitive[start.getMonth()]} ${start.getFullYear()}`
     }
-    return `${months[start.getMonth()].slice(0, 3)} ${start.getDate()} – ${months[end.getMonth()].slice(0, 3)} ${end.getDate()}, ${end.getFullYear()}`
+    return `${start.getDate()} ${monthsGenitive[start.getMonth()]} – ${end.getDate()} ${monthsGenitive[end.getMonth()]} ${end.getFullYear()}`
   }
   return `${months[date.getMonth()]} ${date.getFullYear()}`
 }
 
-function formatAgendaDate(date, months, weekdays) {
-  return `${weekdays[mondayIndex(date)]}, ${months[date.getMonth()]} ${date.getDate()}`
+function formatAgendaDate(date, monthsGenitive, weekdays) {
+  return `${weekdays[mondayIndex(date)]}, ${date.getDate()} ${monthsGenitive[date.getMonth()]}`
 }
 
 function formatTimeLabel(value) {
   const [h, m] = String(value || "00:00").split(":").map(Number)
-  const suffix = h >= 12 ? "PM" : "AM"
-  const hour = ((h + 11) % 12) + 1
-  return `${hour}:${String(m).padStart(2, "0")} ${suffix}`
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`
+}
+
+function pluralKey(count) {
+  const n = Math.abs(Number(count)) || 0
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return "one"
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "few"
+  return "many"
 }
 
 function formatTimeRange(start, end) {
@@ -1923,6 +2004,40 @@ function formatTimeRange(start, end) {
 function timeToMinutes(value) {
   const [h, m] = String(value || "00:00").split(":").map(Number)
   return h * 60 + m
+}
+
+function slotIsPast(dateKey, time, timeZone) {
+  if (!dateKey || !time) return false
+  const now = zonedClock(timeZone)
+  if (!now) return false
+  if (dateKey < now.date) return true
+  if (dateKey > now.date) return false
+  return timeToMinutes(time) < timeToMinutes(now.time)
+}
+
+function zonedClock(timeZone) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: timeZone || "Europe/Kyiv",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(new Date())
+    const value = (type) => parts.find((part) => part.type === type)?.value || ""
+    let hour = value("hour")
+    if (hour === "24") hour = "00"
+    const minute = value("minute")
+    if (!value("year") || !hour || !minute) return null
+    return {
+      date: `${value("year")}-${value("month")}-${value("day")}`,
+      time: `${hour.padStart(2, "0")}:${minute.padStart(2, "0")}`
+    }
+  } catch {
+    return null
+  }
 }
 
 function minutesToTime(total) {

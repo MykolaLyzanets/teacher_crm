@@ -630,6 +630,8 @@ export default class extends Controller {
       this.strings.assigned_toast ||
       "Homework assigned"
 
+    this.refreshLessonDrawer(payload, lessonId, assignedLabel)
+
     document.querySelectorAll(`[data-outcome-homework][data-lesson-id="${lessonId}"]`).forEach((section) => {
       section.hidden = false
       const badge = section.querySelector("[data-homework-badge]")
@@ -655,6 +657,31 @@ export default class extends Controller {
         }
       }
     })
+  }
+
+  refreshLessonDrawer(payload, lessonId, assignedLabel) {
+    const empty = document.querySelector(`[data-lesson-homework="${lessonId}"] [data-lesson-homework-empty]`)
+    if (!empty) return
+
+    const card = document.createElement("div")
+    card.className = "lessons-page__note-card"
+    const title = document.createElement("p")
+    title.className = "lessons-page__note-card-title"
+    title.textContent = payload.title || assignedLabel
+    card.appendChild(title)
+    const meta = document.createElement("p")
+    meta.className = "lessons-page__muted"
+    meta.textContent = assignedLabel
+    card.appendChild(meta)
+    const link = document.createElement("a")
+    link.className = "lessons-page__text-link"
+    link.href = "/homework"
+    link.dataset.turboFrame = "_top"
+    const label = document.createElement("span")
+    label.textContent = this.i18nValue?.lessons?.view_homework || "View homework"
+    link.appendChild(label)
+    card.appendChild(link)
+    empty.replaceWith(card)
   }
 
   buildRowFromPayload(payload) {

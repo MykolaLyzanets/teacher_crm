@@ -124,6 +124,8 @@ ua:
               teacher_absent: Цього викладача позначено відсутнім у цей день
             ends_at:
               before_start: має бути пізніше за початок
+            meeting_link:
+              invalid: має починатися з http:// або https://
             subject:
               teacher_mismatch: має належати вибраному викладачу
               inactive: неактивний і не може використовуватися для нового уроку
@@ -175,7 +177,7 @@ ua:
     schools: For Schools
     log_in: Log in
     log_out: Вийти
-    get_started: Start free
+    get_started: Почати безкоштовно
     cabinet: Особистий кабінет
     menu: Меню
     language: Мова

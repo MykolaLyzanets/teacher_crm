@@ -44,17 +44,14 @@ export function teacherAbsenceOnDate(teacherId, date, absences) {
 export function checkTeacherAvailability(teacher, date, startTime, endTime, lessons, ignoreId) {
   if (!teacher) return { kind: "unknown", message: "unknown" }
   const dayName = weekdayNameFromDate(parseDateKey(date))
-  const workingDays = Array.isArray(teacher.workingDays) ? teacher.workingDays : []
-  if (dayName && workingDays.length > 0 && !workingDays.includes(dayName)) {
-    return { kind: "outside_hours", message: "outside_day" }
-  }
-  const hours = (Array.isArray(teacher.workingHours) ? teacher.workingHours : []).find((row) => row.day === dayName)
-  if (hours?.startTime && hours?.endTime) {
+  const slots = Array.isArray(teacher.availabilitySlots) ? teacher.availabilitySlots : []
+  if (dayName && slots.length > 0) {
+    const daySlots = slots.filter((slot) => slot.day === dayName)
+    if (daySlots.length === 0) return { kind: "outside_hours", message: "outside_day" }
     const start = timeToMinutes(startTime)
     const end = timeToMinutes(endTime)
-    if (start < timeToMinutes(hours.startTime) || end > timeToMinutes(hours.endTime)) {
-      return { kind: "outside_hours", message: "outside_hours", hours }
-    }
+    const fits = daySlots.some((slot) => start >= timeToMinutes(slot.startTime) && end <= timeToMinutes(slot.endTime))
+    if (!fits) return { kind: "outside_hours", message: "outside_hours" }
   }
     const conflict = (lessons || []).find((lesson) => {
     if (ignoreId && String(lesson.id) === String(ignoreId)) return false

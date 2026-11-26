@@ -989,6 +989,8 @@ en:
       date: Date
       start_time: Start time
       end_time: End time
+      end_before_start: End time must be after the start time.
+      past_time: The selected time is already in the past. You can still create the lesson.
       subject: Subject / course
       select_subject: Select subject or course
       subject_need_teacher: Select a teacher to choose a subject or course.
@@ -999,6 +1001,7 @@ en:
       select_lesson: Select a lesson
       select_teacher_first: Select a teacher first.
       lesson_empty: No lessons are configured for this teacher.
+      setup_lessons: Set up lessons
       manage_lessons: Manage lessons & pricing
       students: Student(s)
       browse: Browse
@@ -1037,9 +1040,12 @@ en:
       override_reason: Override reason
       override_reason_placeholder: Add a reason for overriding this conflict.
       repeat_conflict_hint: "%{count} lessons will be created. Review conflicts before continuing."
-      repeat_weekly_summary: "Repeats every week (%{count} lessons) until %{until}."
-      repeat_biweekly_summary: "Repeats every two weeks (%{count} lessons)."
-      repeat_custom_summary: "Repeats on %{days} (%{count} lessons) until %{until}."
+      repeat_lesson_word:
+        one: lesson
+        other: lessons
+      repeat_weekly_summary: "Repeats every week (%{count} %{lessons}) until %{until}."
+      repeat_biweekly_summary: "Repeats every two weeks (%{count} %{lessons})."
+      repeat_custom_summary: "Repeats on %{days} (%{count} %{lessons}) until %{until}."
       repeat_custom_days_fallback: selected days
       lesson_price: Lesson price
       currency: Currency
@@ -1075,6 +1081,7 @@ en:
       date_time: Date and time
       details: Details
       meeting_link: Meeting link
+      meeting_link_invalid: The link must start with http:// or https://
       place: Location / address
       place_placeholder: Studio, classroom or address
       repeat_settings: Repeat settings
@@ -1108,6 +1115,19 @@ en:
       updated: Lesson updated successfully.
       save_failed: Could not save the lesson.
       months:
+        january: January
+        february: February
+        march: March
+        april: April
+        may: May
+        june: June
+        july: July
+        august: August
+        september: September
+        october: October
+        november: November
+        december: December
+      months_genitive:
         january: January
         february: February
         march: March
@@ -1168,6 +1188,17 @@ en:
       filter_payments: Payments
       filter_students: Students
       attention_empty: Everything is under control. No items need attention.
+      attention_debt_title: "%{name} has outstanding debt"
+      attention_debt_badge: Debt
+      attention_low_title: "%{name} may not cover the next lesson"
+      attention_low_badge: Low balance
+      attention_view_balance: View student balance
+      attention_payment_title: Payment awaiting confirmation
+      attention_payment_badge: Pending
+      attention_confirm: Confirm
+      attention_payout_title: "Payout remaining for %{name}"
+      attention_payout_badge: Payout due
+      attention_record_payout: Record payout
       confirm: Confirm
       reject: Reject
       payment_confirmed: Payment confirmed.

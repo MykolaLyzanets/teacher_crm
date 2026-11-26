@@ -106,7 +106,10 @@ module Lessons
 
     def subject
       id = @params[:subject_id].presence
-      Subject.find_by(id:, teacher_id: @teacher_profile.id) if id
+      return if id.blank?
+
+      Subject.find_by(id:, teacher_id: @teacher_profile.id) ||
+        Subject.catalog.find_by(id:, workspace_id: @teacher_profile.workspace_id)
     end
 
     def lesson_type

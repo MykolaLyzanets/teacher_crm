@@ -3,6 +3,41 @@
   background: var(--background);
 }
 
+html:has(body.registrations-new),
+body.registrations-new {
+  color-scheme: light;
+  --background: #faf9f5;
+  --foreground: #20231d;
+  --card: #ffffff;
+  --card-foreground: #20231d;
+  --popover: #ffffff;
+  --popover-foreground: #20231d;
+  --primary: #66734a;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ecdf;
+  --secondary-foreground: #414b32;
+  --muted: #fdfdfb;
+  --muted-foreground: #70756b;
+  --accent: #e8ecdf;
+  --accent-foreground: #414b32;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e1e4da;
+  --input: #e1e4da;
+  --ring: #66734a;
+  --olive: #66734a;
+  --olive-dark: #414b32;
+  --olive-deep: #46512f;
+  --sage: #e8ecdf;
+  --surface: #ffffff;
+  --surface-muted: #fdfdfb;
+  --line: #e1e4da;
+  --line-soft: #ecefe6;
+  --text-muted: #70756b;
+  --text-subtle: #8b9086;
+  --overlay: rgba(32, 35, 29, 0.4);
+  --shadow-card: 0 18px 45px rgba(66, 75, 49, 0.1);
+}
+
 @media (min-width: 1024px) {
   .auth-page {
     padding: 16px;
@@ -434,15 +469,15 @@
   cursor: not-allowed;
 }
 
-.auth-submit-spinner {
+.auth-submit svg.auth-submit-spinner {
   display: none;
   width: 20px;
   height: 20px;
-  animation: auth-spin 0.8s linear infinite;
 }
 
-.auth-submit.is-loading .auth-submit-spinner {
+.auth-submit.is-loading svg.auth-submit-spinner {
   display: block;
+  animation: auth-spin 0.8s linear infinite;
 }
 
 @keyframes auth-spin {

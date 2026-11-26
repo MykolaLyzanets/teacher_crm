@@ -3,6 +3,7 @@
 class CalendarController < AppController
   def index
     load_catalog
+    @materials_by_id = materials_library_by_id
   end
 
   def new
@@ -20,10 +21,12 @@ class CalendarController < AppController
       return
     end
 
+    return redirect_to calendar_path if !turbo_frame_request?
+
     load_catalog
     assign_draft_params
     @workspace_timezone = calendar_workspace_timezone(@draft_teacher_id)
-    render :new, layout: (turbo_frame_request? ? false : 'app')
+    render :new, layout: false
   end
 
   private

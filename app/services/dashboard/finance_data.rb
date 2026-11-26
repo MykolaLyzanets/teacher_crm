@@ -87,11 +87,11 @@ module Dashboard
         id: "debt-#{student_id}",
         category: 'students',
         kind: 'student_debt',
-        title: "#{name} has outstanding debt",
+        title: I18n.t('app.dashboard.attention_debt_title', name:),
         subtitle: money_label(debt_cents, currency),
         dateLabel: Date.current.iso8601,
-        badge: 'Debt',
-        action: 'View student balance',
+        badge: I18n.t('app.dashboard.attention_debt_badge'),
+        action: I18n.t('app.dashboard.attention_view_balance'),
         studentId: student_id
       }
     end
@@ -101,11 +101,11 @@ module Dashboard
         id: "low-#{student_id}",
         category: 'students',
         kind: 'low_balance',
-        title: "#{name} may not cover the next lesson",
+        title: I18n.t('app.dashboard.attention_low_title', name:),
         subtitle: name,
         dateLabel: Date.current.iso8601,
-        badge: 'Low balance',
-        action: 'View student balance',
+        badge: I18n.t('app.dashboard.attention_low_badge'),
+        action: I18n.t('app.dashboard.attention_view_balance'),
         studentId: student_id
       }
     end
@@ -119,11 +119,11 @@ module Dashboard
           id: "pay-#{item.id}",
           category: 'payments',
           kind: 'pending_payment',
-          title: 'Payment awaiting confirmation',
+          title: I18n.t('app.dashboard.attention_payment_title'),
           subtitle: "#{item.student_profile.display_label} · #{money_label(item.amount_cents, item.currency.code)}",
           dateLabel: item.created_at.to_date.iso8601,
-          badge: 'Pending',
-          action: 'Confirm',
+          badge: I18n.t('app.dashboard.attention_payment_badge'),
+          action: I18n.t('app.dashboard.attention_confirm'),
           transactionId: item.id,
           studentId: item.student_profile_id
         }
@@ -145,11 +145,11 @@ module Dashboard
             id: "payout-#{teacher.id}-#{currency.code}",
             category: 'teachers',
             kind: 'payout_due',
-            title: "Payout remaining for #{teacher.display_label}",
+            title: I18n.t('app.dashboard.attention_payout_title', name: teacher.display_label),
             subtitle: teacher.display_label,
             dateLabel: Date.current.iso8601,
-            badge: 'Payout due',
-            action: 'Record payout',
+            badge: I18n.t('app.dashboard.attention_payout_badge'),
+            action: I18n.t('app.dashboard.attention_record_payout'),
             teacherId: teacher.id,
             remainingCents: remaining,
             currency: currency.code

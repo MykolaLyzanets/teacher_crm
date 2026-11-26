@@ -5,7 +5,7 @@ class DashboardController < AppController
 
   def index
     @now = Time.zone.now
-    @teacher_view = current_user.teacher?
+    @teacher_view = current_user.teacher? || current_workspace&.individual?
     lessons = catalog_lessons
     if @teacher_view
       homework_records = homeworks_scope.includes(:students).ordered_by_due.to_a

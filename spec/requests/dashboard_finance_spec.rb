@@ -53,7 +53,7 @@ RSpec.describe 'Dashboard finance' do
     get dashboard_path
 
     expect(response.body).to include('2')
-    expect(response.body).to include('Payment awaiting confirmation')
+    expect(response.body).to include('Оплата очікує підтвердження')
     expect(response.body).to include('Ledger Student')
   end
 
@@ -71,7 +71,7 @@ RSpec.describe 'Dashboard finance' do
     get dashboard_path
 
     expect(response.body).to include(student_path(id: student.id, tab: 'payments'))
-    expect(response.body).to include('has outstanding debt')
+    expect(response.body).to include('має борг')
     expect(response.body).not_to include('stu-emma')
   end
 

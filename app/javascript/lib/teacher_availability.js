@@ -183,39 +183,8 @@ export function normalizeAvailabilitySlot(slot) {
   return { ...slot, lessonType: "any", lessonTypeId: String(lessonTypeId) }
 }
 
-export function legacySlotsFromTeacher(teacher) {
-  const days = Array.isArray(teacher.workingDays) ? teacher.workingDays : []
-  const formats = Array.isArray(teacher.lessonFormats) ? teacher.lessonFormats : []
-  const format = legacyFormat(formats)
-  return days.map((day) => {
-    const hours = (teacher.workingHours || []).find((row) => row.day === day)
-    return {
-      id: `slot-legacy-${teacher.id || "new"}-${day}`,
-      day,
-      startTime: hours?.startTime || "00:00",
-      endTime: hours?.endTime || "23:59",
-      lessonType: "any",
-      lessonTypeId: "any",
-      format
-    }
-  })
-}
-
-function legacyFormat(formats) {
-  const online = formats.includes("online")
-  const inPerson = formats.includes("in_person")
-  if (formats.includes("hybrid") || (online && inPerson)) return "any"
-  if (online) return "online"
-  if (inPerson) return "in_person"
-  return "any"
-}
-
 export function initialSlots(teacher) {
-  if (Array.isArray(teacher?.availabilitySlots) && teacher.availabilitySlots.length > 0) {
-    return sortSlots(teacher.availabilitySlots.map((slot) => normalizeAvailabilitySlot(slot)))
-  }
-  if (Array.isArray(teacher?.workingDays) && teacher.workingDays.length > 0) {
-    return legacySlotsFromTeacher(teacher)
-  }
-  return []
+  if (!Array.isArray(teacher?.availabilitySlots)) return []
+
+  return sortSlots(teacher.availabilitySlots.map((slot) => normalizeAvailabilitySlot(slot)))
 }

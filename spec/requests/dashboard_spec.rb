@@ -13,6 +13,20 @@ RSpec.describe 'Dashboard' do
     expect(response).to have_http_status(:ok)
   end
 
+  it 'shows a personal dashboard to an independent teacher' do
+    workspace = create(:workspace, workspace_type: :individual)
+    owner = workspace.owner
+    sign_in owner
+
+    get dashboard_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t('app.dashboard.teacher_greeting', name: owner.full_name.split.first))
+    expect(response.body).not_to include(I18n.t('app.dashboard.school_title'))
+    expect(response.body).not_to include(I18n.t('app.dashboard.teacher_availability'))
+    expect(response.body).not_to include('Ava Thompson')
+  end
+
   it 'renders for a teacher when lessons exist' do
     teacher = create(:teacher_profile)
     create(:lesson, teacher:)

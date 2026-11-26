@@ -1,4 +1,4 @@
 = turbo_frame_tag 'create_lesson' do
   - unless params[:dismiss]
-    .calendar-page.calendar-create-host data=calendar_page_data(embedded: true)
+    .calendar-page.calendar-create-host data=calendar_page_data(in_popup: true)
       = render 'create_dialog'

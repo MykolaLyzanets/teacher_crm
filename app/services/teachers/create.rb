@@ -166,15 +166,7 @@ module Teachers
     end
 
     def availability_fields
-      slots = TeacherAvailability.parse_slots(params[:availability_slots])
-      legacy = TeacherAvailability.derive_legacy(slots)
-      fields = {
-        working_days: legacy[:working_days],
-        working_hours: legacy[:working_hours],
-        lesson_formats: legacy[:lesson_formats]
-      }
-      fields[:availability_slots] = slots if TeacherProfile.column_names.include?('availability_slots')
-      fields
+      { availability_slots: TeacherAvailability.parse_slots(params[:availability_slots]) }
     end
 
     def lesson_duration_minutes

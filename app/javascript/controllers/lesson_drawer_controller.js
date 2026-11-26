@@ -28,6 +28,21 @@ export default class extends Controller {
     this.menuTarget.classList.add("lessons-page__menu--hidden")
   }
 
+  createHomework(event) {
+    event.preventDefault()
+    const lesson = this.parseJson(event.currentTarget.dataset.lesson)
+    if (!lesson) return
+    window.dispatchEvent(new CustomEvent("homework:open-from-lesson", { detail: { lesson } }))
+  }
+
+  parseJson(value) {
+    try {
+      return JSON.parse(value || "")
+    } catch (_) {
+      return null
+    }
+  }
+
   syncMaterialFileName() {
     if (!this.hasMaterialFileTarget || !this.hasMaterialFileNameTarget) return
     const file = this.materialFileTarget.files?.[0]

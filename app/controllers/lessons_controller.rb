@@ -16,6 +16,8 @@ class LessonsController < AppController
   end
 
   def show
+    @standalone_lesson = !turbo_frame_request?
+    @materials_by_id = materials_library_by_id if @standalone_lesson
     render_lesson_dialog(:show, 'lesson_details')
   end
 
@@ -322,7 +324,7 @@ class LessonsController < AppController
       :teacher_id, :teacherId,
       :subject_id, :subjectId,
       :lesson_type_id, :lessonTypeId,
-      :date, :start_time, :startTime, :end_time, :endTime,
+      :date, :start_time, :startTime, :end_time, :endTime, :timezone,
       :starts_at, :startsAt, :ends_at, :endsAt,
       :location, :meeting_link, :meetingLink, :location_text, :locationText,
       :notes, :price_cents, :priceCents, :currency, :status,

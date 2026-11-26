@@ -133,10 +133,12 @@ export default class extends Controller {
   markHomeworkAssigned() {
     this.homeworkIntent = "skip"
     this.homeworkBtnTargets.forEach((button) => {
-      const create = button.dataset.homework === "create"
-      button.classList.toggle("is-selected", button.dataset.homework === "skip")
-      if (create) button.disabled = true
+      button.hidden = true
     })
+    const status = this.element.querySelector("[data-homework-status]")
+    if (status) status.textContent = this.t("homework_assigned")
+    const hint = this.element.querySelector(".lessons-page__homework-hint")
+    if (hint) hint.hidden = true
   }
 
   resolvedAttendance() {

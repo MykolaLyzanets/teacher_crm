@@ -17,6 +17,12 @@ RSpec.describe 'Calendar create lesson' do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t('app.calendar.select_teacher'))
+    expect(response.body).to include('data-calendar-target="timeError"')
+    expect(response.body).to include('data-calendar-target="meetingError"')
+    expect(response.body).to include(I18n.t('app.calendar.meeting_link_invalid'))
+    expect(response.body).to include(I18n.t('app.calendar.end_before_start'))
+    expect(response.body).to include('data-calendar-target="pastWarning"')
+    expect(response.body).to include(I18n.t('app.calendar.past_time'))
     expect(response.body).to include('data-calendar-target="teacherField"')
     expect(response.body).to match(/data-calendar-target="draftTeacher"[^>]*value=""/)
   end
@@ -86,6 +92,19 @@ RSpec.describe 'Calendar create lesson' do
     expect(response.body).to include('Noah Brooks')
   end
 
+  it 'links an independent teacher to their own lesson setup' do
+    workspace = create(:workspace, workspace_type: :individual)
+    teacher = create(:teacher_profile, workspace:, user: workspace.owner)
+    sign_in workspace.owner
+
+    create_dialog
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t('app.calendar.setup_lessons'))
+    expect(response.body).to include(settings_lesson_types_path)
+    expect(response.body).to include(%(value="#{teacher.id}"))
+  end
+
   it 'sends empty-lesson management to the teacher profile' do
     workspace = create(:workspace)
     sign_in workspace.owner
@@ -93,9 +112,20 @@ RSpec.describe 'Calendar create lesson' do
     create_dialog
 
     expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t('app.calendar.setup_lessons'))
     expect(response.body).to include('data-calendar-target="manageLessonsLink"')
     expect(response.body).to include('data-turbo-frame="_top"')
     expect(response.body).to include(%(data-calendar-teacher-url-value="#{teacher_path('__ID__')}"))
+  end
+
+  it 'sends a direct visit to the calendar' do
+    workspace = create(:workspace)
+    create(:teacher_profile, workspace:)
+    sign_in workspace.owner
+
+    get new_calendar_path
+
+    expect(response).to redirect_to(calendar_path)
   end
 
   it 'loads lesson details through turbo instead of a client modal' do
@@ -108,6 +138,8 @@ RSpec.describe 'Calendar create lesson' do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('id="lesson_details"')
     expect(response.body).to include('id="lesson_dialog"')
+    expect(response.body).to include('id="homework_modals"')
+    expect(response.body).to include('data-controller="calendar homework"')
     expect(response.body).not_to include('data-calendar-target="details"')
     expect(response.body).not_to include('data-calendar-target="cancelDialog"')
   end

@@ -478,27 +478,7 @@ module TeachersHelper
 
   def teacher_display_availability_slots(teacher)
     teacher = teacher.with_indifferent_access
-    slots = Array(teacher[:availabilitySlots])
-    return TeacherAvailability.sort_slots(slots) if slots.any?
-
-    days = Array(teacher[:workingDays])
-    return [] if days.empty?
-
-    format = TeacherAvailability.legacy_format(Array(teacher[:lessonFormats]))
-    days.filter_map do |day|
-      hours = Array(teacher[:workingHours]).find { |row| row.with_indifferent_access[:day].to_s == day.to_s }
-      next if hours.blank?
-
-      row = hours.with_indifferent_access
-      {
-        'id' => "legacy-#{day}",
-        'day' => day.to_s,
-        'startTime' => row[:startTime].presence || '09:00',
-        'endTime' => row[:endTime].presence || '17:00',
-        'lessonTypeId' => 'any',
-        'format' => format
-      }
-    end.then { |rows| TeacherAvailability.sort_slots(rows) }
+    TeacherAvailability.sort_slots(Array(teacher[:availabilitySlots]))
   end
 
   def availability_duration_label(total_minutes)

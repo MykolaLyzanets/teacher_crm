@@ -479,6 +479,26 @@ RSpec.describe 'Lesson scheduling API' do
     expect(response.body).not_to include(I18n.t('app.lessons.confirm_lesson_outcome'))
   end
 
+  it 'opens the homework form from lesson details without leaving the page' do
+    workspace, teacher, subject_record, lesson_type, student = graph
+    lesson = create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type:,
+      students: [student],
+      with_student: false
+    )
+    sign_in workspace.owner
+
+    get lesson_path(id: lesson.id), headers: { 'Turbo-Frame' => 'lesson_details' }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t('app.lessons.create_homework'))
+    expect(response.body).to include('data-action="lesson-drawer#createHomework"')
+    expect(response.body).not_to include(%(href="#{homework_path}"))
+  end
+
   it 'shows confirm outcome after the lesson end time in the teacher timezone' do
     workspace, teacher, subject_record, lesson_type, student = graph
     lesson = create(

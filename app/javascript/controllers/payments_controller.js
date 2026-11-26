@@ -47,27 +47,36 @@ export default class extends Controller {
     this.modalsLoading = null
   }
 
+  frameTarget(name) {
+    const has = `has${name.charAt(0).toUpperCase()}${name.slice(1)}Target`
+    if (this[has]) return this[`${name}Target`]
+    const frame = document.getElementById("payments_modals")
+    if (!frame) return null
+    return frame.querySelector(`[data-payments-target="${name}"]`)
+  }
+
   async ensureModalsLoaded() {
-    if (this.hasPaymentModalTarget) return true
+    if (this.frameTarget("paymentModal")) return true
     if (!this.hasModalsUrlValue) return false
     const frame = document.getElementById("payments_modals")
     if (!frame) return false
     if (this.modalsLoading) return this.modalsLoading
     this.modalsLoading = new Promise((resolve) => {
-      const done = () => {
+      const finish = () => {
         this.modalsLoading = null
-        resolve(this.hasPaymentModalTarget)
+        resolve(!!this.frameTarget("paymentModal"))
       }
       if (frame.dataset.loaded === "1") {
-        window.requestAnimationFrame(done)
+        finish()
         return
       }
       const onLoad = (event) => {
         if (event.target !== frame) return
         frame.dataset.loaded = "1"
-        done()
+        frame.removeEventListener("turbo:frame-load", onLoad)
+        finish()
       }
-      frame.addEventListener("turbo:frame-load", onLoad, { once: true })
+      frame.addEventListener("turbo:frame-load", onLoad)
       frame.src = this.modalsUrlValue
     })
     return this.modalsLoading
@@ -239,8 +248,8 @@ export default class extends Controller {
   }
 
   async openPayment(event) {
-    if (!(await this.ensureModalsLoaded())) return
     const button = event.currentTarget
+    if (!(await this.ensureModalsLoaded())) return
     this.paymentContext = {
       studentId: button.dataset.studentId,
       studentName: button.dataset.studentName,
@@ -258,7 +267,7 @@ export default class extends Controller {
     this.paymentSaveStatus = "pending"
     this.syncPaymentStatusButtons()
     this.syncPaymentSteps()
-    this.openModalTarget(this.paymentModalTarget)
+    this.openModalTarget(this.frameTarget("paymentModal"))
   }
 
   pickPaymentStatus(event) {
@@ -351,8 +360,16 @@ export default class extends Controller {
     if (this.hasPaymentErrorTarget) this.paymentErrorTarget.hidden = true
   }
 
+  onPaymentAmountInput(event) {
+    const digits = String(event.target.value || "").replace(/\D/g, "")
+    if (event.target.value !== digits) event.target.value = digits
+    this.clearPaymentError()
+  }
+
   paymentAmountCents() {
-    return Math.round(Number(this.paymentAmountTarget.value) * 100)
+    const digits = String(this.paymentAmountTarget.value || "").replace(/\D/g, "")
+    if (!digits) return 0
+    return Number(digits) * 100
   }
 
   renderPaymentReview() {
@@ -434,8 +451,8 @@ export default class extends Controller {
   }
 
   async openAdjustment(event) {
-    if (!(await this.ensureModalsLoaded())) return
     const button = event.currentTarget
+    if (!(await this.ensureModalsLoaded())) return
     this.adjustmentContext = {
       studentId: button.dataset.studentId,
       studentName: button.dataset.studentName,
@@ -641,8 +658,8 @@ export default class extends Controller {
   }
 
   async openPayout(event) {
-    if (!(await this.ensureModalsLoaded())) return
     const button = event.currentTarget
+    if (!(await this.ensureModalsLoaded())) return
     const remaining = Number(button.dataset.remaining || 0)
     const currency = button.dataset.currency || "EUR"
     const teacherName = button.dataset.teacherName || ""
@@ -708,8 +725,8 @@ export default class extends Controller {
   }
 
   async openRefund(event) {
-    if (!(await this.ensureModalsLoaded())) return
     const button = event.currentTarget
+    if (!(await this.ensureModalsLoaded())) return
     const refundable = Number(button.dataset.refundableCents || 0)
     const paymentCents = Number(button.dataset.paymentCents || 0)
     const currency = button.dataset.currency || "UAH"

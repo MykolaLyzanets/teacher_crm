@@ -40,6 +40,7 @@ class Lesson < ApplicationRecord
   validates :starts_at, :ends_at, :status, :location, :attendance, presence: true
   validates :actual_duration_minutes, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validate :ends_after_starts
+  validate :meeting_link_is_url
   validate :subject_belongs_to_teacher
   validate :lesson_type_belongs_to_subject
   validate :subject_and_type_active, on: :create
@@ -51,7 +52,12 @@ class Lesson < ApplicationRecord
   validates :override_reason, presence: true, if: :allow_overlap?
 
   def billed_price_cents
-    price_cents.nil? ? lesson_type&.price_cents : price_cents
+    return price_cents if !price_cents.nil?
+
+    student_price = single_student_lesson_price_cents
+    return student_price if !student_price.nil?
+
+    lesson_type&.price_cents
   end
 
   def billed_currency
@@ -140,10 +146,33 @@ class Lesson < ApplicationRecord
     "#{parts[0][0]}#{parts[1][0]}".upcase
   end
 
+  def single_student_lesson_price_cents
+    return if lesson_type_id.blank?
+
+    people = students.to_a
+    return if people.size != 1
+
+    Students::LessonPricing.price_cents_for_lesson_type(
+      student_profile: people.first,
+      lesson_type:
+    )
+  end
+
   def ends_after_starts
     return if starts_at.blank? || ends_at.blank? || starts_at < ends_at
 
     errors.add(:ends_at, :before_start)
+  end
+
+  def meeting_link_is_url
+    return if meeting_link.blank? || !location_online?
+
+    uri = URI.parse(meeting_link)
+    return if uri.is_a?(URI::HTTP) && uri.host.present?
+
+    errors.add(:meeting_link, :invalid)
+  rescue URI::InvalidURIError
+    errors.add(:meeting_link, :invalid)
   end
 
   def subject_belongs_to_teacher

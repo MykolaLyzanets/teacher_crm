@@ -99,6 +99,35 @@ RSpec.describe Lessons::RecordOutcome do
     end
   end
 
+  it 'charges the student lesson price when the lesson itself has no price' do
+    lesson = build_lesson(price_cents: nil)
+    lesson.lesson_type.update!(price_cents: nil)
+    student = lesson.students.first
+    StudentLessonTypePrice.create!(
+      workspace: student.workspace,
+      student_profile: student,
+      lesson_type: lesson.lesson_type,
+      price_cents: 50_000,
+      currency: 'UAH'
+    )
+
+    service = described_class.new(
+      lesson:,
+      params: {
+        outcome: 'completed',
+        attendance: 'present',
+        actualDurationMinutes: 60,
+        cancelled_by_id: lesson.teacher_profile.workspace.owner.id
+      }
+    )
+
+    expect(service.save).to be(true)
+    lesson.reload
+    expect(lesson.charged_cents).to eq(50_000)
+    charge = StudentTransaction.transaction_lesson_charge.find_by!(lesson_id: lesson.id)
+    expect(charge.amount_cents).to eq(-50_000)
+  end
+
   it 'does not charge an excused completion' do
     lesson = build_lesson(price_cents: 2500, currency: 'EUR')
     service = described_class.new(

@@ -1,4 +1,6 @@
 - content_for :title, "#{t('app.calendar.title')} | danlio"
+- content_for :head do
+  = stylesheet_link_tag 'css/homework.min', 'data-turbo-track': 'reload'
 
 .calendar-page data=calendar_page_data
   p.calendar-page__toast hidden=true role="status" data-calendar-target="toast"
@@ -121,3 +123,5 @@
         h3 data-calendar-target="overflowTitle"
         button type="button" data-action="calendar#closeOverflow" = t('app.calendar.close')
       .calendar-page__overflow-list data-calendar-target="overflowList"
+
+  = turbo_frame_tag 'homework_modals'

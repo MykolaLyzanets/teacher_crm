@@ -1,5 +1,5 @@
 - duration_preset = teacher_duration_preset(teacher)
-- initial = { id: teacher[:id], workingDays: Array(teacher[:workingDays]), workingHours: Array(teacher[:workingHours]), lessonFormats: Array(teacher[:lessonFormats]), availabilitySlots: Array(teacher[:availabilitySlots]) }
+- initial = { id: teacher[:id], availabilitySlots: Array(teacher[:availabilitySlots]) }
 
 section.teachers-page__card#availability.ta-section.tc-scroll-anchor
   h2 = t('app.teachers.availability')

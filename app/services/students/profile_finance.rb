@@ -252,8 +252,8 @@ module Students
 
     def ledger_lesson_date_label(date)
       d = date.to_date
-      month = I18n.t("app.calendar.months.#{Date::MONTHNAMES[d.month].downcase}")
-      "#{month} #{d.day}"
+      month = I18n.t("app.calendar.months_genitive.#{Date::MONTHNAMES[d.month].downcase}")
+      "#{d.day} #{month}"
     end
 
     def lesson_attendance_label(lesson)

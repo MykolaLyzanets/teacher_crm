@@ -17,7 +17,7 @@
               span.pay__label
                 = t('app.payments.amount')
                 span.pay__required *
-              input.pay__input type="number" min="0" step="0.01" inputmode="decimal" placeholder=t('app.payments.amount_placeholder') autofocus="autofocus" data-payments-target="paymentAmount" data-action="input->payments#clearPaymentError"
+              input.pay__input type="text" inputmode="numeric" placeholder=t('app.payments.amount_placeholder') autofocus="autofocus" data-payments-target="paymentAmount" data-action="input->payments#onPaymentAmountInput"
               p.pay__field-hint = t('app.payments.amount_uah_hint')
             label.pay__field
               span.pay__label

@@ -32,16 +32,15 @@ RSpec.describe 'Profile' do
     expect(teacher.timezone).to eq('Europe/Kyiv')
   end
 
-  it 'renders an inline field to add a subject from profile' do
+  it 'does not render lesson setup on the profile' do
     teacher = create(:teacher_profile)
     sign_in teacher.user
 
     get profile_path
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include(I18n.t('app.lesson_types.lesson_name_placeholder'))
-    expect(response.body).to include(I18n.t('app.lesson_types.add_lesson'))
-    expect(CGI.unescapeHTML(response.body)).to include('lesson-types#addSubject')
+    expect(response.body).not_to include(I18n.t('app.lesson_types.lesson_name_placeholder'))
+    expect(response.body).not_to include('lesson-types#addSubject')
   end
 
   it 'creates a subject for the current teacher' do

@@ -113,7 +113,7 @@
                 - else
                   p.lessons-page__info-value = t('app.common.in_person')
 
-        section.lessons-page__show-section
+        section.lessons-page__show-section data-lesson-homework=lesson[:id]
           .lessons-page__section-head
             h3.lessons-page__show-kicker
               span.lessons-page__section-icon = lesson_icon 'clipboard', size: 16
@@ -125,14 +125,14 @@
               - homework_meta << t('app.lessons.homework_due', date: format_lesson_day_short(homework[:dueDate])) if homework[:dueDate].present?
               - homework_meta << t('app.lessons.homework_assigned_by', name: homework[:teacher]) if homework[:teacher].present?
               p.lessons-page__muted = homework_meta.join(' · ')
-              = link_to homework_path, class: 'lessons-page__text-link' do
+              = link_to homework_path, class: 'lessons-page__text-link', data: { turbo_frame: '_top' } do
                 span = t('app.lessons.view_homework')
           - else
-            .lessons-page__empty-card
+            .lessons-page__empty-card data-lesson-homework-empty=""
               span.lessons-page__empty-card-icon = lesson_icon 'clipboard', size: 18
               div
                 p.lessons-page__empty-card-title = review == 'completed' ? t('app.lessons.homework_not_assigned_yet') : t('app.lessons.homework_not_linked')
-                = link_to homework_path, class: 'lessons-page__text-link' do
+                button.lessons-page__text-link type="button" data-lesson=lesson.to_json data-action="lesson-drawer#createHomework"
                   = lesson_icon 'plus', size: 16
                   span = t('app.lessons.create_homework')
 

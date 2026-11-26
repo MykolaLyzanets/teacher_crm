@@ -72,7 +72,7 @@
               span.lessons-page__homework-icon = lesson_icon 'clipboard', size: 18
               div
                 h3 = t('app.lessons.homework_for_lesson')
-                p = t('app.lessons.homework_for_lesson_text')
+                p data-homework-status="" = t('app.lessons.homework_for_lesson_text')
                 .lessons-page__homework-actions
                   button.lessons-page__homework-btn type="button" data-homework="create" data-lesson-outcome-target="homeworkBtn" data-action="lesson-outcome#chooseHomework"
                     = lesson_icon 'plus', size: 16

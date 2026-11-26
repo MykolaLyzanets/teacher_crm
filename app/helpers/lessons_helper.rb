@@ -161,8 +161,8 @@ module LessonsHelper
   def format_lesson_agenda_date(date_key)
     date = Date.iso8601(date_key.to_s)
     weekday = t("app.calendar.weekdays.#{%w[sunday monday tuesday wednesday thursday friday saturday][date.wday]}")
-    month = t("app.calendar.months.#{Date::MONTHNAMES[date.month].downcase}")
-    "#{weekday}, #{month} #{date.day}"
+    month = t("app.calendar.months_genitive.#{Date::MONTHNAMES[date.month].downcase}")
+    "#{weekday}, #{date.day} #{month}"
   end
 
   def lesson_initials(name)
@@ -186,11 +186,7 @@ module LessonsHelper
 
   def format_lesson_time_label(value)
     hour, minute = value.to_s.split(':').map(&:to_i)
-    suffix = hour >= 12 ? 'PM' : 'AM'
-    display_hour = ((hour + 11) % 12) + 1
-    return "#{display_hour} #{suffix}" if minute.to_i.zero?
-
-    format('%d:%02d %s', display_hour, minute, suffix)
+    format('%02d:%02d', hour.to_i, minute.to_i)
   end
 
   def format_lesson_time_range(start_time, end_time)

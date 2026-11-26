@@ -55,6 +55,46 @@ RSpec.describe Lessons::Create do
     expect(service.lesson.ends_at.utc).to eq(Time.utc(2026, 9, 5, 7, 45, 0))
   end
 
+  it 'creates a lesson from a workspace catalog subject' do
+    teacher = create(:teacher_profile)
+    subject_record = create(:subject, :catalog, workspace: teacher.workspace)
+    lesson_type = create(:lesson_type, subject: subject_record)
+    student = create(:student_profile, workspace: teacher.workspace)
+
+    service = create_lesson(
+      teacher,
+      subject_id: subject_record.id,
+      lesson_type_id: lesson_type.id,
+      student_ids: [student.id],
+      date: '2026-09-05',
+      start_time: '10:00',
+      end_time: '11:00'
+    )
+
+    expect(service.save).to be(true)
+    expect(service.lesson.subject).to eq(subject_record)
+    expect(service.lesson.lesson_type).to eq(lesson_type)
+  end
+
+  it 'rejects a meeting link that is not a URL' do
+    teacher, subject_record, lesson_type, student = create_graph
+
+    service = create_lesson(
+      teacher,
+      subject_id: subject_record.id,
+      lesson_type_id: lesson_type.id,
+      student_ids: [student.id],
+      date: '2026-09-05',
+      start_time: '10:00',
+      end_time: '11:00',
+      location: :online,
+      meeting_link: 'notaur1'
+    )
+
+    expect(service.save).to be(false)
+    expect(service.lesson.errors.details[:meeting_link]).to include(hash_including(error: :invalid))
+  end
+
   it 'rejects a subject that does not belong to the teacher' do
     teacher, _subject_record, _lesson_type, student = create_graph
     other_subject = create(:subject)

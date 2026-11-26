@@ -305,39 +305,7 @@ class TeachersController < AppController
           fallback[:defaultLessonDurationMinutes]
       end
     slots = TeacherAvailability.parse_slots(data[:availability_slots])
-    legacy = slots.any? ? TeacherAvailability.derive_legacy(slots) : nil
-    working_days = legacy ? legacy[:working_days] : Array(data[:working_days]).compact_blank
-    working_hours =
-      if legacy
-        legacy[:working_hours]
-      elsif data[:working_hours].respond_to?(:to_h)
-        working_days.filter_map do |day|
-          row = data[:working_hours][day] || data[:working_hours][day.to_sym]
-          next if row.blank?
-
-          start_time = row[:start] || row['start']
-          end_time = row[:end] || row['end']
-          next if start_time.blank? || end_time.blank?
-
-          { 'day' => day, 'startTime' => start_time, 'endTime' => end_time }
-        end
-      else
-        fallback[:workingHours]
-      end
-    lesson_formats =
-      if legacy
-        legacy[:lesson_formats]
-      else
-        Array(data[:lesson_formats]).compact_blank.presence || fallback[:lessonFormats]
-      end
-    availability_slots =
-      if record && TeacherProfile.column_names.include?('availability_slots')
-        TeacherAvailability.slots_for_form(record)
-      elsif slots.any?
-        slots
-      else
-        fallback[:availabilitySlots]
-      end
+    availability_slots = slots.any? ? slots : Array(fallback[:availabilitySlots])
 
     fallback.merge(
       firstName: data[:first_name].to_s,
@@ -355,12 +323,10 @@ class TeachersController < AppController
       bio: data.key?(:bio) ? data[:bio].to_s : fallback[:bio],
       languages: data.key?(:languages) ? Array(data[:languages]).compact_blank : fallback[:languages],
       tags: data.key?(:tags) ? Array(data[:tags]).compact_blank : fallback[:tags],
-      workingDays: working_days,
-      workingHours: working_hours,
       availabilitySlots: availability_slots,
       defaultLessonDurationMinutes: duration.to_i.positive? ? duration.to_i : fallback[:defaultLessonDurationMinutes] ||
         TeacherProfile::DEFAULT_LESSON_DURATION_MINUTES,
-      lessonFormats: lesson_formats,
+      lessonFormats: Array(data[:lesson_formats]).compact_blank.presence || fallback[:lessonFormats],
       defaultMeetingLink: data[:default_meeting_link].to_s,
       maxLessonsPerDay: data[:max_lessons_per_day],
       calendarColor: data[:calendar_color].presence || fallback[:calendarColor],

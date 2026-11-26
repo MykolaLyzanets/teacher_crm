@@ -1,5 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
-import { formatMoney, formatPriceInput, parsePriceAmount } from "../lib/money"
+import { formatMoney, formatPriceInput } from "../lib/money"
+
+function digitsOnly(value) {
+  return String(value ?? "").replace(/\D/g, "")
+}
+
+function lessonPriceCents(value) {
+  const raw = digitsOnly(value)
+  if (!raw) return null
+  return Number(raw) * 100
+}
 
 function esc(value) {
   return String(value ?? "")
@@ -34,7 +44,7 @@ function catalogTypes(subjects) {
 }
 
 export default class extends Controller {
-  static targets = ["list", "empty", "payload", "typeSelect", "priceInput", "addError"]
+  static targets = ["list", "empty", "payload", "typeSelect", "priceInput", "addError", "setup", "addForm"]
 
   static values = {
     initial: Array,
@@ -98,22 +108,23 @@ export default class extends Controller {
       this.render()
       return
     }
-    const add = event.target.closest("[data-slp-add]")
-    if (add) {
-      event.preventDefault()
-      this.addRow()
-    }
+  }
+
+  onPriceInput(event) {
+    const digits = digitsOnly(event.target.value)
+    if (event.target.value !== digits) event.target.value = digits
+    this.draftPrice = digits
   }
 
   onInput(event) {
-    if (event.target.matches("[data-slp-price]")) {
-      this.draftPrice = event.target.value
-    }
     if (event.target.matches("[data-slp-row-price]")) {
+      const digits = digitsOnly(event.target.value)
+      if (event.target.value !== digits) event.target.value = digits
       const id = event.target.dataset.slpRowPrice
       const row = this.rows.find((item) => String(item.lessonTypeId) === id)
       if (!row) return
-      const cents = parsePriceAmount(event.target.value)
+      const cents = lessonPriceCents(digits)
+      if (cents == null) return
       row.priceCents = cents
       this.syncPayload()
     }
@@ -145,7 +156,8 @@ export default class extends Controller {
     this.addErrorTarget.hidden = !message
   }
 
-  addRow() {
+  addRow(event) {
+    if (event) event.preventDefault()
     this.showAddError("")
     const type = this.selectedType()
     if (!type) {
@@ -156,7 +168,7 @@ export default class extends Controller {
       this.showAddError(this.t("already_added", "This lesson type is already on the list."))
       return
     }
-    const cents = parsePriceAmount(this.hasPriceInputTarget ? this.priceInputTarget.value : this.draftPrice)
+    const cents = lessonPriceCents(this.hasPriceInputTarget ? this.priceInputTarget.value : this.draftPrice)
     if (cents == null) {
       this.showAddError(this.t("price_invalid", "Enter a price (0 or more)."))
       return
@@ -226,7 +238,10 @@ export default class extends Controller {
       this.typeSelectTarget.disabled = available.length === 0
     }
 
-    if (this.hasEmptyTarget) this.emptyTarget.hidden = this.rows.length > 0
+    const noTypes = this.types().length === 0
+    if (this.hasSetupTarget) this.setupTarget.hidden = !noTypes
+    if (this.hasAddFormTarget) this.addFormTarget.hidden = noTypes
+    if (this.hasEmptyTarget) this.emptyTarget.hidden = noTypes || this.rows.length > 0
     if (this.hasListTarget) {
       this.listTarget.hidden = this.rows.length === 0
       this.listTarget.innerHTML = this.rows.map((row) => this.rowHtml(row)).join("")
@@ -247,8 +262,8 @@ export default class extends Controller {
         ${catalog}
       </div>
       <div class="students-page__affix-input">
-        <span class="students-page__affix-prefix">${esc(currency)}</span>
-        <input type="text" inputmode="decimal" value="${esc(formatPriceInput(row.priceCents))}" data-slp-row-price="${esc(id)}" aria-label="${esc(this.t("price_aria", "Lesson price"))}">
+        <span class="students-page__affix-prefix">${esc(currency === "UAH" ? "₴" : currency)}</span>
+        <input type="text" inputmode="numeric" value="${esc(formatPriceInput(row.priceCents))}" data-slp-row-price="${esc(id)}" aria-label="${esc(this.t("price_aria", "Lesson price"))}">
       </div>
       <button type="button" class="sp-pricing__remove" data-slp-remove="${esc(id)}" aria-label="${esc(this.t("remove", "Remove"))}">×</button>
     </li>`

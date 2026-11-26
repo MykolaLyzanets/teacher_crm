@@ -2,8 +2,7 @@
 - timezones = (TeachersHelper::TIMEZONES + [TeacherProfile::DEFAULT_TIMEZONE, teacher[:timezone]]).compact.uniq
 - content_for :title, "#{t('app.profile.title')} | danlio"
 
-.settings-page.settings-page--profile data=lesson_types_stimulus_data(mode: 'catalog', teacher_id: teacher[:id])
-  p.settings-page__toast hidden="hidden" role="status" data-lesson-types-target="toast"
+.settings-page.settings-page--profile
   .settings-page__header
     h1.settings-page__title = t('app.profile.title')
     p.settings-page__subtitle = t('app.profile.subtitle', name: teacher_display_name(teacher))
@@ -45,10 +44,6 @@
             - %w[UAH EUR USD GBP PLN].each do |code|
               option value=code selected=(code == (teacher[:defaultLessonCurrency].presence || 'UAH')) = code
           p.settings-page__hint = t('app.profile.default_currency_hint')
-
-  section.settings-page__card
-    = render 'lesson_types/manager', heading: :h2, title: t('app.lesson_types.title'), description: t('app.profile.lesson_types_text'), show_toast: false
-  = render 'lesson_types/dialogs'
 
   .settings-page__sticky
     button.settings-page__primary-btn type="submit" form="my-profile-form" = t('app.profile.save')

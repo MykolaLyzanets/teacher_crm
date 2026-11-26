@@ -241,4 +241,5 @@
             h2 = t('app.payments.no_transactions')
             p = t('app.payments.empty_filter_hint')
 
-    = turbo_frame_tag 'payments_modals'
+    = turbo_frame_tag 'payments_modals' do
+      = render 'payments/modals'

@@ -85,12 +85,13 @@ module Students
     end
 
     def resolve_teacher
-      unless actor.owner? || actor.admin?
-        @assigned_teacher = actor.teacher_profile
+      sole_teacher = workspace.teacher_profiles.limit(2).to_a
+      if sole_teacher.size == 1
+        @assigned_teacher = sole_teacher.first
         return
       end
 
-      if workspace.individual? && actor.teacher_profile
+      unless actor.owner? || actor.admin?
         @assigned_teacher = actor.teacher_profile
         return
       end

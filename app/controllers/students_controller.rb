@@ -23,6 +23,7 @@ class StudentsController < AppController
     @student_homework ||= []
     @student_notes = []
     @student_progress = nil
+    @progress_notes = progress_notes_for(@student_record)
     @finance = nil
     @pricing = nil
     @balance_cents = 0
@@ -207,6 +208,12 @@ class StudentsController < AppController
   end
 
   private
+
+  def progress_notes_for(student)
+    return [] if student.blank?
+
+    student.lessons.where.not(student_progress_note: [nil, '']).order(starts_at: :desc)
+  end
 
   def update_status
     service = Students::UpdateStatus.new(student_profile: @student_record, status: params[:status])

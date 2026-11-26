@@ -42,13 +42,13 @@
           = t('app.homework.field_instructions')
           abbr.homework-page__req title="required" *
         textarea rows="4" placeholder=t('app.homework.instructions_placeholder') data-homework-target="formInstructions"
+        p.homework-page__error hidden="hidden" role="alert" data-homework-target="formError"
       p.homework-page__warn hidden="hidden" data-homework-target="formSubmittedNote" = t('app.homework.already_submitted')
       = render 'homework/materials_field'
       label.homework-page__field
         span = t('app.homework.field_private_note')
         textarea rows="3" placeholder=t('app.homework.private_note_placeholder') data-homework-target="formNote"
         p.homework-page__hint = t('app.homework.private_note_hint')
-      p.homework-page__error hidden="hidden" role="alert" data-homework-target="formError"
     .danlio-modal__foot
       button.danlio-modal__btn.danlio-modal__btn--secondary type="button" data-action="homework#closeForm" = t('app.common.cancel')
       button.danlio-modal__btn.danlio-modal__btn--primary type="button" data-action="homework#saveForm" data-homework-target="formSubmit" = t('app.homework.assign')
