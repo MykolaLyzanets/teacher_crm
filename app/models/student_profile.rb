@@ -18,7 +18,6 @@ class StudentProfile < ApplicationRecord
                                 inverse_of: :assigned_student_profiles
   has_and_belongs_to_many :lessons, join_table: :lessons_students, foreign_key: :student_id,
                                     association_foreign_key: :lesson_id
-  has_many :lesson_students, foreign_key: :student_id, dependent: :delete_all, inverse_of: :student_profile
   has_many :homework_students, foreign_key: :student_id, inverse_of: :student, dependent: :destroy
   has_many :homeworks, through: :homework_students
   has_many :material_students, foreign_key: :student_id, inverse_of: :student, dependent: :destroy
