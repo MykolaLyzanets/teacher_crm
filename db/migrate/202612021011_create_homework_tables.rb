@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 class CreateHomeworkTables < ActiveRecord::Migration[7.0]
-  def up
-    drop_legacy_homework_tables
-
+  def change
     create_table :homeworks do |t|
       t.references :workspace, null: false, foreign_key: true
       t.references :teacher, null: false, foreign_key: { to_table: :teacher_profiles }
@@ -17,6 +15,7 @@ class CreateHomeworkTables < ActiveRecord::Migration[7.0]
       t.datetime :resubmission_due_at
       t.text :private_note
       t.boolean :allow_late_submission, null: false, default: false
+
       t.timestamps
     end
 
@@ -28,6 +27,7 @@ class CreateHomeworkTables < ActiveRecord::Migration[7.0]
     create_table :homework_students do |t|
       t.references :homework, null: false, foreign_key: true
       t.references :student, null: false, foreign_key: { to_table: :student_profiles }
+
       t.timestamps
     end
 
@@ -42,25 +42,10 @@ class CreateHomeworkTables < ActiveRecord::Migration[7.0]
       t.string :score
       t.datetime :reviewed_at
       t.references :reviewed_by, foreign_key: { to_table: :users }
+
       t.timestamps
     end
 
     add_check_constraint :homework_responses, 'status >= 0 AND status <= 3', name: 'homework_responses_status_valid'
-  end
-
-  def down
-    drop_table :homework_responses, if_exists: true
-    drop_table :homework_students, if_exists: true
-    drop_table :homeworks, if_exists: true
-  end
-
-  private
-
-  def drop_legacy_homework_tables
-    drop_table :homework_submissions, if_exists: true
-    drop_table :homework_responses, if_exists: true
-    drop_table :homework_students, if_exists: true
-    drop_table :homework_assignments, if_exists: true
-    drop_table :homeworks, if_exists: true
   end
 end

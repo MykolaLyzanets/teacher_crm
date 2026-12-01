@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
-# rubocop:disable Metrics/ClassLength, Metrics/AbcSize
-class CreateFinanceV1Tables < ActiveRecord::Migration[7.0]
-  def up
-    drop_legacy_finance_tables
-
+# rubocop:disable Metrics/ClassLength
+class CreateFinanceTables < ActiveRecord::Migration[7.0]
+  def change
     create_table :currencies do |t|
       t.string :code, null: false
       t.string :name, null: false
@@ -21,7 +19,6 @@ class CreateFinanceV1Tables < ActiveRecord::Migration[7.0]
               unique: true,
               where: '"default" = true',
               name: 'index_currencies_single_default'
-
     add_check_constraint :currencies, 'subunit_to_unit > 0', name: 'currencies_subunit_positive'
 
     create_table :student_transactions do |t|
@@ -49,6 +46,11 @@ class CreateFinanceV1Tables < ActiveRecord::Migration[7.0]
     add_index :student_transactions, :status
     add_index :student_transactions, %i[workspace_id student_profile_id],
               name: 'index_student_transactions_on_workspace_and_student'
+    add_index :student_transactions,
+              %i[lesson_id student_profile_id transaction_type],
+              unique: true,
+              where: 'lesson_id IS NOT NULL AND transaction_type IN (1, 2) AND status = 1',
+              name: 'index_student_transactions_unique_confirmed_lesson_charge'
 
     add_check_constraint :student_transactions,
                          'transaction_type >= 0 AND transaction_type <= 7',
@@ -82,6 +84,11 @@ class CreateFinanceV1Tables < ActiveRecord::Migration[7.0]
     add_index :teacher_earnings, :kind
     add_index :teacher_earnings, %i[workspace_id teacher_profile_id],
               name: 'index_teacher_earnings_on_workspace_and_teacher'
+    add_index :teacher_earnings,
+              %i[lesson_id student_profile_id kind],
+              unique: true,
+              where: 'lesson_id IS NOT NULL AND reversed_at IS NULL',
+              name: 'index_teacher_earnings_unique_active_lesson'
 
     add_check_constraint :teacher_earnings, 'kind IN (0, 1)', name: 'teacher_earnings_kind_valid'
     add_check_constraint :teacher_earnings, 'lesson_price_cents > 0', name: 'teacher_earnings_lesson_price_positive'
@@ -106,7 +113,6 @@ class CreateFinanceV1Tables < ActiveRecord::Migration[7.0]
 
     add_index :teacher_payouts, %i[workspace_id teacher_profile_id],
               name: 'index_teacher_payouts_on_workspace_and_teacher'
-
     add_check_constraint :teacher_payouts, 'amount_cents > 0', name: 'teacher_payouts_amount_positive'
     add_check_constraint :teacher_payouts, 'method >= 0 AND method <= 4', name: 'teacher_payouts_method_valid'
 
@@ -122,28 +128,9 @@ class CreateFinanceV1Tables < ActiveRecord::Migration[7.0]
               %i[teacher_payout_id teacher_earning_id],
               unique: true,
               name: 'index_teacher_payout_allocations_on_payout_and_earning'
-
     add_check_constraint :teacher_payout_allocations,
                          'amount_cents > 0',
                          name: 'teacher_payout_allocations_amount_positive'
   end
-
-  def down
-    drop_table :teacher_payout_allocations, if_exists: true
-    drop_table :teacher_payouts, if_exists: true
-    drop_table :teacher_earnings, if_exists: true
-    drop_table :student_transactions, if_exists: true
-    drop_table :currencies, if_exists: true
-  end
-
-  private
-
-  def drop_legacy_finance_tables
-    drop_table :teacher_payout_allocations, if_exists: true
-    drop_table :teacher_payments, if_exists: true
-    drop_table :teacher_payouts, if_exists: true
-    drop_table :student_transactions, if_exists: true
-    drop_table :currencies, if_exists: true
-  end
 end
-# rubocop:enable Metrics/ClassLength, Metrics/AbcSize
+# rubocop:enable Metrics/ClassLength

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
+ActiveRecord::Schema[7.0].define(version: 202612021016) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -179,10 +179,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
     t.integer "mode", null: false
     t.integer "default_duration_minutes", default: 60, null: false
     t.boolean "is_active", default: true, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.integer "price_cents"
     t.string "currency"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index "subject_id, lower((name)::text)", name: "index_lesson_types_on_subject_id_lower_name", unique: true
     t.index ["subject_id"], name: "index_lesson_types_on_subject_id"
     t.check_constraint "default_duration_minutes > 0", name: "lesson_types_duration_positive"
@@ -210,8 +210,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
     t.uuid "series_id"
     t.boolean "allow_overlap", default: false, null: false
     t.text "override_reason"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.string "cancellation_reason_code"
     t.text "cancellation_other_text"
     t.text "cancellation_note"
@@ -222,6 +220,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
     t.bigint "original_teacher_id"
     t.integer "substitution_status"
     t.jsonb "rescheduled_from"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["cancelled_by_id"], name: "index_lessons_on_cancelled_by_id"
     t.index ["lesson_type_id"], name: "index_lessons_on_lesson_type_id"
     t.index ["original_teacher_id"], name: "index_lessons_on_original_teacher_id"
@@ -265,8 +265,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
     t.text "description"
     t.string "subject"
     t.integer "status", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.integer "kind", default: 0, null: false
     t.string "file"
     t.string "external_url"
@@ -276,6 +274,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
     t.integer "duration_seconds"
     t.integer "attachment_role", default: 0, null: false
     t.bigint "homework_response_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["homework_id"], name: "index_materials_on_homework_id"
     t.index ["homework_response_id"], name: "index_materials_on_homework_response_id"
     t.index ["lesson_id"], name: "index_materials_on_lesson_id"
@@ -353,6 +353,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
     t.string "first_name", null: false
     t.string "last_name"
     t.string "preferred_name"
+    t.string "photo"
     t.date "date_of_birth"
     t.string "gender"
     t.integer "status", default: 0, null: false
@@ -380,7 +381,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "photo"
     t.index ["assigned_by"], name: "index_student_profiles_on_assigned_by"
     t.index ["deleted_at"], name: "index_student_profiles_on_deleted_at"
     t.index ["teacher_id"], name: "index_student_profiles_on_teacher_id"
@@ -455,11 +455,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
 
   create_table "subjects", force: :cascade do |t|
     t.bigint "teacher_id"
+    t.bigint "workspace_id", null: false
     t.string "name", null: false
     t.boolean "is_active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "workspace_id", null: false
     t.index "teacher_id, lower((name)::text)", name: "index_subjects_on_teacher_id_lower_name", unique: true, where: "(teacher_id IS NOT NULL)"
     t.index "workspace_id, lower((name)::text)", name: "index_subjects_on_workspace_id_lower_name_catalog", unique: true, where: "(teacher_id IS NULL)"
     t.index ["teacher_id"], name: "index_subjects_on_teacher_id"
@@ -472,9 +472,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
     t.date "starts_on", null: false
     t.date "ends_on", null: false
     t.text "note"
+    t.text "reason_detail"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.text "reason_detail"
     t.index ["teacher_id", "starts_on", "ends_on"], name: "idx_teacher_absences_teacher_dates"
     t.index ["teacher_id"], name: "index_teacher_absences_on_teacher_id"
     t.check_constraint "ends_on >= starts_on", name: "teacher_absences_date_range"
@@ -567,12 +567,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
     t.string "default_meeting_link"
     t.integer "calendar_color", default: 0
     t.text "notes"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.integer "compensation_percent", default: 60, null: false
     t.jsonb "compensation_setup", default: {}, null: false
     t.jsonb "availability_slots", default: [], null: false
     t.boolean "senior_teacher", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_teacher_profiles_on_user_id", unique: true
     t.index ["workspace_id"], name: "index_teacher_profiles_on_workspace_id"
   end
@@ -583,14 +583,14 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
     t.string "reset_password_token"
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
     t.string "full_name", null: false
     t.integer "role", default: 0, null: false
     t.bigint "workspace_id"
     t.string "provider"
     t.string "uid"
     t.jsonb "appearance", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true, where: "(uid IS NOT NULL)"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
@@ -621,6 +621,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_01_180000) do
   add_foreign_key "lesson_schedule_students", "student_profiles", column: "student_id"
   add_foreign_key "lesson_schedules", "teacher_profiles", column: "teacher_id"
   add_foreign_key "lesson_schedules", "workspaces"
+  add_foreign_key "lesson_students", "lessons"
   add_foreign_key "lesson_students", "student_profiles", column: "student_id"
   add_foreign_key "lesson_types", "subjects"
   add_foreign_key "lessons", "lesson_types"

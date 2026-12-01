@@ -34,6 +34,11 @@ class CreateTeacherProfiles < ActiveRecord::Migration[7.0]
 
       t.text :notes
 
+      t.integer :compensation_percent, null: false, default: 60
+      t.jsonb :compensation_setup, null: false, default: {}
+      t.jsonb :availability_slots, null: false, default: []
+      t.boolean :senior_teacher, null: false, default: false
+
       t.timestamps
     end
   end

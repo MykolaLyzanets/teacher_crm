@@ -8,6 +8,7 @@ class CreateStudentLessonTypePrices < ActiveRecord::Migration[7.0]
       t.references :lesson_type, null: false, foreign_key: { on_delete: :restrict }
       t.integer :price_cents, null: false
       t.string :currency, null: false, default: 'UAH'
+
       t.timestamps
     end
 
