@@ -16,3 +16,4 @@ production:
   database: teacher_crm_production
   username: teacher_crm
   password: teacher_crm2026project
+  host: 127.0.0.1
