@@ -17,7 +17,7 @@ class PaymentsController < AppController
   def index
     return if @forbidden
 
-    @school = current_workspace.blank? || current_workspace.school? || current_user.admin?
+    @school = current_workspace.blank? || current_workspace.school?
     page = page_data
     @overview = page.overview
     @balances = page.balance_rows

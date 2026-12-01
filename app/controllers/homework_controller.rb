@@ -108,7 +108,7 @@ class HomeworkController < AppController
   private
 
   def require_teacher_homework_staff!
-    return if current_user.admin? || current_user.owner? || current_user.teacher?
+    return if current_user.owner? || current_user.teacher?
 
     render json: { error: I18n.t('app.homework.staff_only') }, status: :forbidden
   end

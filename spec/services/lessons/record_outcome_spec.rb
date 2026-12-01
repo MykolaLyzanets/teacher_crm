@@ -263,6 +263,43 @@ RSpec.describe Lessons::RecordOutcome do
   end
 
   describe 'finance' do
+    it 'creates lesson charges for solo teacher (individual workspace, owner as teacher)' do
+      workspace = create(:workspace, workspace_type: :individual)
+      owner = workspace.owner.tap { |user| user.update!(workspace:, skip_workspace_presence: true) }
+      teacher = owner.teacher_profile
+      if teacher.nil?
+        teacher = create(:teacher_profile, workspace:, user: owner, first_name: 'Solo', last_name: 'Teacher')
+      end
+      student = create(:student_profile, workspace:, teacher_profile: teacher)
+      lesson = build_lesson(
+        teacher:,
+        students: [student],
+        with_student: false,
+        price_cents: 4200
+      )
+
+      expect(
+        described_class.new(
+          lesson:,
+          params: {
+            outcome: 'completed',
+            attendance: 'present',
+            actualDurationMinutes: 60,
+            cancelled_by_id: owner.id
+          }
+        ).save
+      ).to be(true)
+
+      lesson.reload
+      expect(lesson).to be_completed
+      charge = StudentTransaction.transaction_lesson_charge.find_by!(lesson_id: lesson.id, student_profile: student)
+      expect(charge.amount_cents).to eq(-4200)
+      expect(charge.created_by_id).to eq(owner.id)
+      earning = TeacherEarning.find_by!(lesson_id: lesson.id, student_profile: student)
+      expect(earning.earning_cents).to be_positive
+      expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(-4200)
+    end
+
     it 'creates lesson charges and teacher earnings when completing' do
       lesson = build_lesson(price_cents: 3000)
       lesson.teacher_profile.update!(compensation_percent: 50)

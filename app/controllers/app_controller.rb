@@ -48,7 +48,7 @@ class AppController < ApplicationController
   end
 
   def can_assign_teacher?
-    current_user&.owner? || current_user&.admin?
+    current_user&.owner?
   end
 
   def require_owner_staff!
@@ -66,7 +66,7 @@ class AppController < ApplicationController
   end
 
   def can_manage_lessons?
-    current_user&.owner? || current_user&.admin? || senior_teacher?
+    current_user&.owner? || senior_teacher?
   end
 
   def can_override_schedule?
@@ -86,7 +86,7 @@ class AppController < ApplicationController
   end
 
   def ensure_api_workspace!
-    return if current_user.admin? || current_workspace.present?
+    return if current_workspace.present?
 
     render json: { error: I18n.t('app.workspace.required') }, status: :forbidden
   end
@@ -96,7 +96,7 @@ class AppController < ApplicationController
   end
 
   def can_view_workspace_catalog?
-    return true if current_user.admin? || current_user.owner?
+    return true if current_user.owner?
 
     current_user.teacher? && current_workspace.present?
   end

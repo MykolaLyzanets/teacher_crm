@@ -47,14 +47,6 @@ ua:
         other: занадто коротке (мінімум %{count} символу)
 
   activerecord:
-    models:
-      user: Користувач
-      student_profile: Учень
-      teacher_profile: Викладач
-      subject: Предмет
-      lesson_type: Тип уроку
-      lesson: Урок
-      homework: Домашнє завдання
     attributes:
       user:
         email: Email

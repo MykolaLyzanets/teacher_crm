@@ -77,3 +77,6 @@ gem "omniauth-google-oauth2", "~> 1.1"
 gem "omniauth-rails_csrf_protection", "~> 1.0"
 
 gem 'carrierwave', '~> 3.0', '>= 3.0.5'
+
+gem 'activeadmin', '~> 3.5', '>= 3.5.1'
+gem 'sassc', '~> 2.4'

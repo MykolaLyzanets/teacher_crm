@@ -1,0 +1,406 @@
+# frozen_string_literal: true
+
+ua:
+  activerecord:
+    attributes:
+      currency:
+        id: ID
+        code: Код
+        name: Назва
+        symbol: Символ
+        subunit_to_unit: Копійок за одиницю
+        active: Активний
+        default: За замовчуванням
+        created_at: Створено
+        updated_at: Оновлено
+        student_transactions: student transactions
+        teacher_earnings: teacher earnings
+        teacher_payouts: teacher payouts
+      student_profile:
+        id: ID
+        user_id: Користувач
+        workspace_id: Робочий простір
+        teacher_id: Викладач
+        assigned_by: Призначив
+        first_name: Імʼя
+        last_name: Прізвище
+        preferred_name: Бажане імʼя
+        date_of_birth: Дата народження
+        gender: Стать
+        status: Статус
+        assignment_revision: Ревізія призначення
+        assigned_at: Дата призначення
+        phone: Телефон
+        address: Адреса
+        parent_name: Імʼя батька/матері
+        relationship: Відношення
+        parent_email: Email батька/матері
+        parent_phone: Телефон батька/матері
+        grade: Клас
+        student_code: Код учня
+        enrollment_date: Дата зарахування
+        academic_year: Навчальний рік
+        level: Рівень
+        subjects: Предмети
+        location_preference: Бажаний формат
+        preferred_days: Бажані дні
+        preferred_time_notes: Нотатки про час
+        emergency_name: Екстрений контакт
+        emergency_relationship: Відношення (екстр.)
+        emergency_phone: Телефон (екстр.)
+        notes: Нотатки
+        deleted_at: Видалено
+        created_at: Створено
+        updated_at: Оновлено
+        photo: Фото
+        user: Користувач
+        workspace: Робочий простір
+        teacher_profile: Викладач
+        assigned_by_user: assigned by user
+        lessons: lessons
+        homework_students: homework students
+        homeworks: homeworks
+        material_students: material students
+        materials: materials
+        student_transactions: student transactions
+        teacher_earnings: teacher earnings
+        student_lesson_type_prices: student lesson type prices
+      teacher_profile:
+        id: ID
+        user_id: Користувач
+        workspace_id: Робочий простір
+        first_name: Імʼя
+        last_name: Прізвище
+        display_name: Відображуване імʼя
+        photo: Фото
+        job_title: Посада
+        status: Статус
+        phone: Телефон
+        preferred_contact_method: Спосіб звʼязку
+        timezone: Часовий пояс
+        location: Формат проведення
+        subjects: Предмети
+        experience_years: Років досвіду
+        bio: Біографія
+        languages: Мови
+        tags: Теги
+        working_days: Робочі дні
+        working_hours: Робочі години
+        default_lesson_duration_minutes: Тривалість за замовчуванням (хв)
+        max_lessons_per_day: Макс. уроків на день
+        lesson_formats: Формати уроків
+        default_meeting_link: Посилання за замовчуванням
+        calendar_color: Колір календаря
+        notes: Нотатки
+        created_at: Створено
+        updated_at: Оновлено
+        compensation_percent: Відсоток винагороди
+        compensation_setup: Налаштування винагороди
+        availability_slots: Слоти доступності
+        senior_teacher: Старший викладач
+        user: Користувач
+        workspace: Робочий простір
+        student_profiles: student profiles
+        taught_subjects: taught subjects
+        lesson_types: lesson types
+        lessons: lessons
+        homeworks: homeworks
+        materials: materials
+        teacher_absences: teacher absences
+        teacher_earnings: teacher earnings
+        teacher_payouts: teacher payouts
+      subject:
+        id: ID
+        teacher_id: Викладач
+        name: Назва
+        is_active: Активний
+        created_at: Створено
+        updated_at: Оновлено
+        workspace_id: Робочий простір
+        workspace: Робочий простір
+        teacher_profile: Викладач
+        lesson_types: lesson types
+        lessons: lessons
+      lesson_type:
+        id: ID
+        subject_id: Предмет
+        name: Назва
+        kind: Категорія
+        mode: Формат
+        default_duration_minutes: Тривалість (хв)
+        is_active: Активний
+        created_at: Створено
+        updated_at: Оновлено
+        price_cents: Ціна (коп.)
+        currency: Валюта
+        subject: Предмет
+        lessons: lessons
+        student_lesson_type_prices: student lesson type prices
+      lesson:
+        id: ID
+        teacher_id: Викладач
+        subject_id: Предмет
+        lesson_type_id: Тип уроку
+        starts_at: Початок
+        ends_at: Кінець
+        status: Статус
+        location: Формат проведення
+        meeting_link: Посилання на зустріч
+        location_text: Адреса
+        notes: Нотатки
+        price_cents: Ціна (коп.)
+        currency: Валюта
+        attendance: Відвідуваність
+        actual_duration_minutes: Фактична тривалість (хв)
+        teacher_note: Нотатка викладача
+        student_progress_note: Нотатка про прогрес
+        series_id: ID серії
+        allow_overlap: Дозволити накладання
+        override_reason: Причина перевизначення
+        created_at: Створено
+        updated_at: Оновлено
+        cancellation_reason_code: Код причини скасування
+        cancellation_other_text: Інша причина скасування
+        cancellation_note: Нотатка скасування
+        cancelled_by_id: Скасував
+        charge_decision: Рішення про списання
+        charged_cents: Списано (коп.)
+        teacher_absence_id: Відсутність викладача
+        original_teacher_id: Початковий викладач
+        substitution_status: Статус заміни
+        rescheduled_from: Перенесено з
+        teacher_profile: Викладач
+        original_teacher: Початковий викладач
+        teacher_absence: Відсутність викладача
+        subject: Предмет
+        lesson_type: Тип уроку
+        cancelled_by: Скасував
+        students: students
+        homework: Домашнє завдання
+        materials: materials
+        student_transactions: student transactions
+        teacher_earnings: teacher earnings
+      teacher_absence:
+        id: ID
+        teacher_id: Викладач
+        absence_type: Тип відсутності
+        starts_on: Дата початку
+        ends_on: Дата завершення
+        note: Нотатка
+        created_at: Створено
+        updated_at: Оновлено
+        reason_detail: Деталі причини
+        teacher_profile: Викладач
+        lessons: lessons
+      student_lesson_type_price:
+        id: ID
+        workspace_id: Робочий простір
+        student_id: Учень
+        lesson_type_id: Тип уроку
+        price_cents: Ціна (коп.)
+        currency: Валюта
+        created_at: Створено
+        updated_at: Оновлено
+        workspace: Робочий простір
+        student_profile: Учень
+        lesson_type: Тип уроку
+      homework:
+        id: ID
+        workspace_id: Робочий простір
+        teacher_id: Викладач
+        lesson_id: Урок
+        title: Назва
+        subject: Предмет
+        topic: Тема
+        instructions: Інструкція
+        assigned_at: Дата призначення
+        due_at: Дедлайн
+        resubmission_due_at: Дедлайн доопрацювання
+        private_note: Приватна нотатка
+        allow_late_submission: Пізня здача
+        created_at: Створено
+        updated_at: Оновлено
+        workspace: Робочий простір
+        teacher: Викладач
+        lesson: Урок
+        homework_students: homework students
+        students: students
+        materials: materials
+        homework_responses: homework responses
+      homework_student:
+        id: ID
+        homework_id: Домашнє завдання
+        student_id: Учень
+        created_at: Створено
+        updated_at: Оновлено
+        homework: Домашнє завдання
+        student: Учень
+        homework_response: Відповідь на ДЗ
+      homework_response:
+        id: ID
+        homework_student_id: Призначення ДЗ
+        status: Статус
+        written_response: Текст відповіді
+        submitted_at: Надіслано
+        feedback: Відгук
+        score: Оцінка
+        reviewed_at: Перевірено
+        reviewed_by_id: Перевірив
+        created_at: Створено
+        updated_at: Оновлено
+        homework_student: Призначення ДЗ
+        reviewed_by: Перевірив
+        materials: materials
+      material:
+        id: ID
+        workspace_id: Робочий простір
+        teacher_id: Викладач
+        lesson_id: Урок
+        title: Назва
+        description: Опис
+        subject: Предмет
+        status: Статус
+        created_at: Створено
+        updated_at: Оновлено
+        kind: Категорія
+        file: Файл
+        external_url: Посилання
+        homework_id: Домашнє завдання
+        byte_size: Розмір (байт)
+        content_type: Тип вмісту
+        duration_seconds: Тривалість (с)
+        attachment_role: Роль вкладення
+        homework_response_id: Відповідь на ДЗ
+        workspace: Робочий простір
+        teacher: Викладач
+        lesson: Урок
+        homework: Домашнє завдання
+        homework_response: Відповідь на ДЗ
+        material_students: material students
+        students: students
+      material_student:
+        id: ID
+        material_id: Матеріал
+        student_id: Учень
+        created_at: Створено
+        updated_at: Оновлено
+        material: Матеріал
+        student: Учень
+      student_transaction:
+        id: ID
+        workspace_id: Робочий простір
+        student_profile_id: Учень
+        lesson_id: Урок
+        currency_id: Валюта
+        transaction_type: Тип транзакції
+        amount_cents: Сума (коп.)
+        status: Статус
+        method: Спосіб
+        reference: Референс
+        internal_note: Внутрішня нотатка
+        meta: Мета-дані
+        related_transaction_id: Повʼязана транзакція
+        created_by_id: Створив
+        confirmed_by_id: Підтвердив
+        confirmed_at: Підтверджено
+        created_at: Створено
+        updated_at: Оновлено
+        workspace: Робочий простір
+        student_profile: Учень
+        lesson: Урок
+        currency: Валюта
+        created_by: Створив
+        confirmed_by: Підтвердив
+        related_transaction: Повʼязана транзакція
+        related_transactions: related transactions
+      teacher_earning:
+        id: ID
+        workspace_id: Робочий простір
+        teacher_profile_id: Викладач
+        student_profile_id: Учень
+        lesson_id: Урок
+        currency_id: Валюта
+        kind: Категорія
+        lesson_price_cents: Ціна уроку (коп.)
+        earning_cents: Нарахування (коп.)
+        compensation_percent: Відсоток винагороди
+        reversed_at: Скасовано
+        meta: Мета-дані
+        created_at: Створено
+        updated_at: Оновлено
+        workspace: Робочий простір
+        teacher_profile: Викладач
+        student_profile: Учень
+        lesson: Урок
+        currency: Валюта
+        teacher_payout_allocations: teacher payout allocations
+      teacher_payout:
+        id: ID
+        workspace_id: Робочий простір
+        teacher_profile_id: Викладач
+        currency_id: Валюта
+        amount_cents: Сума (коп.)
+        method: Спосіб
+        paid_at: Дата оплати
+        reference: Референс
+        note: Нотатка
+        created_by_id: Створив
+        created_at: Створено
+        updated_at: Оновлено
+        workspace: Робочий простір
+        teacher_profile: Викладач
+        currency: Валюта
+        created_by: Створив
+        teacher_payout_allocations: teacher payout allocations
+      teacher_payout_allocation:
+        id: ID
+        teacher_payout_id: Виплата
+        teacher_earning_id: Нарахування
+        amount_cents: Сума (коп.)
+        created_at: Створено
+        updated_at: Оновлено
+        teacher_payout: Виплата
+        teacher_earning: Нарахування
+      user:
+        id: ID
+        email: Email
+        encrypted_password: encrypted password
+        reset_password_token: reset password token
+        reset_password_sent_at: reset password sent at
+        remember_created_at: remember created at
+        created_at: Створено
+        updated_at: Оновлено
+        full_name: Повне імʼя
+        role: Роль
+        workspace_id: Робочий простір
+        provider: Провайдер
+        uid: UID
+        appearance: Оформлення
+        workspace: Робочий простір
+        owned_workspace: owned workspace
+        teacher_profile: Викладач
+        student_profile: Учень
+        assigned_student_profiles: assigned student profiles
+        reviewed_homework_responses: reviewed homework responses
+        created_student_transactions: created student transactions
+        confirmed_student_transactions: confirmed student transactions
+        created_teacher_payouts: created teacher payouts
+      workspace:
+        id: ID
+        name: Назва
+        workspace_type: Тип простору
+        owner_id: Власник
+        created_at: Створено
+        updated_at: Оновлено
+        owner: Власник
+        users: users
+        teacher_profiles: teacher profiles
+        student_profiles: student profiles
+        homeworks: homeworks
+        materials: materials
+        subjects: Предмети
+        catalog_subjects: catalog subjects
+        student_transactions: student transactions
+        teacher_earnings: teacher earnings
+        teacher_payouts: teacher payouts
+        student_lesson_type_prices: student lesson type prices

@@ -1,0 +1,386 @@
+# frozen_string_literal: true
+
+ua:
+  activerecord:
+    models:
+      workspace:
+        one: Робочий простір
+        other: Робочі простори
+      user:
+        one: Користувач
+        other: Користувачі
+      currency:
+        one: Валюта
+        other: Валюти
+      student_profile:
+        one: Профіль учня
+        other: Профілі учнів
+      teacher_profile:
+        one: Профіль викладача
+        other: Профілі викладачів
+      subject:
+        one: Предмет
+        other: Предмети
+      lesson_type:
+        one: Тип уроку
+        other: Типи уроків
+      lesson:
+        one: Урок
+        other: Уроки
+      teacher_absence:
+        one: Відсутність викладача
+        other: Відсутності викладачів
+      student_lesson_type_price:
+        one: Ціна учня за тип уроку
+        other: Ціни учнів за типи уроків
+      homework:
+        one: Домашнє завдання
+        other: Домашні завдання
+      homework_student:
+        one: Призначення ДЗ
+        other: Призначення ДЗ
+      homework_response:
+        one: Відповідь на ДЗ
+        other: Відповіді на ДЗ
+      material:
+        one: Матеріал
+        other: Матеріали
+      material_student:
+        one: Доступ до матеріалу
+        other: Доступи до матеріалів
+      student_transaction:
+        one: Транзакція учня
+        other: Транзакції учнів
+      teacher_earning:
+        one: Нарахування викладачу
+        other: Нарахування викладачам
+      teacher_payout:
+        one: Виплата викладачу
+        other: Виплати викладачам
+      teacher_payout_allocation:
+        one: Розподіл виплати
+        other: Розподіли виплат
+    enums:
+      workspace:
+        workspace_type:
+          individual: Індивідуальний
+          school: Школа
+      user:
+        role:
+          owner: Власник
+          teacher: Викладач
+          student: Учень
+      student_profile:
+        status:
+          active: Активний
+          trial: Пробний
+          paused: На паузі
+          archived: В архіві
+      teacher_profile:
+        status:
+          active: Активний
+          invited: Запрошений
+          on_leave: У відпустці
+          inactive: Неактивний
+          archived: В архіві
+      lesson_type:
+        kind:
+          individual: Індивідуальний
+          group: Груповий
+          trial: Пробний
+          custom: Особливий
+        mode:
+          individual: Індивідуальний
+          group: Груповий
+      lesson:
+        status:
+          confirmed: Підтверджено
+          cancelled: Скасовано
+          completed: Завершено
+        location:
+          online: Онлайн
+          in_person: Офлайн
+        attendance:
+          pending: Очікується
+          present: Присутній
+          late: Запізнення
+          absent: Відсутній
+          excused: Поважна причина
+        charge_decision:
+          no_charge: Без списання
+          charge: Списати
+        substitution_status:
+          substitute_assigned: Заміна призначена
+          rescheduled: Перенесено
+          restored: Відновлено
+      teacher_absence:
+        absence_type:
+          sick_leave: Лікарняний
+          vacation: Відпустка
+          personal: Особисті справи
+          emergency: Форс-мажор
+          other: Інше
+      homework_response:
+        status:
+          draft: Чернетка
+          submitted: Надіслано
+          reviewed: Перевірено
+          resubmission_requested: Потрібне доопрацювання
+      material:
+        status:
+          processing: Обробка
+          ready: Готово
+          failed: Помилка
+        kind:
+          document: Документ
+          video: Відео
+          audio: Аудіо
+          image: Зображення
+          link: Посилання
+        attachment_role:
+          assignment: Завдання
+          submission: Здача
+          review: Перевірка
+      student_transaction:
+        transaction_type:
+          payment: Оплата
+          lesson_charge: Списання за урок
+          cancellation_charge: Списання за скасування
+          adjustment: Коригування
+          refund: Повернення
+          opening_balance: Початковий баланс
+          charge_reversal: Скасування списання
+          debt_allocation: Розподіл боргу
+        status:
+          pending: Очікує
+          confirmed: Підтверджено
+          rejected: Відхилено
+        method:
+          cash: Готівка
+          bank_transfer: Банківський переказ
+          card: Картка
+          online: Онлайн
+          other: Інше
+      teacher_earning:
+        kind:
+          lesson_completed: Завершений урок
+          cancellation_charged: Списання за скасування
+      teacher_payout:
+        method:
+          cash: Готівка
+          bank_transfer: Банківський переказ
+          card: Картка
+          online: Онлайн
+          other: Інше
+
+  ransack:
+    search: пошук
+    predicate: умова
+    and: і
+    or: або
+    any: будь-який
+    all: усі
+    combinator: оператор
+    attribute: атрибут
+    value: значення
+    condition: умова
+    sort: сортування
+    asc: за зростанням
+    desc: за спаданням
+    predicates:
+      eq: дорівнює
+      eq_any: дорівнює будь-чому з
+      eq_all: дорівнює всьому з
+      not_eq: не дорівнює
+      not_eq_any: не дорівнює жодному з
+      not_eq_all: не дорівнює всьому з
+      matches: відповідає
+      matches_any: відповідає будь-чому з
+      matches_all: відповідає всьому з
+      does_not_match: не відповідає
+      does_not_match_any: не відповідає жодному з
+      does_not_match_all: не відповідає всьому з
+      lt: менше ніж
+      lt_any: менше ніж будь-що з
+      lt_all: менше ніж усе з
+      lteq: менше або дорівнює
+      lteq_any: менше або дорівнює будь-чому з
+      lteq_all: менше або дорівнює всьому з
+      gt: більше ніж
+      gt_any: більше ніж будь-що з
+      gt_all: більше ніж усе з
+      gteq: більше або дорівнює
+      gteq_any: більше або дорівнює будь-чому з
+      gteq_all: більше або дорівнює всьому з
+      in: входить до
+      in_any: входить до будь-чого з
+      in_all: входить до всього з
+      not_in: не входить до
+      not_in_any: не входить до жодного з
+      not_in_all: не входить до всього з
+      cont: містить
+      cont_any: містить будь-що з
+      cont_all: містить усе з
+      not_cont: не містить
+      not_cont_any: не містить жодного з
+      not_cont_all: не містить усього з
+      start: починається з
+      start_any: починається з будь-чого з
+      start_all: починається з усього з
+      not_start: не починається з
+      not_start_any: не починається з жодного з
+      not_start_all: не починається з усього з
+      end: закінчується на
+      end_any: закінчується на будь-що з
+      end_all: закінчується на усе з
+      not_end: не закінчується на
+      not_end_any: не закінчується на жодне з
+      not_end_all: не закінчується на усе з
+      'true': так
+      'false': ні
+      present: заповнено
+      blank: порожньо
+      'null': немає значення
+      not_null: є значення
+
+  active_admin:
+    dashboard: Панель керування
+    dashboard_welcome:
+      welcome: Ласкаво просимо в Teacher CRM. Платформна панель керування.
+      call_to_action: Керуйте користувачами, workspace та іншими ресурсами через меню зліва або в app/admin.
+    view: Переглянути
+    edit: Змінити
+    delete: Видалити
+    delete_confirmation: Ви впевнені, що хочете це видалити?
+    create_another: Створити ще один %{model}
+    new_model: Створити %{model}
+    edit_model: Змінити %{model}
+    delete_model: Видалити %{model}
+    details: Деталі %{model}
+    cancel: Скасувати
+    empty: Пусто
+    previous: Поперед.
+    next: Наст.
+    download: 'Завантаження:'
+    has_many_new: Додати %{model}
+    has_many_delete: Видалити
+    has_many_remove: Прибрати
+    move: Перемістити
+    filters:
+      buttons:
+        filter: Фільтрувати
+        clear: Очистити фільтри
+      predicates:
+        from: від
+        to: до
+    scopes:
+      all: Усі
+    search_status:
+      headline: 'Статус пошуку:'
+      current_scope: 'Область:'
+      current_filters: 'Поточні фільтри:'
+      no_current_filters: Немає
+    status_tag:
+      'yes': Так
+      'no': Ні
+      unset: Ні
+    main_content: Створіть %{model}#main_content для відображення вмісту.
+    logout: Вийти
+    powered_by: Працює на %{active_admin} %{version}
+    sidebars:
+      filters: Фільтри
+      search_status: Статус пошуку
+    pagination:
+      empty: 'Не знайдено %{model}'
+      one: 'Показано <b>1</b> %{model}'
+      one_page: 'Показано <b>усі %{n}</b> %{model}'
+      multiple: 'Показано %{model} <b>%{from}&nbsp;-&nbsp;%{to}</b> з <b>%{total}</b>'
+      multiple_without_total: 'Показано %{model} <b>%{from}&nbsp;-&nbsp;%{to}</b>'
+      per_page: 'На сторінці:'
+      entry:
+        one: запис
+        few: записи
+        many: записів
+        other: записів
+    any: Будь-який
+    blank_slate:
+      content: Поки що немає %{resource_name}.
+      link: Створити
+    dropdown_actions:
+      button_label: Дії
+    batch_actions:
+      button_label: Групові дії
+      default_confirmation: Ви впевнені, що хочете це зробити?
+      delete_confirmation: Ви впевнені, що хочете видалити ці %{plural_model}?
+      succesfully_destroyed:
+        one: Успішно видалено 1 %{model}
+        few: Успішно видалено %{count} %{plural_model}
+        many: Успішно видалено %{count} %{plural_model}
+        other: Успішно видалено %{count} %{plural_model}
+      selection_toggle_explanation: (Вибрати / зняти виділення)
+      action_label: '%{title} (вибрані)'
+      labels:
+        destroy: Видалити
+    comments:
+      created_at: Створено
+      resource_type: Тип ресурсу
+      author_type: Тип автора
+      body: Текст
+      author: Автор
+      add: Додати коментар
+      delete: Видалити коментар
+      delete_confirmation: Видалити ці коментарі?
+      resource: Ресурс
+      no_comments_yet: Поки що немає коментарів.
+      author_missing: Анонім
+      title_content: Коментарі (%{count})
+      errors:
+        empty_text: Коментар не збережено — текст порожній.
+    devise:
+      username:
+        title: Імʼя користувача
+      email:
+        title: Email
+      subdomain:
+        title: Піддомен
+      password:
+        title: Пароль
+      password_confirmation:
+        title: Підтвердження паролю
+      sign_up:
+        title: Реєстрація
+        submit: Зареєструватися
+      login:
+        title: Вхід
+        remember_me: Запамʼятати мене
+        submit: Увійти
+      reset_password:
+        title: Забули пароль?
+        submit: Скинути пароль
+      change_password:
+        title: Змінити пароль
+        submit: Змінити пароль
+      unlock:
+        title: Надіслати інструкції з розблокування
+        submit: Надіслати інструкції
+      resend_confirmation_instructions:
+        title: Надіслати інструкції підтвердження
+        submit: Надіслати інструкції
+      links:
+        sign_up: Реєстрація
+        sign_in: Увійти
+        forgot_your_password: Забули пароль?
+        sign_in_with_omniauth_provider: Увійти через %{provider}
+        resend_unlock_instructions: Надіслати інструкції з розблокування
+        resend_confirmation_instructions: Надіслати інструкції підтвердження
+    unsupported_browser:
+      headline: Active Admin більше не підтримує Internet Explorer 8 і нижче.
+      recommendation: Рекомендуємо <a href="http://browsehappy.com/">оновити браузер</a>.
+      turn_off_compatibility_view: У IE 9+ вимкніть <a href="https://support.microsoft.com/uk-ua/help/17471">режим сумісності</a>.
+    access_denied:
+      message: Немає прав для цієї дії.
+    index_list:
+      table: Таблиця
+      block: Список
+      grid: Сітка
+      blog: Блог

@@ -37,7 +37,7 @@ class TeachersController < AppController
       @teacher_finance = Teachers::ProfileFinance.new(teacher_profile: @teacher_record).call
       @earnings = @teacher_finance[:primary][:summary]
     end
-    @school_workspace = current_workspace.blank? || current_workspace.school? || current_user.admin?
+    @school_workspace = current_workspace.blank? || current_workspace.school?
     @absence_manageable_ids = absence_ids_with_affected_lessons(@teacher_absences)
     @archive_lessons_count = Teachers::UpcomingLessons.count(@teacher_record) if @teacher_record.archived?
   end

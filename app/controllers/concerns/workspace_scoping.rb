@@ -15,7 +15,6 @@ module WorkspaceScoping
 
   def teacher_profiles_scope
     scoped = TeacherProfile.all
-    return scoped if current_user.admin?
     return TeacherProfile.none if current_workspace.blank?
 
     scoped.where(workspace: current_workspace)
@@ -23,7 +22,6 @@ module WorkspaceScoping
 
   def student_profiles_scope
     scoped = StudentProfile.kept
-    return scoped if current_user.admin?
     return StudentProfile.none if current_workspace.blank?
 
     scoped = scoped.where(workspace: current_workspace)
@@ -81,7 +79,6 @@ module WorkspaceScoping
 
   def lessons_scope
     scoped = Lesson.all
-    return scoped if current_user.admin?
     return Lesson.none if current_workspace.blank?
 
     teacher_ids = TeacherProfile.where(workspace_id: current_workspace.id).select(:id)
@@ -110,7 +107,6 @@ module WorkspaceScoping
 
   def materials_scope
     scoped = Material.includes(:teacher)
-    return scoped if current_user.admin?
     return Material.none if current_workspace.blank?
 
     scoped.where(workspace_id: current_workspace.id)
@@ -125,7 +121,6 @@ module WorkspaceScoping
       :teacher, :materials,
       homework_students: { student: {}, homework_response: :materials }
     )
-    return scoped if current_user.admin?
     return Homework.none if current_workspace.blank?
 
     scoped = scoped.where(workspace_id: current_workspace.id)

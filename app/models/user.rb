@@ -11,7 +11,7 @@ class User < ApplicationRecord
 
   attr_accessor :skip_workspace_presence
 
-  enum role: { owner: 0, teacher: 1, student: 2, admin: 3 }
+  enum role: { owner: 0, teacher: 1, student: 2 }
 
   belongs_to :workspace, optional: true, inverse_of: :users
   has_one :owned_workspace, class_name: 'Workspace', foreign_key: :owner_id, inverse_of: :owner,
@@ -31,11 +31,16 @@ class User < ApplicationRecord
 
   validates :full_name, presence: true, length: { minimum: 2 }
   validates :workspace, presence: true, unless: :workspace_optional?
-  validates :workspace_id, absence: true, if: :admin?
   validate :single_profile_type
+
+  DEVISE_SEARCH_EXCLUSIONS = %w[encrypted_password reset_password_token reset_password_sent_at remember_created_at].freeze
 
   APPEARANCE_KEYS = %w[style color background theme chart font heading radius].freeze
   APPEARANCE_VALUE = /\A[a-z0-9-]+\z/
+
+  def self.ransack_excluded_attributes
+    DEVISE_SEARCH_EXCLUSIONS
+  end
 
   def self.generate_password
     "Aa1#{SecureRandom.base58(12)}"
@@ -59,7 +64,7 @@ class User < ApplicationRecord
   private
 
   def workspace_optional?
-    admin? || skip_workspace_presence
+    skip_workspace_presence
   end
 
   def single_profile_type

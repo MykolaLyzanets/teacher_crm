@@ -18,7 +18,7 @@ class StudentMaterialsController < AppController
   private
 
   def require_materials_staff!
-    return if current_user.admin? || current_user.owner? || current_user.teacher?
+    return if current_user.owner? || current_user.teacher?
 
     redirect_to dashboard_path, alert: I18n.t('app.materials.staff_only')
   end

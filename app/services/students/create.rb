@@ -91,7 +91,7 @@ module Students
         return
       end
 
-      unless actor.owner? || actor.admin?
+      if !actor.owner?
         @assigned_teacher = actor.teacher_profile
         return
       end

@@ -121,7 +121,7 @@ module ApplicationHelper
   end
 
   def can_assign_teacher?
-    user_signed_in? && (current_user.owner? || current_user.admin?)
+    user_signed_in? && current_user.owner?
   end
 
   def app_i18n_json(*roots)
@@ -178,8 +178,7 @@ module ApplicationHelper
     key = {
       'owner' => 'owner_role',
       'teacher' => 'teacher_role',
-      'student' => 'student_role',
-      'admin' => 'admin_role'
+      'student' => 'student_role'
     }[role]
     key ? t("app.header.#{key}") : role.to_s.humanize
   end

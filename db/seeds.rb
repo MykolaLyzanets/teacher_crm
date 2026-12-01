@@ -11,16 +11,6 @@ Currency.find_or_initialize_by(code: 'UAH').tap do |currency|
   currency.save!
 end
 
-admin_email = ENV.fetch('ADMIN_EMAIL', 'admin@gmail.com')
-admin_password = ENV.fetch('ADMIN_PASSWORD', 'admin@gmail.com')
-
-User.find_or_create_by!(email: admin_email) do |user|
-  user.password = admin_password
-  user.password_confirmation = admin_password
-  user.full_name = 'Admin'
-  user.role = :admin
-end
-
 if ActiveModel::Type::Boolean.new.cast(ENV['SEED_DEMO'])
   Demo::Seeder.call
   puts 'Demo workspace ready: ava.thompson@example.com / DemoPass123'
@@ -28,4 +18,12 @@ else
   puts 'Demo workspace skipped (set SEED_DEMO=1 to seed demo teachers and students).'
 end
 
-puts "Admin user ready: #{admin_email}"
+platform_admin_email = ENV.fetch('PLATFORM_ADMIN_EMAIL', 'admin@gmail.com')
+platform_admin_password = ENV.fetch('PLATFORM_ADMIN_PASSWORD', 'admin@gmail.com')
+
+AdminUser.find_or_create_by!(email: platform_admin_email) do |admin_user|
+  admin_user.password = platform_admin_password
+  admin_user.password_confirmation = platform_admin_password
+end
+
+puts "Platform admin ready: #{platform_admin_email} (Active Admin / Sidekiq at /admin)"
