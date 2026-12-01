@@ -100,5 +100,5 @@ Rails.application.configure do
   # Do not dump schema after migrations.
   config.active_record.dump_schema_after_migration = false
 
-  config.hosts << '138.68.102.223'
+  config.hosts << '49.13.18.243'
 end
