@@ -12,8 +12,12 @@
       span = t('app.lessons.student_absent')
 
   .lessons-page__outcome-homework data-outcome-homework="" data-lesson-id=lesson[:id] hidden=(true unless review == 'completed')
-    span.status-badge class="status-badge--#{homework[:assigned] ? 'olive' : 'neutral'}" data-homework-badge=""
-      = homework[:assigned] ? t('app.lessons.homework_assigned') : t('app.lessons.homework_not_assigned')
+    - if homework[:assigned]
+      span.status-badge class="status-badge--#{teacher_homework_status_tone(homework[:status])}" data-homework-badge=""
+        = teacher_homework_status_label(homework[:status])
+    - else
+      span.status-badge.status-badge--neutral data-homework-badge=""
+        = t('app.lessons.homework_not_assigned')
     - if homework[:submissionSummary].present?
       p.lessons-page__outcome-homework-progress = homework[:submissionSummary]
     .lessons-page__outcome-stack

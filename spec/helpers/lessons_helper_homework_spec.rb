@@ -26,6 +26,21 @@ RSpec.describe LessonsHelper, type: :helper do
       expect(status[:status]).to eq('submitted')
     end
 
+    it 'exposes reviewed status for the lessons outcome badge' do
+      homework = create(:homework, workspace:, teacher:, lesson:, students: [student])
+      homework.homework_responses.first.update!(
+        status: :reviewed,
+        submitted_at: Time.current,
+        reviewed_at: Time.current,
+        written_response: 'x'
+      )
+
+      status = helper.lesson_homework_status(lesson.as_catalog)
+
+      expect(status[:status]).to eq('reviewed')
+    end
+
+
     it 'returns unassigned when lesson has no homework' do
       status = helper.lesson_homework_status(lesson.as_catalog)
 

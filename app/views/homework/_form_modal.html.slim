@@ -5,7 +5,7 @@
       div
         h2#homework-form-title.danlio-modal__title data-homework-target="formTitle" = t('app.homework.add')
         p.danlio-modal__desc data-homework-target="formDesc"
-      button.danlio-modal__close type="button" aria-label=t('app.common.close') data-action="homework#closeForm" data-modal-focus="true"
+      button.danlio-modal__close type="button" aria-label=t('app.common.close') data-action="homework#closeForm"
         = homework_icon 'x', size: 20
     .danlio-modal__body
       .homework-page__summary-card data-homework-target="formSummary"
@@ -13,7 +13,7 @@
         span
           = t('app.homework.field_title')
           abbr.homework-page__req title="required" *
-        input type="text" data-homework-target="formName" autocomplete="off"
+        input type="text" data-homework-target="formName" autocomplete="off" data-modal-focus="true"
         p.homework-page__hint data-homework-target="formTitleHint" = t('app.homework.title_suggested')
       label.homework-page__field
         span data-homework-target="formStudentLabel" = t('app.homework.field_student')
@@ -32,8 +32,9 @@
           span
             = t('app.homework.field_due_date')
             abbr.homework-page__req title="required" *
-          input type="date" data-homework-target="formDueDate"
-          p.homework-page__hint = t('app.homework.due_default')
+          input type="date" data-homework-target="formDueDate" data-action="change->homework#onDueDateChange input->homework#onDueDateChange"
+          p.homework-page__hint data-homework-target="formDueHint" = t('app.homework.due_default')
+          p.homework-page__error hidden="hidden" role="alert" data-homework-target="formDueError"
         label.homework-page__field
           span = t('app.homework.field_due_time')
           input type="time" data-homework-target="formDueTime"
@@ -41,7 +42,7 @@
         span
           = t('app.homework.field_instructions')
           abbr.homework-page__req title="required" *
-        textarea rows="4" placeholder=t('app.homework.instructions_placeholder') data-homework-target="formInstructions"
+        textarea rows="4" placeholder=t('app.homework.instructions_placeholder') data-homework-target="formInstructions" data-action="input->homework#onInstructionsInput"
         p.homework-page__error hidden="hidden" role="alert" data-homework-target="formError"
       p.homework-page__warn hidden="hidden" data-homework-target="formSubmittedNote" = t('app.homework.already_submitted')
       = render 'homework/materials_field'

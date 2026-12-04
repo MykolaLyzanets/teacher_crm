@@ -135,9 +135,10 @@ class HomeworkController < AppController
       row = lesson.as_catalog
       row if ELIGIBLE_LESSON_STATUSES.include?(row[:status].to_s)
     end
-      .sort_by { |row| row[:date].to_s }
+      .sort_by { |row| [row[:date].to_s, row[:startTime].to_s] }
       .reverse
   end
+
 
   def find_homework
     homeworks_scope.find(params[:id])

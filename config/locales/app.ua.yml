@@ -1572,6 +1572,10 @@ ua:
       staff_only: Керувати домашніми можуть лише викладачі та staff workspace.
       save_failed: Не вдалося зберегти домашнє. Спробуйте ще раз.
       due_default: За 7 днів
+      due_today: Сьогодні
+      due_tomorrow: Завтра
+      due_in_days: За %{count} дн.
+      due_past: Дата в минулому
       instructions_placeholder: Що учень має зробити до наступного уроку?
       private_note_placeholder: Необовʼязкові нотатки лише для себе…
       private_note_hint: Бачать лише викладачі — учневі не показується.

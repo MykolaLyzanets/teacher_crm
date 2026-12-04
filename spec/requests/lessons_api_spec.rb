@@ -626,9 +626,39 @@ RSpec.describe 'Lesson scheduling API' do
     get lessons_path
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include(I18n.t('app.lessons.homework_assigned'))
+    expect(response.body).to include(I18n.t('app.homework.statuses.assigned'))
     expect(response.body).to include(I18n.t('app.lessons.view_homework'))
   end
+
+  it 'shows reviewed homework status on the lessons outcome cell' do
+    workspace, teacher, subject_record, lesson_type, student = graph
+    lesson = create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type:,
+      students: [student],
+      with_student: false,
+      status: :completed,
+      starts_at: 3.hours.ago,
+      ends_at: 2.hours.ago
+    )
+    homework = create(:homework, workspace:, teacher:, lesson:, students: [student])
+    homework.homework_responses.first.update!(
+      status: :reviewed,
+      submitted_at: Time.current,
+      reviewed_at: Time.current,
+      written_response: 'Done'
+    )
+    sign_in workspace.owner
+
+    get lessons_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(%(data-homework-badge=""&gt;#{I18n.t('app.homework.statuses.reviewed')}))
+      .or include(%(data-homework-badge="">#{I18n.t('app.homework.statuses.reviewed')}))
+  end
+
 
   it 'renders the materials library page' do
     workspace, = graph

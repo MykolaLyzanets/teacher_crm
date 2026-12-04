@@ -533,6 +533,16 @@
   white-space: nowrap;
 }
 
+.homework-page__lesson-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+
 .homework-page__lesson-empty {
   display: flex;
   flex-direction: column;

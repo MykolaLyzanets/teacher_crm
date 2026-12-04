@@ -29,6 +29,41 @@ RSpec.describe 'Homework page' do
     expect(response.body).to include(I18n.t('app.homework.student_submission'))
   end
 
+  it 'shows lesson time and excused attendance in the select-lesson modal' do
+    workspace = create(:workspace)
+    teacher = create(:teacher_profile, workspace:)
+    student = create(:student_profile, workspace:, teacher_profile: teacher, first_name: 'Тест', last_name: 'E2E')
+    zone = ActiveSupport::TimeZone[teacher.time_zone]
+    build(
+      :lesson,
+      teacher:,
+      with_student: false,
+      status: :completed,
+      attendance: :excused,
+      starts_at: zone.local(2026, 12, 4, 9, 0, 0),
+      ends_at: zone.local(2026, 12, 4, 10, 0, 0)
+    ).tap { |record| record.students = [student]; record.save! }
+    build(
+      :lesson,
+      teacher:,
+      with_student: false,
+      status: :completed,
+      attendance: :present,
+      starts_at: zone.local(2026, 12, 4, 14, 0, 0),
+      ends_at: zone.local(2026, 12, 4, 15, 0, 0)
+    ).tap { |record| record.students = [student]; record.save! }
+
+    sign_in workspace.owner
+
+    get homework_modals_path, headers: { 'Turbo-Frame' => 'homework_modals' }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('09:00–10:00')
+    expect(response.body).to include('14:00–15:00')
+    expect(response.body).to include(I18n.t('app.lessons.attendance_excused'))
+    expect(response.body).to include(I18n.t('app.lessons.attendance_attended'))
+  end
+
   it 'redirects students to the student portal' do
     user = create(:user, :student)
     sign_in user

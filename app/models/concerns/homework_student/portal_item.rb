@@ -28,6 +28,7 @@ module HomeworkStudent::PortalItem
       feedback: response.feedback.to_s,
       score: response.score.to_s,
       writtenResponse: response.written_response.to_s,
+      status: response.display_status(at:),
       facing: facing,
       facingLabel: facing_label(facing),
       facingTone: facing_tone(facing),

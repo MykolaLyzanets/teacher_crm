@@ -377,6 +377,7 @@ class LessonsController < AppController
     @lessons.select do |lesson|
       HomeworkController::ELIGIBLE_LESSON_STATUSES.include?(lesson[:status].to_s) &&
         assigned_ids.exclude?(lesson[:id].to_s)
-    end.sort_by { |lesson| lesson[:date].to_s }.reverse
+    end.sort_by { |lesson| [lesson[:date].to_s, lesson[:startTime].to_s] }.reverse
   end
 end
+

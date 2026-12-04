@@ -11,10 +11,36 @@ module HomeworkHelper
 
   TABS = %w[to_review active overdue reviewed all].freeze
   STATUS_FILTERS = %w[assigned submitted needs_revision reviewed overdue].freeze
+  ATTENDANCE_TONES = {
+    'excused' => 'rose',
+    'absent' => 'rose',
+    'late' => 'amber',
+    'attended' => 'olive',
+    'present' => 'olive'
+  }.freeze
 
   def homework_icon(name, size: 20, **options)
     icon_tag(name, size: size, **options)
   end
+
+  def homework_lesson_attendance_key(lesson)
+    key = lesson[:attendance].to_s
+    return if key.blank? || key == 'pending'
+
+    key == 'present' ? 'attended' : key
+  end
+
+  def homework_lesson_attendance_label(lesson)
+    key = homework_lesson_attendance_key(lesson)
+    return if key.blank?
+
+    t("app.lessons.attendance_#{key}", default: key.to_s.humanize)
+  end
+
+  def homework_lesson_attendance_tone(lesson)
+    ATTENDANCE_TONES[homework_lesson_attendance_key(lesson).to_s] || 'neutral'
+  end
+
 
   def teacher_homework_status_label(status)
     t("app.homework.statuses.#{status}", default: status.to_s.humanize)
@@ -65,6 +91,26 @@ module HomeworkHelper
     end
 
     Array(item[:materialIds]).filter_map { |id| @materials_by_id&.[](id.to_s) }
+  end
+
+  def homework_attachment_items_json(item)
+    Array(item[:materials]).map do |material|
+      type = material[:type].to_s
+      kind = if type == 'video'
+               'video'
+             elsif type == 'link'
+               'link'
+             else
+               'file'
+             end
+      {
+        id: material[:id].to_s,
+        kind:,
+        name: material[:name].presence || material[:title].presence || material[:id].to_s,
+        meta: material[:domain].presence || type,
+        url: material[:accessUrl].to_s
+      }
+    end.to_json
   end
 
   def homework_materials_target(scope, name)

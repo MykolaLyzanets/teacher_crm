@@ -34,7 +34,7 @@ module HomeworkStudent::PortalStatus
     return 'submitted' if response.submitted?
 
     base = calendar_status(at:)
-    return 'in_progress' if response.draft? && %w[assigned overdue].include?(base)
+    return 'in_progress' if response.draft? && base == 'assigned'
 
     base
   end

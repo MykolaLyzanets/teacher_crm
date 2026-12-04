@@ -20,7 +20,9 @@
       p.homework-page__lesson-none hidden="hidden" data-homework-target="lessonNone" = t('app.homework.select_none')
       ul.homework-page__lesson-list data-homework-target="lessonList" hidden=(true if eligible_lessons.empty?)
         - eligible_lessons.each do |lesson|
-          - lesson_search = "#{lesson_party_label(lesson)} #{lesson_subject_label(lesson)}".downcase
+          - time_label = format_lesson_time_range(lesson[:startTime], lesson[:endTime])
+          - attendance_label = homework_lesson_attendance_label(lesson)
+          - lesson_search = "#{lesson_party_label(lesson)} #{lesson_subject_label(lesson)} #{time_label} #{attendance_label}".downcase
           li data-homework-target="lessonOption" data-search=lesson_search
             button.homework-page__lesson-btn type="button" data-action="homework#pickLesson" data-lesson=(lesson.to_json)
               span
@@ -29,4 +31,10 @@
                   = lesson_subject_label(lesson)
                   =< '·'
                   =< lesson_type_label(lesson)
-              span.homework-page__muted = format_lesson_day_short(lesson[:date])
+              span.homework-page__lesson-side
+                span.homework-page__muted
+                  = format_lesson_day_short(lesson[:date])
+                  =< '·'
+                  =< time_label
+                - if attendance_label.present?
+                  span.status-badge class="status-badge--#{homework_lesson_attendance_tone(lesson)}" = attendance_label

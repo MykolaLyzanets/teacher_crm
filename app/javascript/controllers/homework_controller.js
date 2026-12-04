@@ -53,6 +53,8 @@ export default class extends Controller {
     "formSubject",
     "formDueDate",
     "formDueTime",
+    "formDueHint",
+    "formDueError",
     "formInstructions",
     "formSubmittedNote",
     "formNote",
@@ -248,15 +250,16 @@ export default class extends Controller {
     await this.openTarget("formModal")
   }
 
-  openEdit(event) {
+  async openEdit(event) {
     const row = event.currentTarget.closest("[data-homework-target='row']")
     if (!row) return
     this.editing = true
     this.activeRow = row
     this.pickedLesson = null
     this.useFormMaterials()
+    if (!(await this.ensureModalsLoaded())) return
     this.fillFormFromRow(row)
-    this.openTarget("formModal")
+    await this.openTarget("formModal")
   }
 
   closeForm() {
@@ -272,16 +275,16 @@ export default class extends Controller {
     const title = this.hasFormNameTarget ? this.formNameTarget.value.trim() : ""
     const instructions = this.hasFormInstructionsTarget ? this.formInstructionsTarget.value.trim() : ""
     const dueDate = this.hasFormDueDateTarget ? this.formDueDateTarget.value : ""
-    if (!instructions) {
-      this.setFormError(this.strings.instructions_required)
+    this.clearFormFieldErrors()
+    if (!dueDate) {
+      this.setDueError(this.strings.due_required)
       return
     }
-    if (!dueDate) {
-      this.setFormError(this.strings.due_required)
+    if (!instructions) {
+      this.setInstructionsError(this.strings.instructions_required)
       return
     }
 
-    this.setFormError("")
     try {
       await this.ensurePersistedAttachments("form")
       if (this.editing && this.activeRow) {
@@ -309,8 +312,17 @@ export default class extends Controller {
       window.dispatchEvent(new CustomEvent("homework:assigned", { detail: { row: data.row, fromCompleteDialog } }))
       if (fromCompleteDialog) return
     } catch (error) {
-      this.setFormError(error.message)
+      this.showSaveFormError(error.message)
     }
+  }
+
+  onInstructionsInput() {
+    this.setInstructionsError("")
+  }
+
+  onDueDateChange() {
+    this.setDueError("")
+    this.refreshDueHint()
   }
 
   async openHomeworkForLesson(lesson, { completeBeforeAssign = false, fromCompleteDialog = false } = {}) {
@@ -352,8 +364,9 @@ export default class extends Controller {
     }
 
     this.activeRow = row
+    if (!(await this.ensureModalsLoaded())) return
     this.fillDetails(row)
-    this.openTarget("detailsModal")
+    await this.openTarget("detailsModal")
   }
 
   async fetchHomeworkRow(homeworkId) {
@@ -375,21 +388,23 @@ export default class extends Controller {
     } catch (_) {
       /* use current row data */
     }
+    if (!(await this.ensureModalsLoaded())) return
     this.fillDetails(row)
-    this.openTarget("detailsModal")
+    await this.openTarget("detailsModal")
   }
 
   closeDetails() {
     this.closeTarget("detailsModal")
   }
 
-  openReview(event) {
+  async openReview(event) {
     const row = event.currentTarget.closest("[data-homework-target='row']")
     if (!row) return
     this.activeRow = row
     this.useReviewMaterials()
+    if (!(await this.ensureModalsLoaded())) return
     this.fillReview(row)
-    this.openTarget("reviewModal")
+    await this.openTarget("reviewModal")
   }
 
   closeReview() {
@@ -416,7 +431,14 @@ export default class extends Controller {
     const subject = lesson.subject || lesson.title || ""
     const suggested = this.suggestTitle(subject)
     const dateLabel = this.formatDate(lesson.date)
+    const timeLabel = lesson.startTime && lesson.endTime
+      ? `${lesson.startTime}–${lesson.endTime}`
+      : (lesson.startTime || "")
     const typeLabel = lesson.lessonTypeName || lesson.typeLabel || lesson.type || ""
+    const attendanceKey = lesson.attendance === "present" ? "attended" : lesson.attendance
+    const attendanceLabel = attendanceKey && attendanceKey !== "pending"
+      ? (this.i18nValue?.lessons?.[`attendance_${attendanceKey}`] || attendanceKey)
+      : ""
 
     this.titleTouched = false
     if (this.hasFormTitleTarget) this.formTitleTarget.textContent = this.strings.add
@@ -424,8 +446,9 @@ export default class extends Controller {
       this.formDescTarget.textContent = this.interpolate(this.strings.add_desc, { name: primary })
     }
     if (this.hasFormSummaryTarget) {
-      this.formSummaryTarget.innerHTML = `<p class="homework-page__summary-title">${this.escape(primary)}${names.length > 1 ? ` +${names.length - 1}` : ""}</p><p class="homework-page__muted">${this.escape([subject, dateLabel, typeLabel, lesson.teacher].filter(Boolean).join(" · "))}</p>`
+      this.formSummaryTarget.innerHTML = `<p class="homework-page__summary-title">${this.escape(primary)}${names.length > 1 ? ` +${names.length - 1}` : ""}</p><p class="homework-page__muted">${this.escape([subject, dateLabel, timeLabel, typeLabel, attendanceLabel, lesson.teacher].filter(Boolean).join(" · "))}</p>`
     }
+
     if (this.hasFormNameTarget) this.formNameTarget.value = suggested
     if (this.hasFormTitleHintTarget) this.formTitleHintTarget.hidden = false
     if (this.hasFormStudentTarget) {
@@ -450,7 +473,8 @@ export default class extends Controller {
     if (this.hasFormNoteTarget) this.formNoteTarget.value = ""
     if (this.hasFormSubmittedNoteTarget) this.formSubmittedNoteTarget.hidden = true
     if (this.hasFormSubmitTarget) this.formSubmitTarget.textContent = this.strings.assign
-    this.setFormError("")
+    this.clearFormFieldErrors()
+    this.refreshDueHint()
     this.resetAttachments([])
     this.pickedLesson = { ...lesson, studentName: primary, studentIds: students.map((item) => String(item.id || "")), subject }
   }
@@ -479,7 +503,8 @@ export default class extends Controller {
     if (this.hasFormNoteTarget) this.formNoteTarget.value = row.dataset.privateNote || ""
     if (this.hasFormSubmittedNoteTarget) this.formSubmittedNoteTarget.hidden = !row.dataset.submittedAt
     if (this.hasFormSubmitTarget) this.formSubmitTarget.textContent = this.strings.save
-    this.setFormError("")
+    this.clearFormFieldErrors()
+    this.refreshDueHint()
     this.resetAttachments(this.attachmentsFromRow(row))
   }
 
@@ -624,20 +649,23 @@ export default class extends Controller {
     const homeworkId = String(payload?.id || "")
     if (!lessonId || !homeworkId) return
 
-    const assignedLabel =
+    const status = payload.status || "assigned"
+    const statusLabel =
+      this.strings.statuses?.[status] ||
+      this.i18nValue?.homework?.statuses?.[status] ||
       this.i18nValue?.lessons?.homework_assigned ||
-      this.strings.statuses?.assigned ||
       this.strings.assigned_toast ||
-      "Homework assigned"
+      status
+    const tone = STATUS_TONE[status] || "neutral"
 
-    this.refreshLessonDrawer(payload, lessonId, assignedLabel)
+    this.refreshLessonDrawer(payload, lessonId, statusLabel)
 
     document.querySelectorAll(`[data-outcome-homework][data-lesson-id="${lessonId}"]`).forEach((section) => {
       section.hidden = false
       const badge = section.querySelector("[data-homework-badge]")
       if (badge) {
-        badge.className = "status-badge status-badge--olive"
-        badge.textContent = assignedLabel
+        badge.className = `status-badge status-badge--${tone}`
+        badge.textContent = statusLabel
       }
       section.querySelectorAll("[data-homework-missing]").forEach((button) => {
         button.hidden = true
@@ -717,8 +745,8 @@ export default class extends Controller {
     row.dataset.submissionIds = Array.isArray(data.submissionIds) ? data.submissionIds.join(",") : ""
     row.dataset.reviewIds = Array.isArray(data.reviewIds) ? data.reviewIds.join(",") : ""
     row.dataset.hasSubmission = data.hasSubmission ? "true" : "false"
-    row.dataset.attachments = String(data.attachments || 0)
     row.dataset.materialIds = Array.isArray(data.materialIds) ? data.materialIds.join(",") : ""
+    delete row.dataset.attachmentItems
     row.dataset.late = data.late ? "true" : "false"
     row.dataset.canReview = data.canReview ? "true" : "false"
     row.dataset.homeworkResponseId = data.homeworkResponseId || ""
@@ -748,6 +776,7 @@ export default class extends Controller {
     if (lessonCells[1]) lessonCells[1].textContent = data.subject || "—"
     this.updateRowStatus(row, data.status || "assigned")
     this.refreshDueLabels(row, data.dueDate)
+    this.refreshAttachmentsLabel(row, data.attachments || 0)
     this.setReviewAction(row, data.canReview)
   }
 
@@ -1125,9 +1154,77 @@ export default class extends Controller {
   }
 
   setFormError(message) {
+    this.setInstructionsError(message)
+  }
+
+  setInstructionsError(message) {
     if (!this.hasFormErrorTarget) return
     this.formErrorTarget.textContent = message || ""
     this.formErrorTarget.hidden = !message
+  }
+
+  setDueError(message) {
+    if (!this.hasFormDueErrorTarget) return
+    this.formDueErrorTarget.textContent = message || ""
+    this.formDueErrorTarget.hidden = !message
+  }
+
+  clearFormFieldErrors() {
+    this.setInstructionsError("")
+    this.setDueError("")
+  }
+
+  showSaveFormError(message) {
+    const text = String(message || "")
+    const dueMessages = [
+      this.strings.due_required,
+      this.strings.invalid_due_date
+    ].filter(Boolean)
+    if (dueMessages.some((item) => text.includes(item))) {
+      this.setDueError(text)
+      return
+    }
+    this.setInstructionsError(text)
+  }
+
+  refreshDueHint() {
+    if (!this.hasFormDueHintTarget) return
+    const value = this.hasFormDueDateTarget ? this.formDueDateTarget.value : ""
+    if (!value) {
+      this.formDueHintTarget.textContent = this.strings.due_default || ""
+      return
+    }
+
+    const today = this.todayKey()
+    const diff = this.dayDiff(today, value)
+    if (Number.isNaN(diff)) {
+      this.formDueHintTarget.textContent = this.strings.due_default || ""
+      return
+    }
+    if (diff < 0) {
+      this.formDueHintTarget.textContent = this.strings.due_past || this.strings.due_default || ""
+      return
+    }
+    if (diff === 0) {
+      this.formDueHintTarget.textContent = this.strings.due_today || this.strings.due_default || ""
+      return
+    }
+    if (diff === 1) {
+      this.formDueHintTarget.textContent = this.strings.due_tomorrow || this.strings.due_default || ""
+      return
+    }
+    if (diff === 7) {
+      this.formDueHintTarget.textContent = this.strings.due_default || ""
+      return
+    }
+    this.formDueHintTarget.textContent = this.interpolate(this.strings.due_in_days, { count: diff }) || this.strings.due_default || ""
+  }
+
+  dayDiff(fromKey, toKey) {
+    const from = new Date(`${fromKey}T00:00:00`)
+    const to = new Date(`${toKey}T00:00:00`)
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return NaN
+    return Math.round((to - from) / 86400000)
   }
 
   setReviewError(message) {
@@ -1137,7 +1234,7 @@ export default class extends Controller {
   }
 
   async ensureModalsLoaded() {
-    if (this.hasSelectModalTarget) return true
+    if (this.hasDetailsModalTarget || this.hasFormModalTarget || this.hasSelectModalTarget) return true
     if (!this.hasModalsUrlValue) return false
     const frame = document.getElementById("homework_modals")
     if (!frame) return false
@@ -1145,16 +1242,19 @@ export default class extends Controller {
     this.modalsLoading = new Promise((resolve) => {
       const done = () => {
         this.modalsLoading = null
-        resolve(this.hasFormModalTarget || this.hasSelectModalTarget)
+        resolve(this.hasDetailsModalTarget || this.hasFormModalTarget || this.hasSelectModalTarget)
+      }
+      const waitForTargets = () => {
+        window.requestAnimationFrame(() => window.requestAnimationFrame(done))
       }
       if (frame.dataset.loaded === "1") {
-        window.requestAnimationFrame(done)
+        waitForTargets()
         return
       }
       const onLoad = (event) => {
         if (event.target !== frame) return
         frame.dataset.loaded = "1"
-        window.requestAnimationFrame(done)
+        waitForTargets()
       }
       frame.addEventListener("turbo:frame-load", onLoad, { once: true })
       frame.src = this.modalsUrlValue
@@ -1166,7 +1266,13 @@ export default class extends Controller {
     if (!(await this.ensureModalsLoaded())) return
     const el = this[`has${this.capitalize(name)}Target`] ? this[`${name}Target`] : null
     if (!el) return
-    openModal(el, { onClose: () => closeModal(el), focus: el.querySelector("[data-modal-focus]") })
+    const body = el.querySelector(".danlio-modal__body")
+    if (body) body.scrollTop = 0
+    const focus = el.querySelector("[data-modal-focus]")
+    openModal(el, { onClose: () => closeModal(el), focus })
+    window.requestAnimationFrame(() => {
+      if (body) body.scrollTop = 0
+    })
   }
 
   closeTarget(name) {
@@ -1400,12 +1506,28 @@ export default class extends Controller {
     if (!row) return
     row.dataset.attachmentItems = JSON.stringify(this.formAttachments)
     row.dataset.materialIds = this.formAttachments.map((item) => item.id).join(",")
-    row.dataset.attachments = String(this.formAttachments.length)
-    const count = this.formAttachments.length
-    row.querySelectorAll(".homework-page__files").forEach((node) => {
-      const label = node.childNodes[node.childNodes.length - 1]
-      if (label && label.nodeType === Node.TEXT_NODE) label.textContent = String(count)
+    this.refreshAttachmentsLabel(row, this.formAttachments.length)
+  }
+
+  refreshAttachmentsLabel(row, count) {
+    if (!row) return
+    const total = Number(count) || 0
+    row.dataset.attachments = String(total)
+    row.querySelectorAll("[data-homework-files]").forEach((node) => {
+      if (total > 0) {
+        node.innerHTML = `<span class="homework-page__files">${this.paperclipIconSvg(14)}${total}</span>`
+        return
+      }
+      if (node.closest(".homework-page__desktop")) {
+        node.textContent = "—"
+        return
+      }
+      node.innerHTML = ""
     })
+  }
+
+  paperclipIconSvg(size = 14) {
+    return `<svg class="icon" aria-hidden="true" focusable="false" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg>`
   }
 
   persistReview(row) {

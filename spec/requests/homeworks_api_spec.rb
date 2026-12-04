@@ -62,6 +62,24 @@ RSpec.describe 'Homeworks API' do
       expect(json_response.dig('row', 'status')).to eq('assigned')
     end
 
+    it 'returns attachment count after linking materials on create' do
+      material = create(:material, workspace:, teacher:)
+      sign_in workspace.owner
+
+      post homeworks_path, params: {
+        lessonId: lesson.id,
+        studentIds: [student.id],
+        instructions: 'Use the link.',
+        dueDate: 1.week.from_now.to_date.iso8601,
+        materialIds: [material.id]
+      }, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(json_response.dig('row', 'attachments')).to eq(1)
+      expect(json_response.dig('row', 'materialIds')).to eq([material.id.to_s])
+      expect(material.reload.homework_id).to eq(Homework.last.id)
+    end
+
     it 'keeps due time in the teacher time zone in API rows' do
       teacher.update!(timezone: 'America/New_York')
       due_date = Date.new(2026, 9, 28)

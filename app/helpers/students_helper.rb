@@ -548,15 +548,17 @@ module StudentsHelper
   end
 
   def student_homework_facing(item)
-    item[:facing].presence || item[:status].to_s
+    item[:status].presence || item[:facing].to_s
   end
 
   def student_homework_tone(status)
     {
       'overdue' => 'rose',
       'resubmission_requested' => 'rose',
+      'needs_revision' => 'rose',
       'in_progress' => 'amber',
       'assigned' => 'amber',
+      'submitted' => 'amber',
       'reviewed' => 'olive'
     }[status.to_s] || 'neutral'
   end

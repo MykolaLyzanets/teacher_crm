@@ -57,10 +57,11 @@ li.homework-page__row[
     p.homework-page__card-meta
       span = t('app.homework.assigned_on', date: homework_date_label(payload[:assignedDate]))
       span = t('app.homework.due_on', date: homework_date_label(payload[:dueDate]))
-      - if attachments.positive?
-        span.homework-page__files
-          = homework_icon 'paperclip', size: 14
-          = attachments
+      span data-homework-files=""
+        - if attachments.positive?
+          span.homework-page__files
+            = homework_icon 'paperclip', size: 14
+            = attachments
     .homework-page__actions
       = render 'homework/actions', can_review: payload[:canReview]
 
@@ -76,7 +77,7 @@ li.homework-page__row[
     p.homework-page__cell = payload[:subject].presence || '—'
     p.homework-page__muted = homework_date_label(payload[:assignedDate])
     p.homework-page__muted = homework_date_label(payload[:dueDate])
-    p.homework-page__muted
+    p.homework-page__muted data-homework-files=""
       - if attachments.positive?
         span.homework-page__files
           = homework_icon 'paperclip', size: 14

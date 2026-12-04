@@ -20,6 +20,15 @@ RSpec.describe HomeworkStudent do
     expect(row.portal_action).to eq('continue')
   end
 
+  it 'keeps overdue draft work as overdue for the student' do
+    row = assignment(due_at: 2.days.ago)
+    row.homework_response.update!(status: :draft)
+
+    expect(row.facing_status).to eq('overdue')
+    expect(row.portal_tab).to eq('todo')
+    expect(row.portal_action).to eq('submit')
+  end
+
   it 'treats resubmission requests as update actions' do
     row = assignment
     row.homework_response.update!(status: :resubmission_requested, feedback: 'Fix verbs.')

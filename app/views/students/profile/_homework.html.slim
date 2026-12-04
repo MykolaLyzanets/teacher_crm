@@ -23,7 +23,7 @@
             th = t('app.students.col_actions')
         tbody
           - homework.each do |item|
-            - facing = item[:facing] || item[:status]
+            - status = item[:status].presence || item[:facing]
             tr[
               data-homework-target="row"
               data-id=item[:id]
@@ -36,15 +36,17 @@
               data-feedback=item[:feedback]
               data-response=item[:writtenResponse]
               data-material-ids=Array(item[:materialIds]).join(',')
+              data-attachment-items=homework_attachment_items_json(item)
               data-submission-ids=""
               data-has-submission=(item[:writtenResponse].present? || item[:submittedAt].present? ? 'true' : 'false')
+              data-status=status
             ]
               td = item[:title]
               td = student_profile_date_label(item[:assignedDate])
               td = student_profile_date_label(item[:dueDate])
               td = item[:teacher]
               td
-                span class="status-badge status-badge--#{student_homework_tone(facing)}" = t("app.student_portal.homework.statuses.#{facing}", default: facing.to_s.humanize)
+                span class="status-badge status-badge--#{teacher_homework_status_tone(status)}" = teacher_homework_status_label(status)
               td = item[:score].presence || item[:feedback].presence || '—'
               td
                 button.students-page__text-link.students-page__text-link--lg type="button" data-action="homework#openView" = t('app.students.open_homework')

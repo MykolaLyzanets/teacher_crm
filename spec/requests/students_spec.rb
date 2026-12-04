@@ -30,14 +30,19 @@ RSpec.describe 'Student profile' do
     student = create(:student_profile)
     teacher = create(:teacher_profile, workspace: student.workspace, first_name: 'Anna')
     student.update!(teacher_profile: teacher)
-    lesson = create(:lesson, teacher:, status: :completed).tap { |l| l.students = [student]; l.save! }
-    homework = create(:homework, workspace: student.workspace, teacher:, lesson:, students: [student], title: 'Profile HW')
+    open_lesson = create(:lesson, teacher:, status: :completed).tap { |l| l.students = [student]; l.save! }
+    late_lesson = create(:lesson, teacher:, status: :completed).tap { |l| l.students = [student]; l.save! }
+    create(:homework, workspace: student.workspace, teacher:, lesson: open_lesson, students: [student], title: 'Profile HW', due_at: 2.days.from_now)
+    create(:homework, workspace: student.workspace, teacher:, lesson: late_lesson, students: [student], title: 'Late HW', due_at: 2.days.ago)
     sign_in student.workspace.owner
 
     get student_path(id: student.id, tab: 'homework')
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('Profile HW')
+    expect(response.body).to include(I18n.t('app.homework.statuses.assigned'))
+    expect(response.body).to include(I18n.t('app.homework.statuses.overdue'))
+    expect(response.body).not_to include(I18n.t('app.student_portal.homework.statuses.in_progress'))
   end
 
   it 'renders an editable status select next to the edit action' do

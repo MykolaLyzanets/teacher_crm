@@ -1555,6 +1555,10 @@ en:
       staff_only: Only teachers and workspace staff can manage homework.
       save_failed: Could not save homework. Please try again.
       due_default: Due in 7 days
+      due_today: Today
+      due_tomorrow: Tomorrow
+      due_in_days: Due in %{count} days
+      due_past: Date is in the past
       instructions_placeholder: What should the student do before the next lesson?
       private_note_placeholder: Optional notes for your own reference…
       private_note_hint: Only visible to teachers — never shown to the student.

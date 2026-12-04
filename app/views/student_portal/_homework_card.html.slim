@@ -63,13 +63,17 @@ article[
     - if facing == 'reviewed' && item[:feedback].present?
       p.sp-hw-card__feedback = item[:feedback]
   .sp-hw-card__actions
+    - view_only = %w[view_submission view_feedback].include?(action.to_s)
     - if local_assigns[:embedded]
-      = link_to t("app.student_portal.homework.actions.#{action}"), student_homework_path, class: 'sp-btn sp-btn--primary'
-      = link_to student_homework_path, class: 'sp-btn sp-btn--ghost' do
+      - if view_only
+        = link_to student_homework_path, class: 'sp-btn sp-btn--ghost' do
+          = portal_icon 'homework', size: 16
+          span = t('app.student_portal.homework.details')
+      - else
+        = link_to t("app.student_portal.homework.actions.#{action}"), student_homework_path, class: 'sp-btn sp-btn--primary'
+    - elsif view_only
+      button.sp-btn.sp-btn--ghost type="button" data-action="student-homework#openDetails"
         = portal_icon 'homework', size: 16
         span = t('app.student_portal.homework.details')
     - else
       button.sp-btn.sp-btn--primary type="button" data-action="student-homework#openDetails" = t("app.student_portal.homework.actions.#{action}")
-      button.sp-btn.sp-btn--ghost type="button" data-action="student-homework#openDetails"
-        = portal_icon 'homework', size: 16
-        span = t('app.student_portal.homework.details')
