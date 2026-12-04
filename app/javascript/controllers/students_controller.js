@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { validateSlots } from "../lib/teacher_availability"
 
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"]
@@ -35,6 +36,11 @@ export default class extends Controller {
     "removePhotoInput",
     "email",
     "formStatus",
+    "learnerType",
+    "parentGuardianBlock",
+    "contactMethod",
+    "contactValueField",
+    "contactValue",
     "parentName",
     "parentEmail",
     "parentPhone",
@@ -53,6 +59,11 @@ export default class extends Controller {
     "removeDialog",
     "unassignForm",
     "formStatus",
+    "learnerType",
+    "parentGuardianBlock",
+    "contactMethod",
+    "contactValueField",
+    "contactValue",
     "parentName",
     "parentEmail",
     "parentPhone",
@@ -102,6 +113,25 @@ export default class extends Controller {
     if (this.hasRowTarget) this.filter()
     if (this.hasInitialsPreviewTarget) this.updateInitials()
     if (this.hasNotesTarget) this.updateNotesCount()
+    this.syncLearnerType()
+    this.syncContactMethod()
+  }
+
+  syncContactMethod() {
+    if (!this.hasContactValueFieldTarget) return
+    const method = this.hasContactMethodTarget ? this.contactMethodTarget.value : "email"
+    const show = ["telegram", "viber", "whatsapp"].includes(method)
+    this.contactValueFieldTarget.hidden = !show
+  }
+
+  syncLearnerType() {
+    if (!this.hasParentGuardianBlockTarget) return
+    this.parentGuardianBlockTarget.hidden = !this.childLearnerSelected()
+  }
+
+  childLearnerSelected() {
+    const selected = this.learnerTypeTargets.find((input) => input.checked)
+    return selected?.value === "child"
   }
 
   disconnect() {
@@ -519,7 +549,7 @@ export default class extends Controller {
     ])
     const errors = this.validate()
     this.renderErrors(errors)
-    if (Object.keys(errors).length > 0) {
+    if (Object.keys(errors).length > 0 || this.preferredAvailabilityInvalid()) {
       event.preventDefault()
       if (this.hasFormAlertTarget) this.formAlertTarget.hidden = false
       this.revealFirstError()
@@ -549,13 +579,42 @@ export default class extends Controller {
     }, 0)
   }
 
+  preferredAvailabilityInvalid() {
+    const root = this.element.querySelector("[data-controller~='teacher-availability']")
+    if (!root) return false
+    const controller = this.application.getControllerForElementAndIdentifier(root, "teacher-availability")
+    if (controller) {
+      const errors = controller.validate()
+      if (Object.keys(errors).length > 0) {
+        if (root.querySelector("[data-teacher-availability-target='summaryError']")) {
+          root.querySelector("[data-teacher-availability-target='summaryError']").hidden = false
+        }
+        root.scrollIntoView({ behavior: "smooth", block: "start" })
+        return true
+      }
+      return false
+    }
+    const payload = root.querySelector("[name='preferred_availability_slots']")
+    if (!payload) return false
+    try {
+      const errors = validateSlots(JSON.parse(payload.value || "[]"))
+      if (Object.keys(errors).length > 0) {
+        root.scrollIntoView({ behavior: "smooth", block: "start" })
+        return true
+      }
+      return false
+    } catch {
+      return true
+    }
+  }
+
   validate() {
     const errors = {}
     const first = this.hasFirstNameTarget ? this.firstNameTarget.value.trim() : ""
     const last = this.hasLastNameTarget ? this.lastNameTarget.value.trim() : ""
     const email = this.hasEmailTarget ? this.emailTarget.value.trim() : ""
     const status = this.hasFormStatusTarget ? this.formStatusTarget.value : "active"
-    const parentEmail = this.hasParentEmailTarget ? this.parentEmailTarget.value.trim() : ""
+    const parentEmail = this.childLearnerSelected() && this.hasParentEmailTarget ? this.parentEmailTarget.value.trim() : ""
     const notes = this.hasNotesTarget ? this.notesTarget.value : ""
 
     if (!first) errors.firstName = this.t("students", "enter_first_name")

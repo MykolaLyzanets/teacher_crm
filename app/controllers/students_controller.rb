@@ -222,11 +222,12 @@ class StudentsController < AppController
   def student_params
     permitted = params.permit(
       :first_name, :last_name, :preferred_name, :date_of_birth, :gender, :status,
-      :teacher_id, :email, :phone, :address, :parent_name, :relationship, :parent_email,
+      :teacher_id, :email, :phone, :preferred_contact_method, :preferred_contact_value, :address, :learner_type,
+      :parent_name, :relationship, :parent_email,
       :parent_phone, :grade, :student_code, :enrollment_date, :academic_year, :level,
-      :location_preference, :preferred_time_notes, :emergency_name, :emergency_relationship,
+      :preferred_availability_slots, :emergency_name, :emergency_relationship,
       :emergency_phone, :notes, :photo, :remove_photo, :invite_to_workspace, :lesson_pricing,
-      subjects: [], preferred_days: []
+      subjects: []
     )
     permitted.delete(:teacher_id) unless can_assign_teacher?
     permitted
@@ -261,11 +262,15 @@ class StudentsController < AppController
       status: 'active',
       email: '',
       phone: '',
+      preferredContactMethod: 'email',
+      preferredContactValue: '',
       grade: '',
       subjects: [],
       level: '',
       locationPreference: 'online',
       preferredDays: [],
+      preferredAvailabilitySlots: [],
+      learnerType: 'adult',
       parentName: '',
       relationship: '',
       parentEmail: '',
@@ -290,15 +295,21 @@ class StudentsController < AppController
       status: data[:status].presence || 'active',
       email: data[:email].to_s,
       phone: data[:phone].to_s,
+      preferredContactMethod: data[:preferred_contact_method].presence || fallback[:preferredContactMethod],
+      preferredContactValue: data[:preferred_contact_value].to_s,
       address: data[:address].to_s,
       teacherId: data.key?(:teacher_id) ? data[:teacher_id].presence : fallback[:teacherId],
       grade: data[:grade].to_s,
       studentCode: data[:student_code].to_s,
       enrollmentDate: data[:enrollment_date].presence,
       academicYear: data[:academic_year].to_s,
-      locationPreference: data[:location_preference].presence || 'online',
-      preferredTimeNotes: data[:preferred_time_notes].to_s,
-      preferredDays: Array(data[:preferred_days]).compact_blank,
+      locationPreference: StudentProfile.location_preference_from_slots(
+        preferred_availability_slots_for_form(data, fallback)
+      ),
+      preferredAvailabilitySlots: preferred_availability_slots_for_form(data, fallback),
+      preferredTimeNotes: preferred_time_notes_for_form(data, fallback),
+      preferredDays: preferred_days_for_form(data, fallback),
+      learnerType: data[:learner_type].presence || fallback[:learnerType],
       parentName: data[:parent_name].to_s,
       relationship: data[:relationship].to_s,
       parentEmail: data[:parent_email].to_s,
@@ -308,6 +319,22 @@ class StudentsController < AppController
       inviteToWorkspace: data[:invite_to_workspace].to_s == '1',
       lessonPricing: parse_lesson_pricing(data[:lesson_pricing])
     ).with_indifferent_access
+  end
+
+  def preferred_availability_slots_for_form(data, fallback)
+    slots = TeacherAvailability.parse_slots(data[:preferred_availability_slots])
+    slots.presence || Array(fallback[:preferredAvailabilitySlots])
+  end
+
+  def preferred_days_for_form(data, fallback)
+    slots = preferred_availability_slots_for_form(data, fallback)
+    days = TeacherAvailability.days_from_slots(slots)
+    days.presence || Array(fallback[:preferredDays])
+  end
+
+  def preferred_time_notes_for_form(data, fallback)
+    slots = preferred_availability_slots_for_form(data, fallback)
+    TeacherAvailability.time_notes_from_slots(slots).presence || fallback[:preferredTimeNotes].to_s
   end
 
   def parse_lesson_pricing(raw)

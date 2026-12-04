@@ -1,4 +1,5 @@
 @import "payments";
+@import "../components/teacher_availability";
 
 [hidden] {
   display: none !important;
@@ -1022,7 +1023,7 @@
     font-weight: 500;
 
     input,
-    select,
+    select:not([multiple]):not([size]),
     textarea {
       width: 100%;
       height: 44px;
@@ -1032,10 +1033,13 @@
       font: inherit;
       font-weight: 400;
       outline: none;
+    }
 
+    input,
+    textarea {
       &:focus {
         border-color: var(--primary);
-        box-shadow: 0 0 0 4px color-mix(in oklch, var(--ring) 40%, transparent);
+        box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 14%, transparent);
       }
     }
 
@@ -1054,6 +1058,19 @@
     &--full {
       @media (min-width: 640px) {
         grid-column: 1 / -1;
+      }
+    }
+
+    .students-page__learner-options input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      border: 0;
+      padding: 0;
+      box-shadow: none;
+
+      &:focus {
+        box-shadow: none;
       }
     }
   }
@@ -1528,6 +1545,56 @@
       border-color: var(--primary);
       background: var(--accent);
       color: var(--foreground);
+    }
+  }
+
+  &__learner-options {
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      flex: 0 0 18px;
+      margin: 0;
+      border: 0;
+      padding: 0;
+      box-shadow: none;
+      accent-color: var(--primary);
+
+      &:focus {
+        box-shadow: none;
+      }
+    }
+  }
+
+  &__learner-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    padding: 12px 14px;
+    font-size: var(--font-size-md);
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+
+    span {
+      flex: 1;
+    }
+
+    &:has(input:checked) {
+      border-color: color-mix(in oklch, var(--primary) 65%, var(--border));
+      background: color-mix(in oklch, var(--accent) 82%, var(--card));
     }
   }
 

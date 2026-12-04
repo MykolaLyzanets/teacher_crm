@@ -148,6 +148,29 @@ module StudentsHelper
     t("app.common.#{key}", default: key.humanize)
   end
 
+  def student_contact_method_options
+    StudentProfile.preferred_contact_methods.keys.map do |key|
+      [student_preferred_contact_label(key), key]
+    end
+  end
+
+  def student_preferred_contact_label(method)
+    t("app.students.contact_#{method}", default: method.to_s.humanize)
+  end
+
+  def student_preferred_contact_display(student)
+    method = student[:preferredContactMethod].to_s.presence || 'email'
+    label = student_preferred_contact_label(method)
+    return label if !StudentProfile.messenger_contact?(method)
+
+    value = student[:preferredContactValue].to_s.strip
+    value.present? ? "#{label} · #{value}" : label
+  end
+
+  def student_messenger_contact?(method)
+    StudentProfile.messenger_contact?(method)
+  end
+
   def student_relationship_label(value)
     key = value.to_s
     return if key.blank?

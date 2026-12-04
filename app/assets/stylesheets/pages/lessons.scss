@@ -222,18 +222,14 @@
 .lessons-page__select {
   height: 40px;
   padding: 0 12px;
+  padding-right: 36px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--card);
+  background-color: var(--card);
   font: inherit;
   font-size: var(--font-size-md);
   font-weight: 500;
   outline: none;
-
-  &:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px color-mix(in oklch, var(--ring) 40%, transparent);
-  }
 }
 
 .lessons-page__dates {

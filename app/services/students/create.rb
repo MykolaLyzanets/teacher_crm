@@ -119,7 +119,8 @@ module Students
     end
 
     def profile_attrs
-      {
+      attrs = {
+        learner_type: learner_type_param,
         first_name: params[:first_name].to_s.strip,
         last_name: params[:last_name].to_s.strip,
         preferred_name: params[:preferred_name].to_s.strip.presence,
@@ -127,6 +128,11 @@ module Students
         gender: params[:gender].to_s.strip.presence,
         status: params[:status].presence || 'active',
         phone: params[:phone].to_s.strip.presence,
+        preferred_contact_method: contact_method_param,
+        preferred_contact_value: StudentProfile.sanitize_contact_value(
+          contact_method_param,
+          params[:preferred_contact_value]
+        ),
         address: params[:address].to_s.strip.presence,
         parent_name: params[:parent_name].to_s.strip.presence,
         relationship: params[:relationship].to_s.strip.presence,
@@ -138,14 +144,27 @@ module Students
         academic_year: params[:academic_year].to_s.strip.presence,
         level: params[:level].to_s.strip.presence,
         subjects: Array(params[:subjects]).compact_blank,
-        location_preference: params[:location_preference].presence || 'online',
-        preferred_days: Array(params[:preferred_days]).compact_blank,
-        preferred_time_notes: params[:preferred_time_notes].to_s.strip.presence,
+        **StudentProfile.lesson_schedule_preferences(params),
         emergency_name: params[:emergency_name].to_s.strip.presence,
         emergency_relationship: params[:emergency_relationship].to_s.strip.presence,
         emergency_phone: params[:emergency_phone].to_s.strip.presence,
         notes: params[:notes].to_s.strip.presence
       }
+      StudentProfile.parent_attrs_for(attrs, learner_type: attrs[:learner_type])
+    end
+
+    def learner_type_param
+      type = params[:learner_type].to_s
+      return type if StudentProfile.learner_types.key?(type)
+
+      'adult'
+    end
+
+    def contact_method_param
+      method = params[:preferred_contact_method].to_s
+      return method if StudentProfile.preferred_contact_methods.key?(method)
+
+      'email'
     end
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 202612021016) do
+ActiveRecord::Schema[7.0].define(version: 202612041500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -381,6 +381,10 @@ ActiveRecord::Schema[7.0].define(version: 202612021016) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "learner_type", default: 0, null: false
+    t.integer "preferred_contact_method", default: 0, null: false
+    t.string "preferred_contact_value"
+    t.jsonb "preferred_availability_slots", default: [], null: false
     t.index ["assigned_by"], name: "index_student_profiles_on_assigned_by"
     t.index ["deleted_at"], name: "index_student_profiles_on_deleted_at"
     t.index ["teacher_id"], name: "index_student_profiles_on_teacher_id"

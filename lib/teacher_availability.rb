@@ -67,4 +67,25 @@ module TeacherAvailability
     end
   end
 
+  def days_from_slots(slots)
+    sort_slots(Array(slots)).filter_map { |slot| slot['day'].to_s.presence }.uniq
+  end
+
+  def time_notes_from_slots(slots)
+    sort_slots(Array(slots)).filter_map do |slot|
+      day = slot['day'].to_s
+      start_time = slot['startTime'].to_s
+      end_time = slot['endTime'].to_s
+      next if day.blank? || start_time.blank? || end_time.blank?
+
+      "#{day[0, 3]} #{start_time}–#{end_time}"
+    end.join(', ').presence
+  end
+
+  def student_preferred_slots(profile)
+    return [] if profile.blank? || !profile.has_attribute?(:preferred_availability_slots)
+
+    sort_slots(Array(profile.preferred_availability_slots))
+  end
+
 end

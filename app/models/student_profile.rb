@@ -2,12 +2,17 @@
 
 class StudentProfile < ApplicationRecord
   STATUSES = { active: 0, trial: 1, paused: 2, archived: 3 }.freeze
+  LEARNER_TYPES = { adult: 0, child: 1 }.freeze
+  PREFERRED_CONTACT_METHODS = { email: 0, phone: 1, telegram: 2, viber: 3, whatsapp: 4 }.freeze
+  MESSENGER_CONTACT_METHODS = %w[telegram viber whatsapp].freeze
   BOOKABLE_STATUSES = %w[active trial].freeze
   GENDERS = %w[female male non_binary prefer_not].freeze
   RELATIONSHIPS = %w[mother father parent guardian other].freeze
   LOCATIONS = %w[online in_person hybrid].freeze
 
   enum status: STATUSES
+  enum learner_type: LEARNER_TYPES, _prefix: :learner
+  enum preferred_contact_method: PREFERRED_CONTACT_METHODS, _prefix: :preferred_contact
 
   mount_uploader :photo, ImageUploader
 
@@ -44,6 +49,25 @@ class StudentProfile < ApplicationRecord
     BOOKABLE_STATUSES.include?(value.to_s)
   end
 
+  def self.parent_attrs_for(attrs, learner_type:)
+    return attrs if learner_type.to_s == 'child'
+
+    attrs.merge(parent_name: nil, relationship: nil, parent_email: nil, parent_phone: nil)
+  end
+
+  def self.messenger_contact?(method)
+    MESSENGER_CONTACT_METHODS.include?(method.to_s)
+  end
+
+  def self.sanitize_contact_value(method, value)
+    cleaned = value.to_s.strip.presence
+    return cleaned if messenger_contact?(method)
+    return if method.to_s == 'email'
+    return if method.to_s == 'phone'
+
+    nil
+  end
+
   def bookable?
     self.class.bookable_status?(status)
   end
@@ -55,6 +79,31 @@ class StudentProfile < ApplicationRecord
     Date.iso8601(raw)
   rescue ArgumentError, TypeError
     nil
+  end
+
+  def self.location_preference_from_slots(slots)
+    modes = Array(slots).filter_map do |row|
+      format = row.with_indifferent_access[:format].to_s
+      next if format.blank? || format == 'any'
+
+      format if LOCATIONS.include?(format)
+    end.uniq
+    return 'online' if modes.empty?
+    if modes.include?('hybrid') || (modes.include?('online') && modes.include?('in_person'))
+      return 'hybrid'
+    end
+
+    modes.first
+  end
+
+  def self.lesson_schedule_preferences(params)
+    slots = TeacherAvailability.parse_slots(params[:preferred_availability_slots])
+    {
+      preferred_availability_slots: slots,
+      preferred_days: TeacherAvailability.days_from_slots(slots),
+      preferred_time_notes: TeacherAvailability.time_notes_from_slots(slots),
+      location_preference: location_preference_from_slots(slots)
+    }
   end
 
   def display_label
@@ -99,6 +148,8 @@ class StudentProfile < ApplicationRecord
       status:,
       email: user&.email,
       phone:,
+      preferredContactMethod: preferred_contact_method,
+      preferredContactValue: preferred_contact_value,
       address:,
       teacherId: teacher_id,
       teacher: teacher_name || teacher_profile&.display_label,
@@ -114,6 +165,8 @@ class StudentProfile < ApplicationRecord
       locationPreference: location_preference,
       preferredDays: Array(preferred_days),
       preferredTimeNotes: preferred_time_notes,
+      preferredAvailabilitySlots: TeacherAvailability.student_preferred_slots(self),
+      learnerType: learner_type,
       parentName: parent_name,
       relationship:,
       parentEmail: parent_email,

@@ -6,6 +6,10 @@
 - cancel_path = editing ? student_path(student[:id]) : students_path
 - has_photo = student[:photo].present?
 - auto_teacher = !editing && can_assign_teacher? && @teachers.size == 1
+- learner_type = student[:learnerType].presence || 'adult'
+- show_parent_fields = learner_type.to_s == 'child'
+- contact_method = student[:preferredContactMethod].presence || 'email'
+- show_contact_value = student_messenger_contact?(contact_method)
 - content_for :title, "#{editing ? t('app.students.edit_title') : t('app.students.create_title')} | danlio"
 
 .students-page.students-page--form data-controller="students" data-students-i18n-value=app_i18n_json('app.students', 'app.common') data-students-editing-value=editing
@@ -122,6 +126,15 @@
         label.students-page__field
           span = t('app.students.phone_number')
           input type="tel" name="phone" autocomplete="tel" placeholder=t('app.students.phone_placeholder') value=student[:phone]
+        label.students-page__field
+          span = t('app.students.preferred_contact')
+          select name="preferred_contact_method" data-students-target="contactMethod" data-action="change->students#syncContactMethod"
+            - student_contact_method_options.each do |label, value|
+              option value=value selected=(contact_method.to_s == value) = label
+        label.students-page__field data-students-target="contactValueField" hidden=(show_contact_value ? nil : true)
+          span = t('app.students.preferred_contact_value')
+          input type="text" name="preferred_contact_value" placeholder=t('app.students.preferred_contact_placeholder') value=student[:preferredContactValue] data-students-target="contactValue" maxlength="120"
+          span.students-page__hint = t('app.students.preferred_contact_value_hint')
         .students-page__invite
           input type="hidden" name="invite_to_workspace" value="0"
           label.students-page__check
@@ -132,7 +145,17 @@
         label.students-page__field.students-page__field--full
           span = t('app.students.address')
           input type="text" name="address" autocomplete="street-address" placeholder=t('app.students.address_placeholder') value=student[:address]
-      .students-page__subblock
+        .students-page__field.students-page__field--full
+          span = t('app.students.learner_type')
+          p.students-page__hint = t('app.students.learner_type_hint')
+          .students-page__learner-options role="radiogroup" aria-label=t('app.students.learner_type')
+            label.students-page__learner-option
+              input type="radio" name="learner_type" value="adult" checked=(learner_type.to_s != 'child') data-students-target="learnerType" data-action="change->students#syncLearnerType"
+              span = t('app.students.learner_type_adult')
+            label.students-page__learner-option
+              input type="radio" name="learner_type" value="child" checked=(learner_type.to_s == 'child') data-students-target="learnerType" data-action="change->students#syncLearnerType"
+              span = t('app.students.learner_type_child')
+      .students-page__subblock data-students-target="parentGuardianBlock" hidden=(show_parent_fields ? nil : true)
         h3 = t('app.students.parent_guardian')
         .students-page__fields
           label.students-page__field
@@ -188,23 +211,7 @@
     section.students-page__card
       h2 = t('app.students.lesson_preferences')
       p.students-page__section-sub = t('app.students.lesson_preferences_sub')
-      .students-page__fields
-        label.students-page__field
-          span = t('app.students.preferred_location')
-          select name="location_preference"
-            option value="online" selected=(student[:locationPreference].to_s == 'online' || student[:locationPreference].blank?) = t('app.common.online')
-            option value="in_person" selected=(student[:locationPreference].to_s == 'in_person') = t('app.common.in_person')
-            option value="hybrid" selected=(student[:locationPreference].to_s == 'hybrid') = t('app.common.hybrid')
-        label.students-page__field
-          span = t('app.students.preferred_time')
-          input type="text" name="preferred_time_notes" placeholder=t('app.students.preferred_time_hint') value=student[:preferredTimeNotes]
-        .students-page__field.students-page__field--full
-          p.students-page__chips-label = t('app.students.preferred_days')
-          .students-page__chips
-            - StudentsHelper::WEEK_DAYS.each do |day|
-              label.students-page__chip-toggle
-                input type="checkbox" name="preferred_days[]" value=day checked=Array(student[:preferredDays]).include?(day)
-                span = weekday_short_label(day)
+      = render 'students/preferred_availability', student:
 
     section.students-page__card
       h2 = t('app.students.internal_notes')

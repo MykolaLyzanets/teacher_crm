@@ -1,0 +1,8 @@
+- student = local_assigns.fetch(:student, {}).with_indifferent_access
+- initial = { id: student[:id], availabilitySlots: Array(student[:preferredAvailabilitySlots]) }
+
+.ta-layout data-controller="teacher-availability" data-teacher-availability-initial-value=initial.to_json data-teacher-availability-i18n-value=app_i18n_json('app.teachers.availability_slots', 'app.teachers', 'app.common') data-teacher-availability-catalog-url-value=catalog_subjects_path
+  input type="hidden" name="preferred_availability_slots" value="[]" data-teacher-availability-target="payload"
+  .ta-editor-block
+    .ta-editor data-teacher-availability-target="editor"
+    p.students-page__field-error.ta-summary-error hidden="hidden" data-teacher-availability-target="summaryError"

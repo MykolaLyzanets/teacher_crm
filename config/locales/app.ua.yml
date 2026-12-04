@@ -286,6 +286,10 @@ ua:
       gender_prefer_not: Не вказувати
       contact_info: Контактна інформація
       contact_info_sub: Зберігайте контакти учня та опікуна в одному місці.
+      learner_type: Тип учня
+      learner_type_hint: Оберіть «Дорослий» для самостійних учнів. Оберіть «Дитина», щоб додати дані батьків або опікуна.
+      learner_type_adult: Дорослий
+      learner_type_child: Дитина
       parent_guardian: Батьки / опікун
       parent_name: Імʼя батьків або опікуна
       select_relationship: Оберіть звʼязок
@@ -356,8 +360,16 @@ ua:
       balance_due: "%{amount} до сплати"
       balance_zero: "%{amount} баланс"
       edit_pricing: Змінити ціну
-      preferred_contact: Бажаний контакт
+      preferred_contact: Бажаний спосіб звʼязку
       preferred_contact_email: Email
+      preferred_contact_value: Посилання або нік у месенджері
+      preferred_contact_placeholder: "@username або t.me/username"
+      preferred_contact_value_hint: Посилання або профіль у месенджері, який ви обрали вище.
+      contact_email: Email
+      contact_phone: Телефон
+      contact_telegram: Telegram
+      contact_viber: Viber
+      contact_whatsapp: WhatsApp
       parent_or_guardian: Батьки або опікун
       no_guardian: Опікуна не вказано
       add_guardian: Додати опікуна

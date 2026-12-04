@@ -144,27 +144,28 @@
             | —
       .students-page__info
         span = t('app.students.preferred_contact')
-        span.students-page__info-value = t('app.students.preferred_contact_email')
+        span.students-page__info-value = student_preferred_contact_display(student)
 
-    section.students-page__profile-panel
-      .students-page__profile-panel-head
-        h2 = t('app.students.parent_or_guardian')
-      - if student[:parentName].present?
-        .students-page__info
-          span = t('app.students.name')
-          span.students-page__info-value = student[:parentName]
-        .students-page__info
-          span = t('app.students.relationship')
-          span.students-page__info-value = student_relationship_label(student[:relationship]).presence || '—'
-        .students-page__info
-          span = t('app.students.email')
-          span.students-page__info-value = student[:parentEmail].presence || '—'
-        .students-page__info
-          span = t('app.students.phone')
-          span.students-page__info-value = student[:parentPhone].presence || '—'
-      - else
-        .students-page__empty-card
-          .students-page__empty-icon
-            = icon_tag 'user-plus', size: 22
-          p.students-page__empty-title = t('app.students.no_guardian')
-          = link_to t('app.students.add_guardian'), edit_student_path(student[:id]), class: 'students-page__text-link students-page__text-link--lg'
+    - if student[:learnerType].to_s == 'child'
+      section.students-page__profile-panel
+        .students-page__profile-panel-head
+          h2 = t('app.students.parent_or_guardian')
+        - if student[:parentName].present?
+          .students-page__info
+            span = t('app.students.name')
+            span.students-page__info-value = student[:parentName]
+          .students-page__info
+            span = t('app.students.relationship')
+            span.students-page__info-value = student_relationship_label(student[:relationship]).presence || '—'
+          .students-page__info
+            span = t('app.students.email')
+            span.students-page__info-value = student[:parentEmail].presence || '—'
+          .students-page__info
+            span = t('app.students.phone')
+            span.students-page__info-value = student[:parentPhone].presence || '—'
+        - else
+          .students-page__empty-card
+            .students-page__empty-icon
+              = icon_tag 'user-plus', size: 22
+            p.students-page__empty-title = t('app.students.no_guardian')
+            = link_to t('app.students.add_guardian'), edit_student_path(student[:id]), class: 'students-page__text-link students-page__text-link--lg'

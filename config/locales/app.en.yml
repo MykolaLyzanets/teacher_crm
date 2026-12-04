@@ -286,6 +286,10 @@ en:
       gender_prefer_not: Prefer not to say
       contact_info: Contact information
       contact_info_sub: Keep student and guardian contact details easy to find.
+      learner_type: Student type
+      learner_type_hint: Choose adult for independent learners. Choose child to collect parent or guardian details.
+      learner_type_adult: Adult
+      learner_type_child: Child
       parent_guardian: Parent / guardian
       parent_name: Parent / guardian name
       select_relationship: Select relationship
@@ -358,6 +362,14 @@ en:
       edit_pricing: Edit pricing
       preferred_contact: Preferred contact
       preferred_contact_email: Email
+      preferred_contact_value: Profile link or username
+      preferred_contact_placeholder: "@username or t.me/username"
+      preferred_contact_value_hint: Link or handle on the messenger you chose above.
+      contact_email: Email
+      contact_phone: Phone
+      contact_telegram: Telegram
+      contact_viber: Viber
+      contact_whatsapp: WhatsApp
       parent_or_guardian: Parent or guardian
       no_guardian: No guardian on file
       add_guardian: Add guardian
