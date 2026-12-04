@@ -15,8 +15,8 @@
   - notes = Array(@student_notes)
   - upcoming = student_upcoming_lessons(lessons)
   - next_lesson = upcoming.first
-  - stats = student_profile_stats(lessons:, homework:, progress: @student_progress)
-  - activity = student_activity_items(lessons:, homework:, progress: @student_progress, notes:, finance: @finance, include_finance: can_view_finance?)
+  - stats = student_profile_stats(lessons:, homework:)
+  - activity = student_activity_items(lessons:, homework:, notes:, finance: @finance, include_finance: can_view_finance?)
   - content_for :title, "#{name} | danlio"
   - content_for :head
     = stylesheet_link_tag 'css/homework.min', 'data-turbo-track': 'reload'
@@ -46,7 +46,7 @@
             = tab[:label]
 
       .students-page__tab-panel class=(active_tab == 'overview' ? nil : 'is-hidden') role="tabpanel" id="student-panel-overview" aria-labelledby="student-tab-overview" hidden=(active_tab == 'overview' ? nil : true) data-profile-tabs-target="panel" data-tab="overview"
-        = render 'students/profile/overview', student: student, upcoming: upcoming, next_lesson: next_lesson, activity: activity, progress: @student_progress, pricing: @pricing, finance: @finance, balance_cents: @balance_cents
+        = render 'students/profile/overview', student: student, upcoming: upcoming, next_lesson: next_lesson, activity: activity, pricing: @pricing, finance: @finance, balance_cents: @balance_cents
 
       .students-page__tab-panel class=(active_tab == 'lessons' ? nil : 'is-hidden') role="tabpanel" id="student-panel-lessons" aria-labelledby="student-tab-lessons" hidden=(active_tab == 'lessons' ? nil : true) data-profile-tabs-target="panel" data-tab="lessons"
         = render 'students/profile/lessons', student: student, lessons: lessons
@@ -54,15 +54,12 @@
       .students-page__tab-panel class=(active_tab == 'homework' ? nil : 'is-hidden') role="tabpanel" id="student-panel-homework" aria-labelledby="student-tab-homework" hidden=(active_tab == 'homework' ? nil : true) data-controller="homework" data-homework-locale-value=I18n.locale data-homework-i18n-value=app_i18n_json('app.homework', 'app.common') data-homework-library-value=@materials_by_id.to_json data-homework-materials-url-value=materials_path data-homework-modals-url-value=homework_modals_path data-profile-tabs-target="panel" data-tab="homework"
         = render 'students/profile/homework', homework: homework
 
-      .students-page__tab-panel class=(active_tab == 'progress' ? nil : 'is-hidden') role="tabpanel" id="student-panel-progress" aria-labelledby="student-tab-progress" hidden=(active_tab == 'progress' ? nil : true) data-profile-tabs-target="panel" data-tab="progress"
-        = render 'students/profile/progress', progress: @student_progress, progress_notes: @progress_notes
-
       - if can_view_finance?
         .students-page__tab-panel class=(active_tab == 'payments' ? nil : 'is-hidden') role="tabpanel" id="student-panel-payments" aria-labelledby="student-tab-payments" hidden=(active_tab == 'payments' ? nil : true) data-profile-tabs-target="panel" data-tab="payments"
           = render 'students/profile/payments', student: student, finance: @finance, pricing: @pricing, balance_cents: @balance_cents
 
       .students-page__tab-panel class=(active_tab == 'notes' ? nil : 'is-hidden') role="tabpanel" id="student-panel-notes" aria-labelledby="student-tab-notes" hidden=(active_tab == 'notes' ? nil : true) data-profile-tabs-target="panel" data-tab="notes"
-        = render 'students/profile/notes', notes: notes
+        = render 'students/profile/notes', notes: notes, student: student
 
     - if can_assign_teacher?
       = turbo_frame_tag 'assign_dialog'

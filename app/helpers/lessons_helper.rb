@@ -243,39 +243,6 @@ module LessonsHelper
     materials_scope.library.library_standalone.order(:title)
   end
 
-  def lesson_demo_homework(lesson)
-    items = Demo::Timeline.homework
-    return if items.blank?
-
-    catalog_ids = lesson_demo_student_ids(lesson)
-    by_student = items.select do |item|
-      catalog_ids.include?(item[:studentId].to_s) || Array(item[:studentIds]).map(&:to_s).intersect?(catalog_ids)
-    end
-    subject = lesson_subject_label(lesson).to_s
-    picked = by_student.find { |item| lesson_homework_subject?(item[:subject], subject) } || by_student.first
-    return picked if picked
-    return if subject.blank?
-
-    items.find { |item| lesson_homework_subject?(item[:subject], subject) }
-  end
-
-  def lesson_homework_subject?(item_subject, lesson_subject)
-    left = item_subject.to_s.downcase
-    right = lesson_subject.to_s.downcase
-    return false if left.blank? || right.blank?
-
-    left == right || left.start_with?(right) || right.start_with?(left) || left.include?(right) || right.include?(left)
-  end
-
-  def lesson_demo_student_ids(lesson)
-    names = (Array(lesson[:students]).map { |student| student[:name].to_s } + [lesson[:student].to_s])
-              .map { |name| name.downcase.strip }
-              .compact_blank
-    Demo::Catalog.students.filter_map do |student|
-      student[:id].to_s if names.include?(Demo::Catalog.student_name(student).downcase)
-    end
-  end
-
   def lesson_row_payload(lesson)
     review = lesson_review_status(lesson)
     teacher_id = lesson[:teacherId]

@@ -26,13 +26,37 @@ module StudentPortalHelper
   end
 
   def student_unread_count
-    return 0 if @catalog_student_id.blank?
+    0
+  end
 
-    Demo::Catalog.notifications.count do |item|
-      item[:audience].to_s == 'student' &&
-        item[:recipientId].to_s == @catalog_student_id.to_s &&
-        !item[:read]
+  def portal_new_materials_count(items, now: Time.zone.now)
+    cutoff = now - 3.days
+    Array(items).count do |item|
+      Time.iso8601(item[:sharedAt].to_s) >= cutoff
+    rescue ArgumentError, TypeError
+      false
     end
+  end
+
+  def portal_duration_label(seconds)
+    total = seconds.to_i
+    return if total <= 0
+
+    minutes = total / 60
+    remainder = total % 60
+    return format('%d:%02d', minutes, remainder) if minutes < 60
+
+    hours = minutes / 60
+    format('%d:%02d:%02d', hours, minutes % 60, remainder)
+  end
+
+  def portal_file_size_label(bytes)
+    size = bytes.to_i
+    return if size <= 0
+    return "#{size} B" if size < 1024
+    return "#{(size / 1024.0).round} KB" if size < 1_048_576
+
+    "#{(size / 1_048_576.0).round(1)} MB"
   end
 
   def portal_first_name
@@ -220,9 +244,9 @@ module StudentPortalHelper
   def material_meta_line(item)
     parts = [t("app.student_portal.materials.types.#{item[:type]}", default: item[:type].to_s.humanize)]
     if %w[video audio].include?(item[:type].to_s)
-      parts << Demo::Portal.duration_label(item[:durationSeconds])
+      parts << portal_duration_label(item[:durationSeconds])
     else
-      parts << Demo::Portal.file_size_label(item[:size])
+      parts << portal_file_size_label(item[:size])
     end
     parts << item[:domain]
     parts.compact_blank.join(' · ')

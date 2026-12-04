@@ -29,10 +29,7 @@ class StudentPortalController < ApplicationController
   def profile; end
 
   def notifications
-    items = Demo::Catalog.notifications.select do |item|
-      item[:audience].to_s == 'student' && item[:recipientId].to_s == @catalog_student_id.to_s
-    end
-    @notifications = items.sort_by { |item| item[:createdAt].to_s }.reverse
+    @notifications = []
   end
 
   private
@@ -50,30 +47,16 @@ class StudentPortalController < ApplicationController
 
   def load_portal_context
     profile = current_user.student_profile
-    @catalog_student = Demo::Catalog.match_student(portal_student_record(profile)) ||
-                       Demo::Catalog.active_students.first
-    @catalog_student_id = @catalog_student&.dig(:id)
-    @portal_lessons = Demo::Portal.lessons_for_student(profile)
+    @portal_lessons = Lessons::StudentCatalog.for(profile)
     @next_lesson = Lessons::NextForStudent.call(profile)
-    load_portal_demo_extras
+    load_portal_extras
   end
 
-  def portal_student_record(profile)
-    {
-      email: current_user.email,
-      firstName: profile&.first_name,
-      lastName: profile&.last_name,
-      preferredName: profile&.preferred_name
-    }
-  end
-
-  def load_portal_demo_extras
+  def load_portal_extras
     load_portal_homework
-    return if @catalog_student_id.blank?
-
     profile = current_user.student_profile
     @materials_items = profile.present? ? Material.portal_items_for(profile) : []
-    @materials_badge = Demo::Portal.new_materials_count(@materials_items)
+    @materials_badge = helpers.portal_new_materials_count(@materials_items)
   end
 
   def load_portal_finance

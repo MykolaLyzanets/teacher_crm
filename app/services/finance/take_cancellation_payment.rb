@@ -66,6 +66,7 @@ module Finance
     def validate_lesson
       errors.add(:lesson, 'must be cancelled') if !lesson.cancelled?
       errors.add(:lesson, 'has no teacher') if lesson.teacher_profile.blank?
+      errors.add(:base, I18n.t('app.lessons.finance_actor_missing')) if created_by.blank?
     end
 
     def lesson_price

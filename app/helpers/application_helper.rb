@@ -112,6 +112,14 @@ module ApplicationHelper
     user_signed_in? && current_user.owner? && current_user.workspace&.school?
   end
 
+  def lesson_types_active_label
+    if current_workspace&.individual?
+      t('app.lesson_types.active_label_solo')
+    else
+      t('app.lesson_types.active_label')
+    end
+  end
+
   def can_view_finance?
     user_signed_in? && current_user.owner?
   end

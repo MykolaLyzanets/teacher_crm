@@ -10,7 +10,7 @@ class DashboardController < AppController
     if @teacher_view
       homework_records = homeworks_scope.includes(:students).ordered_by_due.to_a
       homework_review = Homework.dashboard_review_items(homework_records, now: @now)
-      @dashboard = Demo::Dashboards.teacher(
+      @dashboard = Dashboard::Presenter.teacher(
         helpers.current_user_display_name,
         lessons:,
         now: @now,
@@ -25,7 +25,11 @@ class DashboardController < AppController
   private
 
   def admin_dashboard(lessons)
-    dashboard = Demo::Dashboards.admin(lessons:, now: @now)
+    dashboard = Dashboard::Presenter.admin(
+      lessons:,
+      teachers: teacher_catalog_payloads,
+      now: @now
+    )
     return dashboard if !can_view_finance? || current_workspace.blank?
 
     Dashboard::FinanceData.new(

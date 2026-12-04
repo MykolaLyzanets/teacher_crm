@@ -401,6 +401,11 @@ en:
       progress_empty_hint: Teacher assessments and milestones will appear here.
       notes_empty_title: No notes yet
       notes_empty_hint: Teacher and administrative notes will appear here.
+      add_note: Add note
+      save_note: Save note
+      note_added: Note saved.
+      note_timeline_placeholder: Add a note for teachers and administrators…
+      timeline_note_too_long: Notes must be 2000 characters or fewer.
       note_admin: Administrator only
       note_student: Student-visible
       note_teacher: Teacher-visible
@@ -1826,6 +1831,7 @@ en:
       description: Description
       description_placeholder: What this lesson type covers, or who it’s for…
       active_label: Active — teachers can offer it and new lessons can use it
+      active_label_solo: Active — available in the calendar; new lessons can use it
       active: Active
       inactive: Inactive
       min: min

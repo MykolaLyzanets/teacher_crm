@@ -18,25 +18,18 @@ class StudentsController < AppController
     @student = @student_record&.as_catalog(lesson_pricing: false)
     @teachers = teacher_catalog_payloads
     @teacher = @student_record&.teacher_profile&.as_catalog
-    @catalog_student = Demo::Catalog.match_student(@student) if @student
     @student_homework = HomeworkStudent.portal_items_for(@student_record) if @student_record
     @student_homework ||= []
-    @student_notes = []
-    @student_progress = nil
-    @progress_notes = progress_notes_for(@student_record)
+    @student_notes = student_timeline_notes_for(@student_record)
     @finance = nil
     @pricing = nil
     @balance_cents = 0
-    @student_lessons = Demo::Portal.lessons_for_student(@student_record)
+    @student_lessons = Lessons::StudentCatalog.for(@student_record)
     if @student_record
       profile_finance = Students::ProfileFinance.new(student_profile: @student_record)
       @finance = profile_finance.summary
       @balance_cents = profile_finance.balance_cents
       @pricing = profile_finance.pricing
-    end
-    if @catalog_student
-      @student_progress = Demo::Portal.progress_for(@catalog_student[:id])
-      @student_notes = Demo::Portal.notes_for(@catalog_student[:id])
     end
     @profile_tab = student_profile_tab
     @materials_by_id = materials_library_by_id
@@ -209,10 +202,10 @@ class StudentsController < AppController
 
   private
 
-  def progress_notes_for(student)
+  def student_timeline_notes_for(student)
     return [] if student.blank?
 
-    student.lessons.where.not(student_progress_note: [nil, '']).order(starts_at: :desc)
+    student.student_notes.includes(:author).order(created_at: :desc).map(&:as_profile)
   end
 
   def update_status
@@ -378,7 +371,7 @@ class StudentsController < AppController
   end
 
   def student_profile_tab
-    allowed = %w[overview lessons homework progress notes]
+    allowed = %w[overview lessons homework notes]
     allowed.insert(4, 'payments') if can_view_finance?
     tab = params[:tab].to_s
     allowed.include?(tab) ? tab : 'overview'

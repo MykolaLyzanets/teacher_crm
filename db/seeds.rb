@@ -11,13 +11,6 @@ Currency.find_or_initialize_by(code: 'UAH').tap do |currency|
   currency.save!
 end
 
-if ActiveModel::Type::Boolean.new.cast(ENV['SEED_DEMO'])
-  Demo::Seeder.call
-  puts 'Demo workspace ready: ava.thompson@example.com / DemoPass123'
-else
-  puts 'Demo workspace skipped (set SEED_DEMO=1 to seed demo teachers and students).'
-end
-
 platform_admin_email = ENV.fetch('PLATFORM_ADMIN_EMAIL', 'admin@gmail.com')
 platform_admin_password = ENV.fetch('PLATFORM_ADMIN_PASSWORD', 'admin@gmail.com')
 

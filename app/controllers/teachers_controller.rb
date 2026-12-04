@@ -32,7 +32,6 @@ class TeachersController < AppController
     assigned = @teacher_record.student_profiles.kept.includes(:user)
     teacher_label = @teacher_record.display_label
     @assigned_students = assigned.map { |student| student.as_catalog(teacher_name: teacher_label, lesson_pricing: false) }
-    @catalog_teacher = Demo::Catalog.match_teacher(@teacher)
     if can_view_finance?
       @teacher_finance = Teachers::ProfileFinance.new(teacher_profile: @teacher_record).call
       @earnings = @teacher_finance[:primary][:summary]

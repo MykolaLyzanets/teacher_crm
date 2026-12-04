@@ -40,6 +40,7 @@ Rails.application.routes.draw do
         get :unassign_dialog
         delete :unassign
       end
+      resources :notes, only: :create, controller: 'student_notes'
     end
     resources :teachers, only: %i[index show new create edit update destroy] do
       collection do

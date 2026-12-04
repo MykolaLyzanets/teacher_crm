@@ -28,6 +28,8 @@ class User < ApplicationRecord
                                             inverse_of: :confirmed_by, dependent: :restrict_with_error
   has_many :created_teacher_payouts, class_name: 'TeacherPayout', foreign_key: :created_by_id,
                                      inverse_of: :created_by, dependent: :restrict_with_error
+  has_many :authored_student_notes, class_name: 'StudentNote', foreign_key: :author_id,
+                                    inverse_of: :author, dependent: :restrict_with_error
 
   validates :full_name, presence: true, length: { minimum: 2 }
   validates :workspace, presence: true, unless: :workspace_optional?

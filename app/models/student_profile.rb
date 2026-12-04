@@ -26,6 +26,7 @@ class StudentProfile < ApplicationRecord
   has_many :teacher_earnings, dependent: :restrict_with_error, inverse_of: :student_profile
   has_many :student_lesson_type_prices, foreign_key: :student_id, dependent: :destroy,
                                        inverse_of: :student_profile
+  has_many :student_notes, foreign_key: :student_id, dependent: :destroy, inverse_of: :student_profile
 
   validates :first_name, presence: true
   validates :user_id, uniqueness: true

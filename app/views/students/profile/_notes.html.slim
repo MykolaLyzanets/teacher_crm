@@ -1,6 +1,15 @@
+- student_id = local_assigns[:student]&.dig(:id)
+
 section.students-page__profile-panel
   .students-page__profile-panel-head
     h2 = t('app.students.tab_notes')
+  - if student_id.present?
+    = form_with url: student_notes_path(student_id), method: :post, html: { class: 'students-page__note-form' } do
+      label.students-page__note-form-label
+        span = t('app.students.add_note')
+        textarea name="content" rows="3" maxlength=StudentNote::MAX_CONTENT_LENGTH required="required" placeholder=t('app.students.note_timeline_placeholder')
+      .students-page__note-form-actions
+        button.students-page__primary-btn type="submit" = t('app.students.save_note')
   - if notes.blank?
     .students-page__empty-card
       .students-page__empty-icon
@@ -10,14 +19,7 @@ section.students-page__profile-panel
         p.students-page__empty-text = t('app.students.notes_empty_hint')
   - else
     - notes.each do |note|
-      - next if !can_view_finance? && (note[:visibility].to_s == 'admin' || note[:financial])
       .students-page__note-card
-        .students-page__note-meta
-          span = student_note_visibility_label(note[:visibility])
-          - if note[:visibility].to_s == 'admin' || note[:financial]
-            span.students-page__admin-chip
-              = icon_tag 'lock', size: 12
-              = t('app.students.restricted')
         p.students-page__note-body = note[:body]
         p.students-page__note-foot
           = note[:author]

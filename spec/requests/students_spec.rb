@@ -3,6 +3,29 @@
 require 'rails_helper'
 
 RSpec.describe 'Student profile' do
+  it 'lists timeline notes on the profile notes tab' do
+    student = create(:student_profile)
+    create(:student_note, student_profile: student, content: 'Parent prefers evening slots.')
+    sign_in student.workspace.owner
+
+    get student_path(id: student.id, tab: 'notes')
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('Parent prefers evening slots.')
+  end
+
+  it 'creates a timeline note from the profile' do
+    student = create(:student_profile)
+    sign_in student.workspace.owner
+
+    expect do
+      post student_notes_path(student_id: student.id), params: { content: 'Bring the coursebook next time.' }
+    end.to change(StudentNote, :count).by(1)
+
+    expect(response).to redirect_to(student_path(student, tab: 'notes'))
+    expect(StudentNote.last.content).to eq('Bring the coursebook next time.')
+  end
+
   it 'lists homework from the database on the profile homework tab' do
     student = create(:student_profile)
     teacher = create(:teacher_profile, workspace: student.workspace, first_name: 'Anna')
@@ -15,7 +38,6 @@ RSpec.describe 'Student profile' do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('Profile HW')
-    expect(response.body).not_to include('Demo::Portal')
   end
 
   it 'renders an editable status select next to the edit action' do

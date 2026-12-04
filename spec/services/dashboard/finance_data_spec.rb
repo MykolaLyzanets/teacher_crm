@@ -110,7 +110,7 @@ RSpec.describe Dashboard::FinanceData do
   end
 
   it 'merges finance attention onto lesson-only dashboard data' do
-    demo_dashboard = Demo::Dashboards.admin(lessons: [], now: Time.zone.now)
+    demo_dashboard = Dashboard::Presenter.admin(lessons: [], teachers: [], now: Time.zone.now)
     lesson_item = {
       id: 'outcome-1',
       category: 'lessons',

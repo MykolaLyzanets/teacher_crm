@@ -2,9 +2,9 @@
 
 require 'rails_helper'
 
-RSpec.describe Demo::Dashboards do
-  it 'builds admin dashboard without demo finance calculations' do
-    dashboard = described_class.admin(lessons: [], now: Time.zone.now)
+RSpec.describe Dashboard::Presenter do
+  it 'builds admin dashboard without embedded finance calculations' do
+    dashboard = described_class.admin(lessons: [], teachers: [], now: Time.zone.now)
 
     expect(dashboard[:pendingCount]).to eq(0)
     expect(dashboard[:payoutsRemaining]).to eq({})

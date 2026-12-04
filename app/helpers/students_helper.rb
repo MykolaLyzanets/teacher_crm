@@ -191,8 +191,7 @@ module StudentsHelper
     tabs = [
       { id: 'overview', label: t('app.students.tab_overview') },
       { id: 'lessons', label: t('app.students.tab_lessons') },
-      { id: 'homework', label: t('app.students.tab_homework') },
-      { id: 'progress', label: t('app.students.tab_progress') }
+      { id: 'homework', label: t('app.students.tab_homework') }
     ]
     tabs << { id: 'payments', label: t('app.students.tab_payments') } if can_view_finance?
     tabs << { id: 'notes', label: t('app.students.tab_notes') }
@@ -212,7 +211,7 @@ module StudentsHelper
     Array(lessons).select { |lesson| lesson[:status].to_s == 'completed' }
   end
 
-  def student_profile_stats(lessons:, homework:, progress:)
+  def student_profile_stats(lessons:, homework:)
     completed = student_completed_lessons(lessons)
     upcoming = student_upcoming_lessons(lessons)
     month_key = Date.current.strftime('%Y-%m')
@@ -221,7 +220,6 @@ module StudentsHelper
       HOMEWORK_DONE_STATUSES.include?(student_homework_facing(item).to_s)
     end
     homework_percent = homework_items.empty? ? nil : ((done.to_f / homework_items.size) * 100).round
-    progress_percent = progress&.dig(:overallPercent)
 
     {
       lessonsCompleted: completed.size,
@@ -229,17 +227,11 @@ module StudentsHelper
       upcomingLessons: upcoming.size,
       nextLessonDate: upcoming.first&.dig(:date),
       homeworkCompletedPercent: homework_percent,
-      homeworkCompletedLabel: homework_items.empty? ? t('app.students.stats_homework_none') : t('app.students.stats_homework_of', done:, total: homework_items.size),
-      progressPercent: progress_percent,
-      progressSupporting: if progress_percent
-                            progress_percent >= 70 ? t('app.students.stats_on_track') : t('app.students.stats_needs_attention')
-                          else
-                            t('app.students.stats_no_progress')
-                          end
+      homeworkCompletedLabel: homework_items.empty? ? t('app.students.stats_homework_none') : t('app.students.stats_homework_of', done:, total: homework_items.size)
     }.with_indifferent_access
   end
 
-  def student_activity_items(lessons:, homework:, progress:, notes:, finance: nil, include_finance: false)
+  def student_activity_items(lessons:, homework:, notes:, finance: nil, include_finance: false)
     items = []
     Array(homework).each do |item|
       facing = student_homework_facing(item)
@@ -256,15 +248,7 @@ module StudentsHelper
         date: lesson[:date].to_s
       }
     end
-    if progress
-      items << {
-        title: t('app.students.activity_progress', percent: progress[:overallPercent]),
-        date: progress[:updatedAt].to_s
-      }
-    end
     Array(notes).each do |note|
-      next if !include_finance && (note[:visibility].to_s == 'admin' || note[:financial])
-
       items << { title: note[:body].to_s.truncate(72), date: note[:createdAt].to_s[0, 10] }
     end
     if include_finance
@@ -306,12 +290,6 @@ module StudentsHelper
         value: stats[:homeworkCompletedPercent].nil? ? '—' : "#{stats[:homeworkCompletedPercent]}%",
         support: stats[:homeworkCompletedLabel],
         icon: 'clipboard-check'
-      },
-      {
-        label: t('app.students.stats_current_progress'),
-        value: stats[:progressPercent].nil? ? '—' : "#{stats[:progressPercent]}%",
-        support: stats[:progressSupporting],
-        icon: 'chart-line'
       }
     ]
   end

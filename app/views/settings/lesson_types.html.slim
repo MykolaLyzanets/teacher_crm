@@ -8,5 +8,6 @@
     = icon_tag 'chevron-right', size: 16
     span = t('app.lesson_types.title')
 
-  = render 'lesson_types/manager', heading: :h1, title: t('app.lesson_types.lessons_pricing'), description: t('app.lesson_types.catalog_text'), show_add_lesson: can_manage_workspace_catalog?
+  - lesson_types_description = current_workspace&.individual? ? t('app.lesson_types.solo_text') : t('app.lesson_types.catalog_text')
+  = render 'lesson_types/manager', heading: :h1, title: t('app.lesson_types.lessons_pricing'), description: lesson_types_description, show_add_lesson: can_manage_workspace_catalog?
   = render 'lesson_types/dialogs'

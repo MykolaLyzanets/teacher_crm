@@ -40,7 +40,7 @@
           span.students-page__info-value = student_level_label(student[:level]).presence || '—'
         .students-page__info
           span = t('app.students.learning_goal')
-          span.students-page__info-value = progress&.dig(:goal).presence || student[:notes].presence || '—'
+          span.students-page__info-value = student[:notes].presence || '—'
         .students-page__info
           span = t('app.students.preferred_format')
           span.students-page__info-value = student_format_label(student, pricing: pricing).presence || '—'
@@ -94,23 +94,6 @@
   .students-page__profile-col
     - if student_profile_school_sections?
       = render 'students/profile/teacher', student: student
-
-    section.students-page__profile-panel
-      .students-page__profile-panel-head
-        h2 = t('app.students.tab_progress')
-        = link_to t('app.students.view_progress_details'), student_profile_tab_path(student, 'progress'), class: 'students-page__text-link', data: { action: 'click->profile-tabs#openTab', tab: 'progress' }
-      - if progress
-        .students-page__progress-head
-          p.students-page__meta = t('app.students.course_progress')
-          p.students-page__progress-value = "#{progress[:overallPercent]}%"
-        .students-page__progress-bar role="progressbar" aria-valuenow=progress[:overallPercent] aria-valuemin="0" aria-valuemax="100" aria-label=t('app.students.course_progress')
-          span style="width: #{progress[:overallPercent]}%"
-        p.students-page__meta
-          = t('app.students.current_focus')
-          =< progress[:focus]
-        p.students-page__note-foot = t('app.students.updated_on', date: student_profile_date_label(progress[:updatedAt]))
-      - else
-        p.students-page__meta = t('app.students.no_progress_records')
 
     - if can_view_finance? && pricing
       section.students-page__profile-panel

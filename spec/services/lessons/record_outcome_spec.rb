@@ -45,9 +45,9 @@ RSpec.describe Lessons::RecordOutcome do
     expect(lesson.charged_cents).to eq(lesson.billed_price_cents.to_i)
   end
 
-  it 'completes a lesson when teacher compensation_percent is nil' do
+  it 'completes a lesson when teacher uses default compensation rate' do
     lesson = build_lesson(price_cents: 5000)
-    lesson.teacher_profile.update_column(:compensation_percent, nil)
+    lesson.teacher_profile.update!(compensation_percent: TeacherProfile::DEFAULT_COMPENSATION_PERCENT)
 
     service = described_class.new(
       lesson:,
@@ -62,7 +62,7 @@ RSpec.describe Lessons::RecordOutcome do
     expect(service.save).to be(true)
     lesson.reload
     expect(lesson).to be_completed
-    expect(TeacherEarning.find_by(lesson_id: lesson.id).earning_cents).to eq(3000)
+    expect(TeacherEarning.find_by(lesson_id: lesson.id).earning_cents).to eq(3000) # 60% of 5000
   end
 
   it 'accepts attended as present and charges the billed price' do

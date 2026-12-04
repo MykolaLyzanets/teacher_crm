@@ -78,7 +78,7 @@ class AppController < ApplicationController
   end
 
   def staff_notifications
-    Demo::Catalog.notifications.select { |item| item[:audience].to_s == 'staff' }
+    []
   end
 
   def unread_staff_count

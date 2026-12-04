@@ -62,7 +62,7 @@
           textarea rows="3" placeholder=t('app.lesson_types.description_optional_placeholder') data-lesson-types-target="description"
         label.lt-check
           input type="checkbox" checked="checked" data-lesson-types-target="active"
-          span = t('app.lesson_types.active_label')
+          span = lesson_types_active_label
       .danlio-modal__foot
         a.danlio-modal__btn.danlio-modal__btn--secondary href=close_path data-turbo="true" data-turbo-frame="lesson_type_dialog" = t('app.common.cancel')
         button.danlio-modal__btn.danlio-modal__btn--primary type="submit" data-lesson-types-target="dialogSubmit" = t('app.lesson_types.add')

@@ -607,9 +607,9 @@ RSpec.describe 'Lesson scheduling API' do
     expect(response.body).to include(I18n.t('app.lessons.outcome_missed'))
   end
 
-  it 'shows demo homework status on a completed lesson' do
+  it 'shows homework status on a completed lesson with assigned homework' do
     workspace, teacher, subject_record, lesson_type, student = graph
-    create(
+    lesson = create(
       :lesson,
       teacher:,
       subject: subject_record,
@@ -620,6 +620,7 @@ RSpec.describe 'Lesson scheduling API' do
       starts_at: 3.hours.ago,
       ends_at: 2.hours.ago
     )
+    create(:homework, workspace:, teacher:, lesson:, students: [student])
     sign_in workspace.owner
 
     get lessons_path

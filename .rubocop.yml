@@ -72,7 +72,6 @@ Metrics/MethodLength:
     - db/**/*
     - spec/**/*
     - app/services/**/*
-    - lib/demo/**/*
     - app/controllers/teachers_controller.rb
     - app/controllers/students_controller.rb
     - app/controllers/lessons_controller.rb
@@ -86,7 +85,6 @@ Metrics/MethodLength:
 Metrics/AbcSize:
   Exclude:
     - app/services/**/*
-    - lib/demo/**/*
     - app/controllers/teachers_controller.rb
     - app/controllers/students_controller.rb
     - app/controllers/calendar_controller.rb
@@ -104,7 +102,6 @@ Metrics/AbcSize:
 Metrics/ClassLength:
   Exclude:
     - app/services/**/*
-    - lib/demo/**/*
     - app/controllers/teachers_controller.rb
     - app/controllers/lessons_controller.rb
     - app/models/student_profile.rb
@@ -112,12 +109,10 @@ Metrics/ClassLength:
 
 Metrics/ModuleLength:
   Exclude:
-    - lib/demo/**/*
 
 Metrics/CyclomaticComplexity:
   Exclude:
     - app/services/**/*
-    - lib/demo/**/*
     - app/controllers/teachers_controller.rb
     - app/controllers/calendar_controller.rb
     - app/controllers/lessons_controller.rb
@@ -128,7 +123,6 @@ Metrics/CyclomaticComplexity:
 Metrics/PerceivedComplexity:
   Exclude:
     - app/services/**/*
-    - lib/demo/**/*
     - app/controllers/teachers_controller.rb
     - app/controllers/calendar_controller.rb
     - app/controllers/lessons_controller.rb
