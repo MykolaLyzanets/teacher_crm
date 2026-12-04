@@ -346,6 +346,62 @@ RSpec.describe Lessons::RecordOutcome do
       expect(TeacherEarning.where(lesson_id: lesson.id).count).to eq(2)
     end
 
+    it 'charges only non-excused students on a group lesson' do
+      teacher = create(:teacher_profile)
+      subject = create(:subject, teacher_profile: teacher)
+      lesson_type = create(:lesson_type, :group, subject:, price_cents: nil)
+      present_student, excused_student = create_list(:student_profile, 2, workspace: teacher.workspace, teacher_profile: teacher)
+      [present_student, excused_student].each do |profile|
+        StudentLessonTypePrice.create!(
+          workspace: teacher.workspace,
+          student_profile: profile,
+          lesson_type:,
+          price_cents: 30_000,
+          currency: 'UAH'
+        )
+      end
+      lesson = build(
+        :lesson,
+        teacher:,
+        subject:,
+        lesson_type:,
+        with_student: false,
+        price_cents: nil
+      )
+      lesson.students = [present_student, excused_student]
+      lesson.save!
+
+      expect(
+        described_class.new(
+          lesson:,
+          params: {
+            outcome: 'completed',
+            attendance: 'present',
+            actualDurationMinutes: 60,
+            studentAttendances: {
+              present_student.id.to_s => 'attended',
+              excused_student.id.to_s => 'excused'
+            }
+          }
+        ).save
+      ).to be(true)
+
+      expect(lesson.reload.billed_price_cents).to eq(30_000)
+      expect(StudentTransaction.transaction_lesson_charge.where(lesson_id: lesson.id).count).to eq(1)
+      expect(
+        StudentTransaction.transaction_lesson_charge.find_by!(
+          lesson_id: lesson.id,
+          student_profile: present_student
+        ).amount_cents
+      ).to eq(-30_000)
+      expect(
+        StudentTransaction.transaction_lesson_charge.find_by(
+          lesson_id: lesson.id,
+          student_profile: excused_student
+        )
+      ).to be_nil
+    end
+
     it 'does not create charges for excused completion' do
       lesson = build_lesson(price_cents: 2500)
       described_class.new(
@@ -357,6 +413,7 @@ RSpec.describe Lessons::RecordOutcome do
       expect(TeacherEarning.where(lesson_id: lesson.id)).to be_empty
     end
 
+
     it 'creates cancellation charges when charge_decision is charge' do
       lesson = build_lesson(price_cents: 2500)
       described_class.new(
@@ -366,6 +423,45 @@ RSpec.describe Lessons::RecordOutcome do
 
       expect(StudentTransaction.transaction_cancellation_charge.where(lesson_id: lesson.id)).to exist
       expect(TeacherEarning.earning_cancellation_charged.where(lesson_id: lesson.id)).to exist
+    end
+
+    it 'charges only selected students when cancelling a group lesson' do
+      teacher = create(:teacher_profile)
+      subject_record = create(:subject, teacher_profile: teacher)
+      lesson_type = create(:lesson_type, :group, subject: subject_record, price_cents: nil)
+      first, second = create_list(:student_profile, 2, workspace: teacher.workspace, teacher_profile: teacher)
+      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: first, lesson_type:, price_cents: 20_000, currency: 'UAH')
+      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: second, lesson_type:, price_cents: 15_000, currency: 'UAH')
+      lesson = build(
+        :lesson,
+        teacher:,
+        subject: subject_record,
+        lesson_type:,
+        with_student: false,
+        price_cents: nil
+      )
+      lesson.students = [first, second]
+      lesson.save!
+
+      expect(
+        described_class.new(
+          lesson:,
+          params: {
+            outcome: 'cancelled',
+            reason_code: 'student_no_show',
+            charge_decision: 'charge',
+            studentAttendances: { first.id.to_s => 'absent', second.id.to_s => 'excused' }
+          }
+        ).save
+      ).to be(true)
+
+      expect(lesson.reload.charged_cents).to eq(20_000)
+      expect(
+        StudentTransaction.transaction_cancellation_charge.where(lesson_id: lesson.id, student_profile: first)
+      ).to exist
+      expect(
+        StudentTransaction.transaction_cancellation_charge.where(lesson_id: lesson.id, student_profile: second)
+      ).to be_empty
     end
 
     it 'does not create charges when cancellation has no_charge' do

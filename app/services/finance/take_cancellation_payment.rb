@@ -6,11 +6,12 @@ module Finance
     extend ActiveModel::Translation
 
     def initialize(lesson:, created_by:, price_cents: nil, charge_cents: nil, pay_teacher: true,
-                   create_teacher_earning: nil)
+                   create_teacher_earning: nil, student_attendances: nil)
       @lesson = lesson
       @created_by = created_by
       @price_cents = price_cents.nil? ? charge_cents : price_cents
       @pay_teacher = create_teacher_earning.nil? ? pay_teacher : create_teacher_earning
+      @student_attendances = (student_attendances || {}).to_h.transform_keys(&:to_s)
     end
 
     attr_reader :lesson, :student_transactions, :teacher_earnings, :errors
@@ -22,21 +23,26 @@ module Finance
       validate_lesson
       return false if errors.any?
 
-      amount = lesson_price
-      if amount <= 0
+      workspace = lesson.teacher_profile.workspace
+      currency = FinanceHelper.currency_for_lesson(lesson)
+      billable = lesson.students.filter_map do |student|
+        amount = amount_for_student(student)
+        next if amount <= 0
+
+        [student, amount]
+      end
+      if billable.empty?
         load_existing_records
         return true
       end
 
-      workspace = lesson.teacher_profile.workspace
-      currency = FinanceHelper.currency_for_lesson(lesson)
-
       run_billing = lambda do
         lesson.lock!
-        lesson.students.each do |student|
+        billable.each do |student, amount|
           bill_student!(workspace:, student:, currency:, amount:)
         end
       end
+
 
       if use_transaction
         ActiveRecord::Base.transaction { run_billing.call }
@@ -61,7 +67,7 @@ module Finance
 
     private
 
-    attr_reader :created_by, :price_cents, :pay_teacher
+    attr_reader :created_by, :price_cents, :pay_teacher, :student_attendances
 
     def validate_lesson
       errors.add(:lesson, 'must be cancelled') if !lesson.cancelled?
@@ -79,7 +85,30 @@ module Finance
       end
     end
 
+    def amount_for_student(student)
+      return 0 if !lesson.charge_decision_charge?
+      return 0 if !billable_attendance?(attendance_for(student))
+
+      personal = Students::LessonPricing.price_cents_for_lesson_type(
+        student_profile: student,
+        lesson_type: lesson.lesson_type
+      )
+      return personal if !personal.nil?
+
+      lesson_price
+    end
+
+    def attendance_for(student)
+      raw = student_attendances[student.id.to_s].presence || 'absent'
+      raw.to_s == 'attended' ? 'present' : raw.to_s
+    end
+
+    def billable_attendance?(attendance)
+      %w[present late absent].include?(attendance.to_s)
+    end
+
     def bill_student!(workspace:, student:, currency:, amount:)
+
       FinanceHelper.check_workspace!(workspace, student)
 
       existing_tx = find_existing_charge(student)

@@ -428,6 +428,7 @@ export default class extends Controller {
     const students = Array.isArray(lesson.students) ? lesson.students : []
     const names = students.map((item) => item.name).filter(Boolean)
     const primary = names[0] || lesson.student || this.strings.student_fallback
+    const partyLabel = names.length > 1 ? names.join(", ") : primary
     const subject = lesson.subject || lesson.title || ""
     const suggested = this.suggestTitle(subject)
     const dateLabel = this.formatDate(lesson.date)
@@ -443,10 +444,11 @@ export default class extends Controller {
     this.titleTouched = false
     if (this.hasFormTitleTarget) this.formTitleTarget.textContent = this.strings.add
     if (this.hasFormDescTarget) {
-      this.formDescTarget.textContent = this.interpolate(this.strings.add_desc, { name: primary })
+      const descKey = names.length > 1 ? "add_desc_group" : "add_desc"
+      this.formDescTarget.textContent = this.interpolate(this.strings[descKey] || this.strings.add_desc, { name: partyLabel })
     }
     if (this.hasFormSummaryTarget) {
-      this.formSummaryTarget.innerHTML = `<p class="homework-page__summary-title">${this.escape(primary)}${names.length > 1 ? ` +${names.length - 1}` : ""}</p><p class="homework-page__muted">${this.escape([subject, dateLabel, timeLabel, typeLabel, attendanceLabel, lesson.teacher].filter(Boolean).join(" · "))}</p>`
+      this.formSummaryTarget.innerHTML = `<p class="homework-page__summary-title">${this.escape(partyLabel)}</p><p class="homework-page__muted">${this.escape([subject, dateLabel, timeLabel, typeLabel, attendanceLabel, lesson.teacher].filter(Boolean).join(" · "))}</p>`
     }
 
     if (this.hasFormNameTarget) this.formNameTarget.value = suggested

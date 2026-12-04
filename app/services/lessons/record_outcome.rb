@@ -14,9 +14,11 @@ module Lessons
     def initialize(lesson:, params:)
       @lesson = lesson
       @params = params.to_h.with_indifferent_access
+      @student_attendances = {}
     end
 
-    attr_reader :lesson, :errors
+    attr_reader :lesson, :errors, :student_attendances
+
 
     def save
       @errors = ActiveModel::Errors.new(self)
@@ -67,7 +69,8 @@ module Lessons
         return false
       end
 
-      attendance = normalize_attendance
+      @student_attendances = normalize_student_attendances
+      attendance = overall_attendance_from(@student_attendances) || normalize_attendance
       unless RECORDED_ATTENDANCE.include?(attendance)
         errors.add(:attendance, :blank)
         return false
@@ -79,8 +82,10 @@ module Lessons
         return false
       end
 
-      decision = attendance == 'excused' ? :no_charge : :charge
+      billable = @student_attendances.values.count { |status| billable_attendance?(status) }
+      decision = billable.positive? ? :charge : :no_charge
       charged = decision == :charge ? @lesson.billed_price_cents.to_i : 0
+
 
       @lesson.assign_attributes(
         status: :completed,
@@ -93,6 +98,7 @@ module Lessons
       )
       true
     end
+
 
     def cancel
       unless @lesson.confirmed?
@@ -108,7 +114,11 @@ module Lessons
       end
 
       decision = charge? ? :charge : :no_charge
-      charged = decision == :charge ? @lesson.billed_price_cents.to_i : 0
+      @student_attendances = normalize_cancel_student_attendances(decision)
+      if decision == :charge && @student_attendances.values.none? { |status| billable_attendance?(status) }
+        decision = :no_charge
+      end
+      charged = decision == :charge ? cancellation_charged_cents : 0
       note = text_value(:cancellation_note, :cancellationNote)
       readable = cancel_reason_label(code, other)
 
@@ -160,6 +170,72 @@ module Lessons
       raw == 'attended' ? 'present' : raw
     end
 
+    def normalize_student_attendances
+      raw = @params[:student_attendances].presence || @params[:studentAttendances].presence
+      map = {}
+      if raw.is_a?(Hash)
+        raw.each do |student_id, status|
+          next if student_id.blank?
+
+          value = status.to_s
+          value = 'present' if value == 'attended'
+          next if !RECORDED_ATTENDANCE.include?(value)
+
+          map[student_id.to_s] = value
+        end
+      end
+
+      if map.empty?
+        overall = normalize_attendance
+        if RECORDED_ATTENDANCE.include?(overall)
+          @lesson.students.each { |student| map[student.id.to_s] = overall }
+        end
+      end
+      map
+    end
+
+    def normalize_cancel_student_attendances(decision)
+      map = normalize_student_attendances
+      default = decision == :charge ? 'absent' : 'excused'
+      @lesson.students.each do |student|
+        key = student.id.to_s
+        map[key] = default if map[key].blank?
+      end
+      map
+    end
+
+    def cancellation_charged_cents
+      @lesson.students.sum do |student|
+        status = @student_attendances[student.id.to_s]
+        next 0 if !billable_attendance?(status)
+
+        personal = Students::LessonPricing.price_cents_for_lesson_type(
+          student_profile: student,
+          lesson_type: @lesson.lesson_type
+        )
+        next personal if !personal.nil?
+
+        @lesson.billed_price_cents.to_i
+      end
+    end
+
+    def billable_attendance?(attendance)
+      %w[present late absent].include?(attendance.to_s)
+    end
+
+    def overall_attendance_from(map)
+      values = map.values
+      return if values.empty?
+      return values.first if values.uniq.size == 1
+      return 'absent' if values.include?('absent')
+      return 'late' if values.include?('late')
+      return 'present' if values.include?('present')
+
+      'excused'
+    end
+
+
+
     def duration_minutes
       raw = first_value(:actual_duration_minutes, :actualDurationMinutes)
       return if raw.blank?
@@ -197,9 +273,17 @@ module Lessons
       actor = finance_actor
       service = case outcome
                 when 'completed'
-                  Finance::TakeLessonPayment.new(lesson:, created_by: actor)
+                  Finance::TakeLessonPayment.new(
+                    lesson:,
+                    created_by: actor,
+                    student_attendances: student_attendances
+                  )
                 when 'cancelled'
-                  Finance::TakeCancellationPayment.new(lesson:, created_by: actor)
+                  Finance::TakeCancellationPayment.new(
+                    lesson:,
+                    created_by: actor,
+                    student_attendances: student_attendances
+                  )
                 end
       return true if service.nil?
 

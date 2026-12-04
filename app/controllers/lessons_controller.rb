@@ -346,7 +346,9 @@ class LessonsController < AppController
       :reason_code, :reasonCode,
       :other_reason_text, :otherReasonText,
       :cancellation_note, :cancellationNote,
-      :charge_decision, :chargeDecision
+      :charge_decision, :chargeDecision,
+      student_attendances: {},
+      studentAttendances: {}
     )
     {
       outcome: permitted[:outcome],
@@ -358,7 +360,8 @@ class LessonsController < AppController
       reason_code: first_value(permitted, :reason_code, :reasonCode),
       other_reason_text: first_value(permitted, :other_reason_text, :otherReasonText),
       cancellation_note: first_value(permitted, :cancellation_note, :cancellationNote),
-      charge_decision: first_value(permitted, :charge_decision, :chargeDecision)
+      charge_decision: first_value(permitted, :charge_decision, :chargeDecision),
+      student_attendances: permitted[:student_attendances].presence || permitted[:studentAttendances]
     }
   end
 

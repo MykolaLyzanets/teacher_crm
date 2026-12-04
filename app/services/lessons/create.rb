@@ -80,13 +80,14 @@ module Lessons
       return if lesson_type.blank?
 
       ids = Array(@params[:student_ids]).flatten.compact_blank.map(&:to_i).uniq
-      return if ids.size != 1
+      return if ids.empty?
 
-      student = StudentProfile.kept.find_by(id: ids.first)
-      return if student.blank?
+      students = StudentProfile.kept.where(id: ids).to_a
+      return if students.size != ids.size
 
-      Students::LessonPricing.price_cents_for_lesson_type(student_profile: student, lesson_type:)
+      Students::LessonPricing.shared_price_cents_for_lesson_type(student_profiles: students, lesson_type:)
     end
+
 
     def apply_overlap_override(attrs)
       return unless ActiveModel::Type::Boolean.new.cast(@params[:allow_overlap])

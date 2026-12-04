@@ -42,13 +42,15 @@ RSpec.describe Students::LessonPricing do
 
   describe '.price_cents_for_lesson_type' do
     it 'matches by subject and lesson type name when ids differ' do
+      catalog_subject = create(:subject, workspace:, teacher_profile: nil, name: 'English')
+      catalog_type = create(:lesson_type, subject: catalog_subject, name: 'Individual', price_cents: 5000)
       teacher_subject = create(:subject, workspace:, teacher_profile: teacher, name: 'English')
       teacher_lesson_type = create(:lesson_type, subject: teacher_subject, name: 'Individual', price_cents: 5000)
 
       StudentLessonTypePrice.create!(
         workspace:,
         student_profile: student,
-        lesson_type:,
+        lesson_type: catalog_type,
         price_cents: 2800,
         currency: 'UAH'
       )
@@ -58,6 +60,7 @@ RSpec.describe Students::LessonPricing do
       ).to eq(2800)
     end
   end
+
 
   describe '.price_cents_for' do
     it 'returns the stored price for a lesson type' do
@@ -72,6 +75,44 @@ RSpec.describe Students::LessonPricing do
       expect(described_class.price_cents_for(student_profile: student, lesson_type_id: lesson_type.id)).to eq(2800)
     end
   end
+
+  describe '.shared_price_cents_for_lesson_type' do
+    it 'returns the common student price for a group lesson type' do
+      second = create(:student_profile, workspace:, teacher_profile: teacher)
+      group_type = create(:lesson_type, :group, subject:, price_cents: nil)
+      [student, second].each do |profile|
+        StudentLessonTypePrice.create!(
+          workspace:,
+          student_profile: profile,
+          lesson_type: group_type,
+          price_cents: 30_000,
+          currency: 'UAH'
+        )
+      end
+
+      expect(
+        described_class.shared_price_cents_for_lesson_type(
+          student_profiles: [student, second],
+          lesson_type: group_type
+        )
+      ).to eq(30_000)
+    end
+
+    it 'returns nil when student prices differ' do
+      second = create(:student_profile, workspace:, teacher_profile: teacher)
+      group_type = create(:lesson_type, :group, subject:, price_cents: nil)
+      StudentLessonTypePrice.create!(workspace:, student_profile: student, lesson_type: group_type, price_cents: 30_000, currency: 'UAH')
+      StudentLessonTypePrice.create!(workspace:, student_profile: second, lesson_type: group_type, price_cents: 40_000, currency: 'UAH')
+
+      expect(
+        described_class.shared_price_cents_for_lesson_type(
+          student_profiles: [student, second],
+          lesson_type: group_type
+        )
+      ).to be_nil
+    end
+  end
+
 
   describe '.catalog_rows' do
     it 'serializes stored prices for the student form' do

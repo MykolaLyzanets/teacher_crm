@@ -1319,6 +1319,9 @@ en:
       charge_no: No, do not charge
       charge_no_hint: "Balance: unchanged"
       charge_yes: Yes, charge full price
+      cancel_charge_students: Who should be charged?
+      charge_student: Charge
+      skip_student_charge: Do not charge
       financial_summary: Financial summary
       balance_unchanged: "Student balance: unchanged"
       amount_charged: "Amount charged: %{amount}"
@@ -1355,7 +1358,7 @@ en:
       balance_credit: "%{amount} credit"
       balance_due: "%{amount} due"
       teacher_earns: Teacher earns %{amount} from this lesson
-      negative_balance_warning: Student balance is insufficient. The balance will become negative.
+      negative_balance_warning: One or more students have insufficient balance. The balance will become negative.
       proceed_negative: Proceed with a negative balance
       duration_blank: Enter the actual duration in minutes.
       completed_charged_toast: Lesson completed and %{amount} charged.
@@ -1482,8 +1485,10 @@ en:
       subtitle: Track assignments and review student submissions.
       add: Add homework
       add_desc: Create an assignment for %{name} based on this lesson.
+      add_desc_group: Create an assignment for %{name} based on this lesson.
       edit_title: Edit homework
       edit_desc: Update the assignment for %{name}.
+      edit_desc_group: Update the assignment for %{name}.
       assign: Assign homework
       save: Save changes
       view: View

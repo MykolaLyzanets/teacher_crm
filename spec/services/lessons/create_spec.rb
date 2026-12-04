@@ -244,7 +244,36 @@ RSpec.describe Lessons::Create do
     expect(service.lesson.currency).to eq('UAH')
   end
 
+  it 'fills group lesson price from a shared student group price' do
+    teacher, subject_record, lesson_type, student = create_graph(mode: :group)
+    lesson_type.update!(price_cents: nil)
+    second = create(:student_profile, workspace: teacher.workspace, teacher_profile: teacher)
+    [student, second].each do |profile|
+      StudentLessonTypePrice.create!(
+        workspace: teacher.workspace,
+        student_profile: profile,
+        lesson_type:,
+        price_cents: 30_000,
+        currency: 'UAH'
+      )
+    end
+
+    service = create_lesson(
+      teacher,
+      subject_id: subject_record.id,
+      lesson_type_id: lesson_type.id,
+      student_ids: [student.id, second.id],
+      date: '2026-09-05',
+      start_time: '10:00',
+      end_time: '11:00'
+    )
+
+    expect(service.save).to be(true)
+    expect(service.lesson.price_cents).to eq(30_000)
+  end
+
   it 'rejects creating a lesson when the teacher is absent on that date' do
+
     teacher, subject_record, lesson_type, student = create_graph
     teacher.teacher_absences.create!(
       absence_type: :vacation,

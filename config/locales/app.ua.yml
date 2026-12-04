@@ -1336,6 +1336,9 @@ ua:
       charge_no: Ні, не нараховувати
       charge_no_hint: "Баланс: без змін"
       charge_yes: Так, нарахувати повну ціну
+      cancel_charge_students: Кому нарахувати?
+      charge_student: Нарахувати
+      skip_student_charge: Не нараховувати
       financial_summary: Фінансове зведення
       balance_unchanged: "Баланс учня: без змін"
       amount_charged: "Нараховано: %{amount}"
@@ -1372,7 +1375,7 @@ ua:
       balance_credit: "%{amount} кредит"
       balance_due: "%{amount} до сплати"
       teacher_earns: Викладач отримує %{amount} за цей урок
-      negative_balance_warning: Балансу учня недостатньо. Баланс стане відʼємним.
+      negative_balance_warning: Балансу одного або кількох учнів недостатньо. Баланс стане відʼємним.
       proceed_negative: Продовжити з відʼємним балансом
       duration_blank: Вкажіть фактичну тривалість у хвилинах.
       completed_charged_toast: Урок завершено, нараховано %{amount}.
@@ -1499,8 +1502,10 @@ ua:
       subtitle: Відстежуйте завдання та перевіряйте роботи учнів.
       add: Додати домашнє
       add_desc: "Створіть завдання на основі цього уроку. Учень: %{name}."
+      add_desc_group: "Створіть завдання на основі цього уроку. Учні: %{name}."
       edit_title: Редагувати домашнє
       edit_desc: "Оновіть завдання. Учень: %{name}."
+      edit_desc_group: "Оновіть завдання. Учні: %{name}."
       assign: Призначити домашнє
       save: Зберегти зміни
       view: Переглянути

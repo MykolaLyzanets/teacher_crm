@@ -96,6 +96,34 @@ RSpec.describe 'Finance lesson charges' do
         expect(TeacherEarning.where(lesson_id: lesson.id).count).to eq(2)
       end
 
+      it 'bills each group student their own lesson price' do
+        first, second = create_list(:student_profile, 2, workspace:, teacher_profile: teacher)
+        subject = create(:subject, teacher_profile: teacher)
+        lesson_type = create(:lesson_type, :group, subject:, price_cents: nil)
+        StudentLessonTypePrice.create!(workspace:, student_profile: first, lesson_type:, price_cents: 20_000, currency: 'UAH')
+        StudentLessonTypePrice.create!(workspace:, student_profile: second, lesson_type:, price_cents: 15_000, currency: 'UAH')
+        lesson = create(
+          :lesson,
+          teacher:,
+          subject:,
+          lesson_type:,
+          students: [first, second],
+          with_student: false,
+          price_cents: nil
+        )
+        mark_completed!(lesson, charged_cents: 0)
+        lesson.update!(charge_decision: :charge)
+
+        expect(described_class.new(lesson:, created_by: owner).save).to be(true)
+        expect(
+          StudentTransaction.transaction_lesson_charge.find_by!(lesson_id: lesson.id, student_profile: first).amount_cents
+        ).to eq(-20_000)
+        expect(
+          StudentTransaction.transaction_lesson_charge.find_by!(lesson_id: lesson.id, student_profile: second).amount_cents
+        ).to eq(-15_000)
+      end
+
+
       it 'is idempotent when save is called twice' do
         lesson = create(:lesson, teacher:, students: [student], with_student: false, price_cents: 2000)
         mark_completed!(lesson)
@@ -201,6 +229,39 @@ RSpec.describe 'Finance lesson charges' do
 
         expect(described_class.new(lesson:, created_by: owner).save).to be(true)
         expect(StudentTransaction.where(lesson_id: lesson.id)).to be_empty
+      end
+
+      it 'charges only selected group students on cancellation' do
+        first, second = create_list(:student_profile, 2, workspace:, teacher_profile: teacher)
+        subject = create(:subject, teacher_profile: teacher)
+        lesson_type = create(:lesson_type, :group, subject:, price_cents: nil)
+        StudentLessonTypePrice.create!(workspace:, student_profile: first, lesson_type:, price_cents: 20_000, currency: 'UAH')
+        StudentLessonTypePrice.create!(workspace:, student_profile: second, lesson_type:, price_cents: 15_000, currency: 'UAH')
+        lesson = create(
+          :lesson,
+          teacher:,
+          subject:,
+          lesson_type:,
+          students: [first, second],
+          with_student: false,
+          price_cents: nil
+        )
+        mark_cancelled!(lesson)
+        lesson.update!(charge_decision: :charge, charged_cents: 20_000)
+
+        expect(
+          described_class.new(
+            lesson:,
+            created_by: owner,
+            student_attendances: { first.id.to_s => 'absent', second.id.to_s => 'excused' }
+          ).save
+        ).to be(true)
+        expect(
+          StudentTransaction.transaction_cancellation_charge.find_by!(lesson_id: lesson.id, student_profile: first).amount_cents
+        ).to eq(-20_000)
+        expect(
+          StudentTransaction.transaction_cancellation_charge.where(lesson_id: lesson.id, student_profile: second)
+        ).to be_empty
       end
 
       it 'is idempotent on duplicate processing' do

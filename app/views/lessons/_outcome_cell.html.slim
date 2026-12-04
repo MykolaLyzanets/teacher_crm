@@ -1,6 +1,8 @@
 - review ||= lesson_review_status(lesson)
 - homework = lesson_homework_status(lesson)
 - lesson_payload = lesson.to_json
+- group = lesson[:type].to_s == 'group' || Array(lesson[:students]).size > 1
+- absent_label = group ? t('app.lessons.missed_title') : t('app.lessons.student_absent')
 
 .lessons-page__outcome-cell
   .lessons-page__outcome-stack data-outcome-required="" hidden=(true unless lesson_needs_outcome?(lesson))
@@ -9,7 +11,7 @@
       span = t('app.lessons.complete_lesson')
     = link_to cancel_dialog_lesson_path(lesson[:id], reason: 'student_no_show'), class: 'lessons-page__outcome-link lessons-page__outcome-link--muted', data: lesson_dialog_turbo do
       = lesson_icon 'user-off', size: 15
-      span = t('app.lessons.student_absent')
+      span = absent_label
 
   .lessons-page__outcome-homework data-outcome-homework="" data-lesson-id=lesson[:id] hidden=(true unless review == 'completed')
     - if homework[:assigned]

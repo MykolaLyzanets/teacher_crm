@@ -25,6 +25,7 @@ class Lesson < ApplicationRecord
   belongs_to :lesson_type, inverse_of: :lessons
   belongs_to :cancelled_by, class_name: 'User', optional: true
   has_and_belongs_to_many :students,
+                          -> { order(:first_name, :last_name, :id) },
                           class_name: 'StudentProfile',
                           join_table: :lessons_students,
                           association_foreign_key: :student_id
@@ -54,11 +55,12 @@ class Lesson < ApplicationRecord
   def billed_price_cents
     return price_cents if !price_cents.nil?
 
-    student_price = single_student_lesson_price_cents
+    student_price = shared_student_lesson_price_cents
     return student_price if !student_price.nil?
 
     lesson_type&.price_cents
   end
+
 
   def billed_currency
     Finance::FinanceHelper::FINANCE_CURRENCY_CODE
@@ -68,7 +70,7 @@ class Lesson < ApplicationRecord
     zone = teacher_profile.time_zone
     local_start = starts_at.in_time_zone(zone)
     local_end = ends_at.in_time_zone(zone)
-    people = students.to_a
+    people = ordered_students
     teacher_name = teacher_profile&.display_label
 
     {
@@ -126,6 +128,10 @@ class Lesson < ApplicationRecord
     people.first&.display_label.presence || I18n.t('app.common.student')
   end
 
+  def ordered_students
+    students.to_a.sort_by { |student| [student.display_label.to_s.downcase, student.id] }
+  end
+
   def catalog_student(student)
     name = student.display_label
     {
@@ -146,17 +152,15 @@ class Lesson < ApplicationRecord
     "#{parts[0][0]}#{parts[1][0]}".upcase
   end
 
-  def single_student_lesson_price_cents
+  def shared_student_lesson_price_cents
     return if lesson_type_id.blank?
 
-    people = students.to_a
-    return if people.size != 1
-
-    Students::LessonPricing.price_cents_for_lesson_type(
-      student_profile: people.first,
+    Students::LessonPricing.shared_price_cents_for_lesson_type(
+      student_profiles: ordered_students,
       lesson_type:
     )
   end
+
 
   def ends_after_starts
     return if starts_at.blank? || ends_at.blank? || starts_at < ends_at

@@ -59,7 +59,7 @@ module Students
       return if student_profile.blank? || lesson_type.blank?
 
       by_id = price_cents_for(student_profile:, lesson_type_id: lesson_type.id)
-      return by_id if by_id.present?
+      return by_id if !by_id.nil?
 
       price_cents_for_names(
         student_profile:,
@@ -67,6 +67,18 @@ module Students
         lesson_type_name: lesson_type.name
       )
     end
+
+    def shared_price_cents_for_lesson_type(student_profiles:, lesson_type:)
+      profiles = Array(student_profiles).compact
+      return if profiles.empty? || lesson_type.blank?
+
+      prices = profiles.map { |profile| price_cents_for_lesson_type(student_profile: profile, lesson_type:) }
+      return if prices.any?(&:nil?)
+      return if prices.uniq.size != 1
+
+      prices.first
+    end
+
 
     def price_cents_for_names(student_profile:, subject_name:, lesson_type_name:)
       subject_key = normalize_label(subject_name)

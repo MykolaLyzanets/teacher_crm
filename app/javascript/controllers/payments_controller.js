@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { closeModal, openModal } from "../lib/modal"
+import { formatMoney as formatMoneyLabel } from "../lib/money"
 
 export default class extends Controller {
   static targets = [
@@ -208,9 +209,7 @@ export default class extends Controller {
   }
 
   formatMoney(cents, currency = "UAH") {
-    const amount = (Math.abs(Number(cents) || 0) / 100).toFixed(0)
-    const prefix = currency === "EUR" ? "€" : `${currency} `
-    return `${prefix}${amount}`
+    return formatMoneyLabel(cents, currency)
   }
 
   formatSignedMoney(cents, currency = "UAH") {

@@ -1177,6 +1177,7 @@
     color: var(--muted-foreground);
     font-size: var(--font-size-xs);
     font-weight: 400;
+    white-space: pre-line;
   }
 
   &.is-selected {
@@ -1501,6 +1502,26 @@
 
 .lessons-page__complete-dl--finance {
   margin-top: 8px;
+}
+
+.lessons-page__finance-students {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.lessons-page__finance-student-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.lessons-page__finance-student .lessons-page__complete-dl--finance {
+  margin-top: 4px;
+}
+
+.lessons-page__finance-box .lessons-page__finance-muted {
+  white-space: pre-line;
 }
 
 .lessons-page__finance-earns {

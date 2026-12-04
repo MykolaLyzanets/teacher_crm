@@ -247,7 +247,10 @@ module LessonsHelper
     review = lesson_review_status(lesson)
     teacher_id = lesson[:teacherId]
     lesson_currency = lesson[:currency]
-    students = Array(lesson[:students]).map { |student| lesson_student_payload(student, teacher_id, lesson_currency) }
+    students = Array(lesson[:students]).map do |student|
+      lesson_student_payload(student, teacher_id, lesson_currency, lesson_type_id: lesson[:lessonTypeId])
+    end.sort_by { |student| [student[:name].to_s.downcase, student[:id].to_i] }
+
     homework = lesson_homework_status(lesson)
     {
       id: lesson[:id],
@@ -301,7 +304,7 @@ module LessonsHelper
     }
   end
 
-  def lesson_student_payload(student, teacher_id, lesson_currency = nil)
+  def lesson_student_payload(student, teacher_id, lesson_currency = nil, lesson_type_id: nil)
     record = student.respond_to?(:[]) ? student : {}
     id = record[:id]
     name = record[:name].presence || t('app.common.student')
@@ -314,9 +317,27 @@ module LessonsHelper
       grade: record[:grade].presence || t('app.common.student'),
       assigned:,
       url: id.present? ? student_path(id) : nil,
-      balanceCents: lesson_student_balance_cents(id, lesson_currency)
+      balanceCents: lesson_student_balance_cents(id, lesson_currency),
+      priceCents: lesson_student_price_cents(id, lesson_type_id)
     }
   end
+
+  def lesson_student_price_cents(student_id, lesson_type_id)
+    return if !can_view_finance?
+    return if student_id.blank? || lesson_type_id.blank?
+
+    @lesson_student_price_cents ||= {}
+    key = "#{student_id}:#{lesson_type_id}"
+    return @lesson_student_price_cents[key] if @lesson_student_price_cents.key?(key)
+
+    profile = StudentProfile.kept.find_by(id: student_id)
+    type = LessonType.find_by(id: lesson_type_id)
+    @lesson_student_price_cents[key] = Students::LessonPricing.price_cents_for_lesson_type(
+      student_profile: profile,
+      lesson_type: type
+    )
+  end
+
 
   def lesson_student_balance_cents(student_id, _lesson_currency = nil)
     return if !can_view_finance?

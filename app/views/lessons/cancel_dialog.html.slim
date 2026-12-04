@@ -1,6 +1,8 @@
 = turbo_frame_tag 'lesson_dialog' do
   - if @lesson.present?
     - lesson = @lesson
+    - students = Array(lesson[:students])
+    - group = lesson[:type].to_s == 'group' && students.size > 1
     - close_path = cancel_dialog_lesson_path(lesson[:id], dismiss: 1)
     - charging = @charge_decision == 'charge'
     .danlio-modal.danlio-modal--md.danlio-modal--stack data={ controller: 'modal lesson-outcome', lesson_outcome_lesson_value: lesson.to_json, lesson_outcome_url_value: outcome_lesson_path(lesson[:id]), lesson_outcome_i18n_value: app_i18n_json('app.lessons', 'app.common'), lesson_outcome_show_finance_value: can_view_finance?.to_s, lesson_outcome_charge_value: @charge_decision }
@@ -33,6 +35,18 @@
             button.lessons-page__charge-card class=('is-selected' if charging) type="button" data-charge="charge" data-lesson-outcome-target="chargeCard" data-action="lesson-outcome#chooseCharge"
               p = t('app.lessons.charge_yes')
               span data-lesson-outcome-target="chargeYesHint"
+        .lessons-page__miss-field hidden=(true unless group && charging) data-lesson-outcome-target="cancelStudentsWrap"
+          span = t('app.lessons.cancel_charge_students')
+          .lessons-page__group-attendance data-lesson-outcome-target="cancelStudents"
+            - if group
+              - students.each do |student|
+                .lessons-page__group-student
+                  p = student[:name]
+                  .lessons-page__group-pills
+                    button.lessons-page__attendance-pill class=('is-selected' if charging) type="button" data-charge="charge" data-student-id=student[:id] data-action="lesson-outcome#chooseCancelStudentCharge"
+                      = t('app.lessons.charge_student')
+                    button.lessons-page__attendance-pill class=('is-selected' unless charging) type="button" data-charge="no_charge" data-student-id=student[:id] data-action="lesson-outcome#chooseCancelStudentCharge"
+                      = t('app.lessons.skip_student_charge')
         label.lessons-page__miss-field
           span = t('app.lessons.internal_note')
           textarea rows="3" placeholder=t('app.lessons.internal_note_placeholder') data-lesson-outcome-target="cancelNote"

@@ -784,14 +784,19 @@ export default class extends Controller {
 
   resolveLessonPrice(type) {
     if (!type) return { cents: null, currency: "UAH" }
-    if (this.lessonType !== "group" && this.studentIds.length === 1) {
-      const student = this.studentRecord(this.studentIds[0])
-      const match = this.studentLessonPriceRow(student, type)
-      if (match && match.priceCents != null && match.priceCents !== "") {
-        return { cents: Number(match.priceCents), currency: match.currency || "UAH" }
-      }
-    }
+    const shared = this.sharedStudentLessonPrice(type)
+    if (shared != null) return { cents: shared.cents, currency: shared.currency }
     return lessonMoney(type)
+  }
+
+  sharedStudentLessonPrice(type) {
+    if (!this.studentIds.length) return null
+    const rows = this.studentIds.map((id) => this.studentLessonPriceRow(this.studentRecord(id), type))
+    if (rows.some((row) => !row || row.priceCents == null || row.priceCents === "")) return null
+    const prices = rows.map((row) => Number(row.priceCents))
+    if (prices.some((cents) => !Number.isFinite(cents))) return null
+    if (new Set(prices).size !== 1) return null
+    return { cents: prices[0], currency: rows[0].currency || "UAH" }
   }
 
   studentLessonPriceRow(student, type) {
@@ -839,8 +844,39 @@ export default class extends Controller {
 
   syncPriceDisplay() {
     if (!this.hasPriceValueTarget) return
-    const cents = this.draftPriceCents()
     const currency = this.hasDraftCurrencyTarget ? this.draftCurrencyTarget.value : "UAH"
+    const group = this.lessonType === "group" || this.studentIds.length > 1
+
+    if (group && this.studentIds.length > 0) {
+      const type = this.currentLessonType()
+      let hasAny = false
+      this.priceValueTarget.replaceChildren()
+      this.priceValueTarget.classList.add("is-list")
+      this.studentIds.forEach((id) => {
+        const name = this.studentLabel(id) || this.t("common", "student")
+        const row = type ? this.studentLessonPriceRow(this.studentRecord(id), type) : null
+        const cents = row && row.priceCents != null && row.priceCents !== "" ? Number(row.priceCents) : null
+        if (cents != null && Number.isFinite(cents)) hasAny = true
+        const price = cents == null || !Number.isFinite(cents)
+          ? "—"
+          : (cents === 0 ? this.t("calendar", "free") : formatMoney(cents, row.currency || currency || "UAH"))
+        const line = document.createElement("div")
+        line.className = "calendar-page__price-row"
+        const nameEl = document.createElement("span")
+        nameEl.className = "calendar-page__price-name"
+        nameEl.textContent = name
+        const priceEl = document.createElement("span")
+        priceEl.className = "calendar-page__price-amount"
+        priceEl.textContent = price
+        line.append(nameEl, priceEl)
+        this.priceValueTarget.appendChild(line)
+      })
+      this.priceValueTarget.classList.toggle("is-empty", !hasAny)
+      return
+    }
+
+    this.priceValueTarget.classList.remove("is-list")
+    const cents = this.draftPriceCents()
     if (cents == null) {
       this.priceValueTarget.textContent = "—"
       this.priceValueTarget.classList.add("is-empty")
