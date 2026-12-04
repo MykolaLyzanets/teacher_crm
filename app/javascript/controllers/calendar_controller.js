@@ -226,8 +226,10 @@ export default class extends Controller {
     this.view = "month"
     this.filtersOpen = false
     this.appliedFilters = emptyFilters()
-    this.lessons = Array.isArray(this.lessonsValue) ? [...this.lessonsValue] : []
+    this.lessons = this.parseLessonsList(this.lessonsValue)
+    if (this.inPopupValue) this.adoptParentLessons()
     this.editingId = null
+    this.drawerMode = "create"
     this.overflowDate = null
     this.studentIds = []
     this.customWeekdays = []
@@ -598,6 +600,7 @@ export default class extends Controller {
       if (value == null || value === "") url.searchParams.delete(key)
       else url.searchParams.set(key, value)
     })
+    if (!dismissing) url.searchParams.set("_", String(Date.now()))
     return `${url.pathname}${url.search}`
   }
 
@@ -1208,8 +1211,10 @@ export default class extends Controller {
         this.teacherAbsenceTarget.textContent = detail || this.t("calendar", "teacher_absent")
       }
     }
+    const scheduled = this.scheduleLessons()
+    const ignoreId = this.drawerMode === "edit" ? this.editingId : null
     const availability = !absence && teacher && date && start && end
-      ? checkTeacherAvailability(teacher, date, start, end, this.lessons, this.editingId)
+      ? checkTeacherAvailability(teacher, date, start, end, scheduled, ignoreId)
       : null
     if (this.hasAvailabilityTarget) {
       this.availabilityTarget.hidden = !availability
@@ -1222,7 +1227,7 @@ export default class extends Controller {
         this.availabilityTarget.textContent = this.t("calendar", "already_booked").replace("%{when}", `${availability.conflict.startTime}–${availability.conflict.endTime} · ${availability.conflict.title}`)
       }
     }
-    const conflicts = date && start && end ? findStudentConflicts(this.studentIds, date, start, end, this.lessons, this.editingId) : []
+    const conflicts = date && start && end ? findStudentConflicts(this.studentIds, date, start, end, scheduled, ignoreId) : []
     if (this.hasStudentConflictsTarget) {
       this.studentConflictsTarget.hidden = conflicts.length === 0
       this.studentConflictsTarget.innerHTML = conflicts.length
@@ -1815,14 +1820,42 @@ export default class extends Controller {
   }
 
   setDrawerMode(mode) {
+    this.drawerMode = mode === "edit" ? "edit" : "create"
     if (this.hasDrawerTitleTarget) {
-      this.drawerTitleTarget.textContent = mode === "edit" ? this.t("calendar", "edit_lesson") : this.t("calendar", "drawer_title")
+      this.drawerTitleTarget.textContent = this.drawerMode === "edit" ? this.t("calendar", "edit_lesson") : this.t("calendar", "drawer_title")
     }
     if (this.hasDrawerSubmitTarget) {
-      this.drawerSubmitTarget.textContent = mode === "edit" ? this.t("calendar", "save_changes") : this.t("calendar", "create_lesson")
+      this.drawerSubmitTarget.textContent = this.drawerMode === "edit" ? this.t("calendar", "save_changes") : this.t("calendar", "create_lesson")
     }
-    if (this.hasDraftLessonTypeTarget) this.draftLessonTypeTarget.disabled = mode === "edit" && !this.showPriceValue
+    if (this.hasDraftLessonTypeTarget) this.draftLessonTypeTarget.disabled = this.drawerMode === "edit" && !this.showPriceValue
     this.syncDrawerFields()
+  }
+
+  parseLessonsList(value) {
+    if (Array.isArray(value)) return [...value]
+    if (typeof value === "string" && value.trim()) {
+      try {
+        const parsed = JSON.parse(value)
+        if (Array.isArray(parsed)) return parsed
+      } catch {
+        return []
+      }
+    }
+    return []
+  }
+
+  adoptParentLessons() {
+    const parent = document.querySelector(".calendar-page[data-controller~='calendar']:not(.calendar-create-host)")
+    if (!parent || parent === this.element) return
+    const controller = this.application.getControllerForElementAndIdentifier(parent, "calendar")
+    const parentLessons = controller?.lessons
+    if (!Array.isArray(parentLessons) || !parentLessons.length) return
+    this.lessons = [...parentLessons]
+  }
+
+  scheduleLessons() {
+    if (this.inPopupValue) this.adoptParentLessons()
+    return Array.isArray(this.lessons) ? this.lessons : []
   }
 
   showDrawer() {

@@ -106,6 +106,9 @@ export default class extends Controller {
       if (this.hasAttendanceTarget) this.attendanceTarget.value = this.resolvedAttendance()
     } else {
       if (this.hasAttendanceTarget) this.attendanceTarget.value = status
+      Object.keys(this.groupAttendance).forEach((id) => {
+        this.groupAttendance[id] = status
+      })
       if (this.hasAttendancePillsTarget) {
         this.attendancePillsTarget.querySelectorAll("[data-attendance]").forEach((button) => {
           button.classList.toggle("is-selected", button.dataset.attendance === status)

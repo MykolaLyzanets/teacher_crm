@@ -26,10 +26,11 @@ module CalendarHelper
     data = {
       controller: in_popup ? 'calendar' : 'calendar homework',
       calendar_i18n_value: app_i18n_json('app.calendar', 'app.statuses', 'app.common', 'app.lessons'),
-      calendar_lessons_value: @lessons_json,
-      calendar_absences_value: @teacher_absences_json,
-      calendar_teachers_value: @teachers.to_json,
-      calendar_students_value: (in_popup ? Array(@bookable_students) : @students).to_json,
+      # Slim data= uses String as-is; Arrays/Hashes become Ruby inspect (`=>`), not JSON.
+      calendar_lessons_value: Array(@lessons).to_json,
+      calendar_absences_value: @teacher_absences_json.presence || '[]',
+      calendar_teachers_value: Array(@teachers).to_json,
+      calendar_students_value: (in_popup ? Array(@bookable_students) : Array(@students)).to_json,
       calendar_teacher_id_value: @preset_teacher_id.to_s,
       calendar_student_id_value: @preset_student_id.to_s,
       calendar_show_price_value: can_view_finance?.to_s,

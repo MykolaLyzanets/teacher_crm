@@ -53,11 +53,15 @@ export function checkTeacherAvailability(teacher, date, startTime, endTime, less
     const fits = daySlots.some((slot) => start >= timeToMinutes(slot.startTime) && end <= timeToMinutes(slot.endTime))
     if (!fits) return { kind: "outside_hours", message: "outside_hours" }
   }
-    const conflict = (lessons || []).find((lesson) => {
+  const teacherLabel = teacherName(teacher)
+  const conflict = (lessons || []).find((lesson) => {
     if (ignoreId && String(lesson.id) === String(ignoreId)) return false
     if (inactiveStatus(lesson.status)) return false
-    if (String(lesson.teacherId || "") !== String(teacher.id)) return false
-    if (lesson.date !== date) return false
+    const sameTeacher =
+      String(lesson.teacherId || "") === String(teacher.id) ||
+      (teacherLabel && lesson.teacher === teacherLabel)
+    if (!sameTeacher) return false
+    if (String(lesson.date || "") !== String(date || "")) return false
     return rangesOverlap(startTime, endTime, lesson.startTime, lesson.endTime)
   })
   if (conflict) return { kind: "booked", message: "booked", conflict }

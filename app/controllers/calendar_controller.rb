@@ -26,6 +26,7 @@ class CalendarController < AppController
     load_catalog
     assign_draft_params
     @workspace_timezone = calendar_workspace_timezone(@draft_teacher_id)
+    response.headers['Cache-Control'] = 'no-store'
     render :new, layout: false
   end
 

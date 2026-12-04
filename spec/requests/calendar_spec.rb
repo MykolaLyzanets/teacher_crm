@@ -128,6 +128,37 @@ RSpec.describe 'Calendar create lesson' do
     expect(response).to redirect_to(calendar_path)
   end
 
+  it 'embeds existing lessons in the create dialog so overlaps can be detected' do
+    workspace = create(:workspace)
+    teacher = create(:teacher_profile, workspace:)
+    subject_record = create(:subject, teacher_profile: teacher)
+    lesson_type = create(:lesson_type, subject: subject_record)
+    student = create(:student_profile, workspace:)
+    lesson = create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type:,
+      students: [student],
+      starts_at: teacher.time_zone.local(2026, 12, 4, 10, 0, 0),
+      ends_at: teacher.time_zone.local(2026, 12, 4, 11, 0, 0),
+      with_student: false
+    )
+    sign_in workspace.owner
+
+    get new_calendar_path,
+        params: { date: '2026-12-04', start: '10:00', end: '11:00', teacher_id: teacher.id },
+        headers: { 'Turbo-Frame' => 'create_lesson' }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.headers['Cache-Control']).to include('no-store')
+    expect(response.body).to include(%(&quot;id&quot;:#{lesson.id}))
+    expect(response.body).to include(%(&quot;startTime&quot;:&quot;10:00&quot;))
+    expect(response.body).to include(%(&quot;endTime&quot;:&quot;11:00&quot;))
+    expect(response.body).to include(%(&quot;teacherId&quot;:#{teacher.id}))
+    expect(response.body).not_to include('=&gt;')
+  end
+
   it 'loads lesson details through turbo instead of a client modal' do
     workspace = create(:workspace)
     create(:teacher_profile, workspace:)
