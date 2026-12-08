@@ -34,10 +34,11 @@
         .lessons-page__search
           = lesson_icon 'search', size: 18
           input type="search" placeholder=t('app.lessons.search_placeholder') aria-label=t('app.lessons.search_aria') data-lessons-target="search" data-action="input->lessons#filter"
-        select.lessons-page__select aria-label=t('app.lessons.filter_teacher') data-lessons-target="teacher" data-action="change->lessons#filter"
-          option value="all" = t('app.lessons.all_teachers')
-          - @teacher_names.each do |name|
-            option value=name = name
+        - unless @lock_teacher
+          select.lessons-page__select aria-label=t('app.lessons.filter_teacher') data-lessons-target="teacher" data-action="change->lessons#filter"
+            option value="all" = t('app.lessons.all_teachers')
+            - @teacher_names.each do |name|
+              option value=name = name
         .lessons-page__dates
           input.lessons-page__select type="date" aria-label=t('app.lessons.from_date') data-lessons-target="from" data-action="change->lessons#filter"
           input.lessons-page__select type="date" aria-label=t('app.lessons.to_date') data-lessons-target="to" data-action="change->lessons#filter"

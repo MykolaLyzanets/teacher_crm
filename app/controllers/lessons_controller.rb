@@ -10,6 +10,7 @@ class LessonsController < AppController
   def index
     @lessons = lesson_catalog_records(lessons_scope.order(starts_at: :desc)).map(&:as_catalog)
     @teacher_names = @lessons.map { |lesson| lesson[:teacher].to_s }.compact_blank.uniq.sort
+    @lock_teacher = current_user.teacher? || teacher_profiles_scope.where.not(status: :archived).count <= 1
     @materials_by_id = materials_library_by_id
     homework_records = homeworks_scope.ordered_by_due.to_a
     @eligible_lessons = eligible_lessons_without_homework(homework_records)
