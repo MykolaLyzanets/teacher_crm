@@ -90,3 +90,6 @@ application.register("profile-menu", ProfileMenuController)
 
 import AppearanceController from "./appearance_controller"
 application.register("appearance", AppearanceController)
+
+import MaterialDeleteController from "./material_delete_controller"
+application.register("material-delete", MaterialDeleteController)

@@ -40,7 +40,7 @@ RSpec.describe 'Calendar create lesson' do
 
   it 'keeps a teacher locked to themselves' do
     workspace = create(:workspace)
-    teacher = create(:teacher_profile, workspace:, first_name: 'Ava')
+    teacher = create(:teacher_profile, workspace:, first_name: 'Ava', senior_teacher: true)
     create(:teacher_profile, workspace:, first_name: 'Noah')
     sign_in teacher.user
 

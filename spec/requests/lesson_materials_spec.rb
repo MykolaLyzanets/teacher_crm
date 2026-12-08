@@ -20,7 +20,7 @@ RSpec.describe 'Lesson materials' do
     material = create(:material, workspace:, teacher:, lesson: lesson_a)
 
     sign_in workspace.owner
-    post lesson_materials_path(lesson_b), params: { material_id: material.id }
+    post lesson_materials_path(lesson_id: lesson_b.id), params: { material_id: material.id }
 
     expect(response).to redirect_to(lesson_path(lesson_b))
     expect(flash[:alert]).to eq(I18n.t('app.lessons.material_not_found'))

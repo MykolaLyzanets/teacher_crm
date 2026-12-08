@@ -35,6 +35,9 @@ class StudentsController < AppController
     end
     @profile_tab = student_profile_tab
     @materials_by_id = materials_library_by_id
+    return if @student_record.present?
+
+    render :show, status: :not_found
   end
 
   def new

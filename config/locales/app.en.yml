@@ -1630,6 +1630,10 @@ en:
       staff_only: You do not have permission to manage materials.
       teacher_required: Assign a teacher before uploading materials.
       created: Material added to your library.
+      deleted: Material removed from your library.
+      not_found: Material not found.
+      delete: Delete
+      delete_confirm: Delete this material from the library?
       shared_with_student: Material shared with the student.
       library_title: Workspace library
       library_empty: No materials in the library yet.
@@ -1787,8 +1791,6 @@ en:
       personal_sub: Your name, photo and contact details.
       teaching: Teaching settings
       teaching_sub: Your timezone and preferred currency for lesson types.
-      default_currency: Default currency
-      default_currency_hint: Prefills the currency when you add a new lesson type.
       lesson_types_text: Add the lessons you teach, then the types and pricing for each. These are used to prefill new lessons on your calendar.
       save: Save changes
       saved: Profile saved.

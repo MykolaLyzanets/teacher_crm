@@ -122,7 +122,7 @@ Rails.application.routes.draw do
       get 'notifications', to: 'student_portal#notifications'
     end
 
-    resources :materials, only: %i[index create]
+    resources :materials, only: %i[index create destroy]
     post 'students/:student_id/materials', to: 'student_materials#create', as: :share_student_material
 
     get 'homework', to: 'homework#index', as: :homework

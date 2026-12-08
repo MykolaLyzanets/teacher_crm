@@ -49,7 +49,8 @@ RSpec.describe 'Teacher profile finance' do
     expect(response.body).to include((earning.earning_cents / 100).to_s)
     expect(response.body).to include(student.display_label)
     expect(response.body).to include(I18n.t('app.teachers.compensation_col'))
-    expect(response.body).not_to include('section_title')
+    expect(response.body).to include(I18n.t('app.teachers.compensation.section_title'))
+    expect(response.body).not_to include('app.teachers.compensation.section_title')
     expect(Finance::FinanceHelper.teacher_unpaid_cents(
              teacher_profile: teacher,
              currency: earning.currency

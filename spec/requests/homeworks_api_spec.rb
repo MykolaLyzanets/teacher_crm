@@ -82,7 +82,7 @@ RSpec.describe 'Homeworks API' do
 
     it 'keeps due time in the teacher time zone in API rows' do
       teacher.update!(timezone: 'America/New_York')
-      due_date = Date.new(2026, 9, 28)
+      due_date = 2.weeks.from_now.to_date
       sign_in workspace.owner
 
       post homeworks_path, params: {

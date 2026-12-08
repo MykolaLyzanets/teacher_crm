@@ -2,6 +2,7 @@
 
 class MaterialsController < AppController
   before_action :require_materials_staff!
+  before_action :set_material, only: :destroy
 
   def index
     @materials = materials_scope.order(created_at: :desc).includes(:teacher, :lesson, :homework)
@@ -35,7 +36,22 @@ class MaterialsController < AppController
     end
   end
 
+  def destroy
+    if @material.blank?
+      redirect_to materials_path, alert: I18n.t('app.materials.not_found')
+      return
+    end
+
+    @material.destroy!
+    redirect_to materials_path, notice: I18n.t('app.materials.deleted')
+  end
+
   private
+
+  def set_material
+    @material = materials_scope.find_by(id: params[:id])
+  end
+
 
   def require_materials_staff!
     return if current_user.owner? || current_user.teacher?

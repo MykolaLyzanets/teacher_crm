@@ -77,26 +77,28 @@ RSpec.describe Homework do
   end
 
   it 'counts reviewed homework in the current month' do
-    assigned = build_homework(due_at: 2.days.from_now)
+    now = Time.zone.local(2026, 9, 17, 12)
+
+    assigned = build_homework(assigned_at: now - 1.day, due_at: now + 2.days)
     response_for(assigned, status: :draft)
 
-    submitted = build_homework(title: 'Submitted task')
-    response_for(submitted, status: :submitted, submitted_at: Time.current)
+    submitted = build_homework(title: 'Submitted task', assigned_at: now - 1.day, due_at: now + 3.days)
+    response_for(submitted, status: :submitted, submitted_at: now - 1.hour)
 
-    overdue = build_homework(title: 'Overdue task', assigned_at: 2.weeks.ago, due_at: 1.week.ago)
+    overdue = build_homework(title: 'Overdue task', assigned_at: now - 2.weeks, due_at: now - 1.week)
     response_for(overdue, status: :draft)
 
-    reviewed = build_homework(title: 'Reviewed task')
+    reviewed = build_homework(title: 'Reviewed task', assigned_at: now - 1.week, due_at: now - 2.days)
     response_for(
       reviewed,
       status: :reviewed,
-      submitted_at: 2.days.ago,
+      submitted_at: now - 3.days,
       reviewed_at: Time.zone.local(2026, 9, 12, 18)
     )
 
     summary = described_class.summary_for(
       [assigned, submitted, overdue, reviewed],
-      now: Time.zone.local(2026, 9, 17, 12)
+      now:
     )
 
     expect(summary).to eq(toReview: 1, active: 1, overdue: 1, reviewedThisMonth: 1)

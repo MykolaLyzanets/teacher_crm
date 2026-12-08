@@ -70,7 +70,7 @@ class HomeworkController < AppController
     homework = find_homework
     return if performed?
 
-    attrs, due_error = update(homework)
+    attrs, due_error = build_update_attrs(homework)
     if due_error.present?
       render json: { errors: [due_error] }, status: :unprocessable_entity
       return
@@ -206,7 +206,7 @@ class HomeworkController < AppController
     lesson.students.pluck(:id).map(&:to_s)
   end
 
-  def update_attributes(homework)
+  def build_update_attrs(homework)
     teacher = homework.teacher
     attrs = {
       title: update_params[:title].presence || homework.title,

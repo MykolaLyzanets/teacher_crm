@@ -165,6 +165,14 @@ Rails/CreateTableWithTimestamps:
 Rails/HasAndBelongsToMany:
   Enabled: false
 
+# Renames custom `update_attributes` helpers to `update` and breaks controllers.
+Rails/ActiveRecordAliases:
+  Enabled: false
+
+Rails/Pluck:
+  Exclude:
+    - app/controllers/calendar_controller.rb
+
 Rails/SkipsModelValidations:
   Exclude:
     - spec/**/*

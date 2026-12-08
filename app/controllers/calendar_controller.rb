@@ -50,7 +50,7 @@ class CalendarController < AppController
   end
 
   def calendar_teacher_absences_json
-    teacher_ids = Array(@teachers).pluck(:id)
+    teacher_ids = Array(@teachers).map { |row| row[:id] }
     return '[]' if teacher_ids.empty?
 
     TeacherAbsence.where(teacher_id: teacher_ids).map do |absence|
