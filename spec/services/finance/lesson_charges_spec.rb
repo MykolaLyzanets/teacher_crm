@@ -100,8 +100,10 @@ RSpec.describe 'Finance lesson charges' do
         first, second = create_list(:student_profile, 2, workspace:, teacher_profile: teacher)
         subject = create(:subject, teacher_profile: teacher)
         lesson_type = create(:lesson_type, :group, subject:, price_cents: nil)
-        StudentLessonTypePrice.create!(workspace:, student_profile: first, lesson_type:, price_cents: 20_000, currency: 'UAH')
-        StudentLessonTypePrice.create!(workspace:, student_profile: second, lesson_type:, price_cents: 15_000, currency: 'UAH')
+        StudentLessonTypePrice.create!(workspace:, student_profile: first, lesson_type:, price_cents: 20_000,
+                                       currency: 'UAH')
+        StudentLessonTypePrice.create!(workspace:, student_profile: second, lesson_type:, price_cents: 15_000,
+                                       currency: 'UAH')
         lesson = create(
           :lesson,
           teacher:,
@@ -116,13 +118,14 @@ RSpec.describe 'Finance lesson charges' do
 
         expect(described_class.new(lesson:, created_by: owner).save).to be(true)
         expect(
-          StudentTransaction.transaction_lesson_charge.find_by!(lesson_id: lesson.id, student_profile: first).amount_cents
+          StudentTransaction.transaction_lesson_charge.find_by!(lesson_id: lesson.id,
+                                                                student_profile: first).amount_cents
         ).to eq(-20_000)
         expect(
-          StudentTransaction.transaction_lesson_charge.find_by!(lesson_id: lesson.id, student_profile: second).amount_cents
+          StudentTransaction.transaction_lesson_charge.find_by!(lesson_id: lesson.id,
+                                                                student_profile: second).amount_cents
         ).to eq(-15_000)
       end
-
 
       it 'is idempotent when save is called twice' do
         lesson = create(:lesson, teacher:, students: [student], with_student: false, price_cents: 2000)
@@ -235,8 +238,10 @@ RSpec.describe 'Finance lesson charges' do
         first, second = create_list(:student_profile, 2, workspace:, teacher_profile: teacher)
         subject = create(:subject, teacher_profile: teacher)
         lesson_type = create(:lesson_type, :group, subject:, price_cents: nil)
-        StudentLessonTypePrice.create!(workspace:, student_profile: first, lesson_type:, price_cents: 20_000, currency: 'UAH')
-        StudentLessonTypePrice.create!(workspace:, student_profile: second, lesson_type:, price_cents: 15_000, currency: 'UAH')
+        StudentLessonTypePrice.create!(workspace:, student_profile: first, lesson_type:, price_cents: 20_000,
+                                       currency: 'UAH')
+        StudentLessonTypePrice.create!(workspace:, student_profile: second, lesson_type:, price_cents: 15_000,
+                                       currency: 'UAH')
         lesson = create(
           :lesson,
           teacher:,
@@ -257,7 +262,8 @@ RSpec.describe 'Finance lesson charges' do
           ).save
         ).to be(true)
         expect(
-          StudentTransaction.transaction_cancellation_charge.find_by!(lesson_id: lesson.id, student_profile: first).amount_cents
+          StudentTransaction.transaction_cancellation_charge.find_by!(lesson_id: lesson.id,
+                                                                      student_profile: first).amount_cents
         ).to eq(-20_000)
         expect(
           StudentTransaction.transaction_cancellation_charge.where(lesson_id: lesson.id, student_profile: second)

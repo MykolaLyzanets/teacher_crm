@@ -65,9 +65,7 @@ class CalendarController < AppController
   end
 
   def absence_reason_label_for_calendar(absence)
-    if absence.absence_other? && absence.reason_detail.present?
-      return absence.reason_detail
-    end
+    return absence.reason_detail if absence.absence_other? && absence.reason_detail.present?
 
     I18n.t("app.teachers.absence_types.#{absence.absence_type}", default: absence.absence_type.to_s.humanize)
   end

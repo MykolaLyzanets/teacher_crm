@@ -25,7 +25,10 @@ RSpec.describe 'Homework material sync guards' do
 
     it 'links standalone library materials and clears lesson_id' do
       homework = build_homework
-      lesson = create(:lesson, teacher:, status: :completed).tap { |record| record.students = [student]; record.save! }
+      lesson = create(:lesson, teacher:, status: :completed).tap do |record|
+        record.students = [student]
+        record.save!
+      end
       library = create(:material, workspace:, teacher:)
       library.update!(lesson_id: lesson.id)
 

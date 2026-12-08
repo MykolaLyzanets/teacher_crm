@@ -385,11 +385,11 @@ class LessonsController < AppController
   end
 
   def eligible_lessons_without_homework(records)
-    assigned_ids = records.filter_map(&:lesson_id).map(&:to_s).to_set
-    @lessons.select do |lesson|
+    assigned_ids = records.filter_map(&:lesson_id).to_set(&:to_s)
+    eligible = @lessons.select do |lesson|
       HomeworkController::ELIGIBLE_LESSON_STATUSES.include?(lesson[:status].to_s) &&
         assigned_ids.exclude?(lesson[:id].to_s)
-    end.sort_by { |lesson| [lesson[:date].to_s, lesson[:startTime].to_s] }.reverse
+    end
+    eligible.sort_by { |lesson| [lesson[:date].to_s, lesson[:startTime].to_s] }.reverse
   end
 end
-

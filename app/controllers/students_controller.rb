@@ -4,7 +4,9 @@ class StudentsController < AppController
   helper LessonsHelper
   helper FinanceHelper
   helper HomeworkHelper
-  before_action :require_workspace!, only: %i[new create edit update destroy assign_dialog assign status_dialog bulk_status unassign unassign_dialog delete_dialog]
+  before_action :require_workspace!,
+                only: %i[new create edit update destroy assign_dialog assign status_dialog bulk_status unassign unassign_dialog
+                         delete_dialog]
   before_action :require_assign_permission!, only: %i[assign_dialog assign unassign unassign_dialog]
   before_action :set_student_record, only: %i[show edit update destroy unassign unassign_dialog]
 
@@ -33,6 +35,9 @@ class StudentsController < AppController
     end
     @profile_tab = student_profile_tab
     @materials_by_id = materials_library_by_id
+    return if @student_record.present?
+
+    render :show, status: :not_found
   end
 
   def new
@@ -54,7 +59,12 @@ class StudentsController < AppController
     service = Students::Create.new(workspace: current_workspace, actor: current_user, params: student_params)
     if service.save
       name = service.student_profile.display_label
-      notice = service.invited? ? I18n.t('app.students.created_and_invited', name:) : I18n.t('app.students.created', name:)
+      notice = if service.invited?
+                 I18n.t('app.students.created_and_invited',
+                        name:)
+               else
+                 I18n.t('app.students.created', name:)
+               end
       redirect_to student_path(service.student_profile), notice:
     else
       @student = student_form_attrs
@@ -118,9 +128,7 @@ class StudentsController < AppController
 
     @teachers = teacher_catalog_payloads
     @selected_teacher_id =
-      if @student_ids.one?
-        student_profiles_scope.find_by(id: @student_ids.first)&.teacher_id
-      end
+      (student_profiles_scope.find_by(id: @student_ids.first)&.teacher_id if @student_ids.one?)
     render :assign_dialog, layout: (turbo_frame_request? ? false : 'app')
   end
 
@@ -235,8 +243,8 @@ class StudentsController < AppController
 
   def set_student_record
     @student_record = student_profiles_scope
-                        .includes(:user, student_lesson_type_prices: { lesson_type: :subject })
-                        .find_by(id: params[:id])
+                      .includes(:user, student_lesson_type_prices: { lesson_type: :subject })
+                      .find_by(id: params[:id])
   end
 
   def require_assign_permission!

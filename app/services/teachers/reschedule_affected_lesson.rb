@@ -17,12 +17,8 @@ module Teachers
       end
 
       starts_at, ends_at = build_times
-      if starts_at.nil?
-        return failure(I18n.t('app.teachers.reschedule_invalid_datetime'))
-      end
-      if ends_at <= starts_at
-        return failure(I18n.t('app.teachers.reschedule_end_before_start'))
-      end
+      return failure(I18n.t('app.teachers.reschedule_invalid_datetime')) if starts_at.nil?
+      return failure(I18n.t('app.teachers.reschedule_end_before_start')) if ends_at <= starts_at
 
       if teacher_absent_on_date?(teacher.id, date)
         return failure(I18n.t('app.teachers.reschedule_teacher_absent', name: teacher.display_label))
@@ -43,9 +39,7 @@ module Teachers
         )
       end
 
-      if !slot_fits?(teacher, starts_at, ends_at)
-        return failure(I18n.t('app.teachers.reschedule_outside_availability'))
-      end
+      return failure(I18n.t('app.teachers.reschedule_outside_availability')) if !slot_fits?(teacher, starts_at, ends_at)
 
       original_id = lesson.original_teacher_id || absence.teacher_id
       lesson.substitute_assignment = true
@@ -66,9 +60,7 @@ module Teachers
       end
       lesson.assign_attributes(attrs)
 
-      if lesson.save
-        return { ok: true, lesson: lesson }
-      end
+      return { ok: true, lesson: } if lesson.save
 
       failure(lesson.errors.full_messages.to_sentence)
     end
@@ -87,10 +79,10 @@ module Teachers
       end
 
       overlap = Lesson.confirmed
-                    .where(teacher_id: teacher.id)
-                    .overlapping(starts_at, ends_at)
-                    .where.not(id: lesson.id)
-                    .first
+                      .where(teacher_id: teacher.id)
+                      .overlapping(starts_at, ends_at)
+                      .where.not(id: lesson.id)
+                      .first
       if overlap.present?
         zone = teacher.time_zone
         local_start = overlap.starts_at.in_time_zone(zone)
@@ -98,7 +90,7 @@ module Teachers
         range = "#{local_start.strftime('%H:%M')}–#{local_end.strftime('%H:%M')}"
         return {
           kind: 'warning',
-          message: I18n.t('app.teachers.reschedule_teacher_booked_warning', range: range)
+          message: I18n.t('app.teachers.reschedule_teacher_booked_warning', range:)
         }
       end
 
@@ -149,7 +141,7 @@ module Teachers
     attr_reader :lesson, :absence, :teacher, :date, :start_time, :end_time
 
     def failure(message)
-      { ok: false, message: message }
+      { ok: false, message: }
     end
 
     def build_times
@@ -162,10 +154,10 @@ module Teachers
 
     def teacher_overlap?(teacher_id, starts_at, ends_at)
       Lesson.confirmed
-        .where(teacher_id: teacher_id)
-        .overlapping(starts_at, ends_at)
-        .where.not(id: lesson.id)
-        .exists?
+            .where(teacher_id:)
+            .overlapping(starts_at, ends_at)
+            .where.not(id: lesson.id)
+            .exists?
     end
 
     def student_overlap(starts_at, ends_at)
@@ -173,11 +165,11 @@ module Teachers
       return if student.blank?
 
       conflict = Lesson.confirmed
-                      .joins(:students)
-                      .where(students: { id: student.id })
-                      .overlapping(starts_at, ends_at)
-                      .where.not(id: lesson.id)
-                      .first
+                       .joins(:students)
+                       .where(students: { id: student.id })
+                       .overlapping(starts_at, ends_at)
+                       .where.not(id: lesson.id)
+                       .first
       return if conflict.blank?
 
       zone = conflict.teacher_profile&.time_zone || TeacherProfile::DEFAULT_TIMEZONE

@@ -42,7 +42,10 @@ RSpec.describe 'Homework page' do
       attendance: :excused,
       starts_at: zone.local(2026, 12, 4, 9, 0, 0),
       ends_at: zone.local(2026, 12, 4, 10, 0, 0)
-    ).tap { |record| record.students = [student]; record.save! }
+    ).tap do |record|
+      record.students = [student]
+      record.save!
+    end
     build(
       :lesson,
       teacher:,
@@ -51,7 +54,10 @@ RSpec.describe 'Homework page' do
       attendance: :present,
       starts_at: zone.local(2026, 12, 4, 14, 0, 0),
       ends_at: zone.local(2026, 12, 4, 15, 0, 0)
-    ).tap { |record| record.students = [student]; record.save! }
+    ).tap do |record|
+      record.students = [student]
+      record.save!
+    end
 
     sign_in workspace.owner
 

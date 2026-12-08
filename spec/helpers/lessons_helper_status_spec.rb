@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe LessonsHelper, type: :helper do
+RSpec.describe LessonsHelper do
   let(:zone) { Time.find_zone('Europe/Kyiv') }
 
   def lesson_payload(starts_at:, ends_at:, status: 'confirmed', with_iso: true)
@@ -25,23 +25,23 @@ RSpec.describe LessonsHelper, type: :helper do
       lesson = lesson_payload(starts_at: zone.now - 10.minutes, ends_at: zone.now + 50.minutes)
 
       expect(helper.lesson_review_status(lesson)).to eq('in_progress')
-      expect(helper.lesson_upcoming?(lesson)).to eq(false)
-      expect(helper.lesson_needs_outcome?(lesson)).to eq(true)
+      expect(helper.lesson_upcoming?(lesson)).to be(false)
+      expect(helper.lesson_needs_outcome?(lesson)).to be(true)
     end
 
     it 'keeps future lessons as upcoming' do
       lesson = lesson_payload(starts_at: zone.now + 1.hour, ends_at: zone.now + 2.hours)
 
       expect(helper.lesson_review_status(lesson)).to eq('upcoming')
-      expect(helper.lesson_upcoming?(lesson)).to eq(true)
-      expect(helper.lesson_needs_outcome?(lesson)).to eq(false)
+      expect(helper.lesson_upcoming?(lesson)).to be(true)
+      expect(helper.lesson_needs_outcome?(lesson)).to be(false)
     end
 
     it 'requires an outcome after the lesson ends' do
       lesson = lesson_payload(starts_at: zone.now - 2.hours, ends_at: zone.now - 1.hour)
 
       expect(helper.lesson_review_status(lesson)).to eq('outcome_required')
-      expect(helper.lesson_needs_outcome?(lesson)).to eq(true)
+      expect(helper.lesson_needs_outcome?(lesson)).to be(true)
     end
 
     it 'detects in-progress lessons from date and clock fields when iso timestamps are missing' do
@@ -51,8 +51,8 @@ RSpec.describe LessonsHelper, type: :helper do
         with_iso: false
       )
 
-      expect(helper.lesson_started?(lesson)).to eq(true)
-      expect(helper.lesson_ended?(lesson)).to eq(false)
+      expect(helper.lesson_started?(lesson)).to be(true)
+      expect(helper.lesson_ended?(lesson)).to be(false)
       expect(helper.lesson_review_status(lesson)).to eq('in_progress')
     end
   end

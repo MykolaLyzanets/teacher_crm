@@ -79,7 +79,7 @@ RSpec.describe 'Finance services' do
         method: :card
       )
       pending.save
-      expect(Finance::ConfirmPayment.new(payment: pending.student_transaction, confirmed_by: actor).save).to be(true)
+      expect(described_class.new(payment: pending.student_transaction, confirmed_by: actor).save).to be(true)
       expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(4000)
     end
   end
@@ -94,7 +94,7 @@ RSpec.describe 'Finance services' do
         method: :card
       )
       pending.save
-      expect(Finance::RejectPayment.new(payment: pending.student_transaction).save).to be(true)
+      expect(described_class.new(payment: pending.student_transaction).save).to be(true)
       expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(0)
     end
   end
@@ -103,7 +103,7 @@ RSpec.describe 'Finance services' do
     it 'charges students and creates teacher earnings' do
       lesson = completed_lesson(price_cents: 3000)
       lesson.teacher_profile.update!(compensation_percent: 50)
-      service = Finance::TakeLessonPayment.new(lesson:, created_by: actor)
+      service = described_class.new(lesson:, created_by: actor)
       expect(service.save).to be(true)
       expect(service.student_transactions.size).to eq(1)
       expect(service.student_transactions.first.amount_cents).to eq(-3000)
@@ -113,8 +113,8 @@ RSpec.describe 'Finance services' do
 
     it 'is idempotent on duplicate processing' do
       lesson = completed_lesson(price_cents: 3000)
-      first = Finance::TakeLessonPayment.new(lesson:, created_by: actor)
-      second = Finance::TakeLessonPayment.new(lesson:, created_by: actor)
+      first = described_class.new(lesson:, created_by: actor)
+      second = described_class.new(lesson:, created_by: actor)
       first.save
       expect(second.save).to be(true)
       expect(StudentTransaction.transaction_lesson_charge.where(lesson_id: lesson.id).count).to eq(1)
@@ -125,7 +125,7 @@ RSpec.describe 'Finance services' do
   describe Finance::TakeCancellationPayment do
     it 'charges cancelled lessons with optional teacher earning' do
       lesson = cancelled_lesson(price_cents: 2000)
-      service = Finance::TakeCancellationPayment.new(lesson:, created_by: actor)
+      service = described_class.new(lesson:, created_by: actor)
       expect(service.save).to be(true)
       expect(service.teacher_earnings.first.kind).to eq('cancellation_charged')
     end
@@ -133,7 +133,7 @@ RSpec.describe 'Finance services' do
 
   describe Finance::ChangeStudentBalance do
     it 'requires a reason' do
-      service = Finance::ChangeStudentBalance.new(
+      service = described_class.new(
         workspace:,
         student_profile: student,
         created_by: actor,
@@ -144,14 +144,14 @@ RSpec.describe 'Finance services' do
     end
 
     it 'applies credit and debit adjustments' do
-      Finance::ChangeStudentBalance.new(
+      described_class.new(
         workspace:,
         student_profile: student,
         created_by: actor,
         amount_cents: 1000,
         reason: 'Credit for promo'
       ).save
-      Finance::ChangeStudentBalance.new(
+      described_class.new(
         workspace:,
         student_profile: student,
         created_by: actor,
@@ -176,16 +176,16 @@ RSpec.describe 'Finance services' do
       payment = payment_service.student_transaction
 
       expect(
-        Finance::RefundPayment.new(payment:, created_by: actor, amount_cents: 3000).save
+        described_class.new(payment:, created_by: actor, amount_cents: 3000).save
       ).to be(true)
       expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(7000)
 
       expect(
-        Finance::RefundPayment.new(payment:, created_by: actor, amount_cents: 8000).save
+        described_class.new(payment:, created_by: actor, amount_cents: 8000).save
       ).to be(false)
 
       expect(
-        Finance::RefundPayment.new(payment:, created_by: actor, amount_cents: 7000).save
+        described_class.new(payment:, created_by: actor, amount_cents: 7000).save
       ).to be(true)
       expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(0)
     end
@@ -212,10 +212,10 @@ RSpec.describe 'Finance services' do
       expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(155_000)
       expect(Finance::FinanceHelper.remaining_refundable_cents(payment)).to eq(155_000)
       expect(
-        Finance::RefundPayment.new(payment:, created_by: actor, amount_cents: 200_000).save
+        described_class.new(payment:, created_by: actor, amount_cents: 200_000).save
       ).to be(false)
       expect(
-        Finance::RefundPayment.new(payment:, created_by: actor, amount_cents: 155_000).save
+        described_class.new(payment:, created_by: actor, amount_cents: 155_000).save
       ).to be(true)
       expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(0)
     end
@@ -227,7 +227,7 @@ RSpec.describe 'Finance services' do
       Finance::TakeLessonPayment.new(lesson:, created_by: actor).save
       charge = StudentTransaction.transaction_lesson_charge.find_by!(lesson_id: lesson.id)
 
-      expect(Finance::UndoTransaction.new(transaction: charge, created_by: actor).save).to be(true)
+      expect(described_class.new(transaction: charge, created_by: actor).save).to be(true)
       student = lesson.students.first
       expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(0)
       expect(TeacherEarning.find_by(lesson_id: lesson.id).reversed_at).to be_present
@@ -242,7 +242,7 @@ RSpec.describe 'Finance services' do
       teacher_profile = lesson.teacher_profile
       ws = teacher_profile.workspace
 
-      service = Finance::PayTeacher.new(
+      service = described_class.new(
         workspace: ws,
         teacher_profile:,
         created_by: actor,
@@ -260,7 +260,7 @@ RSpec.describe 'Finance services' do
       Finance::TakeLessonPayment.new(lesson:, created_by: actor).save
       teacher_profile = lesson.teacher_profile
 
-      service = Finance::PayTeacher.new(
+      service = described_class.new(
         workspace: teacher_profile.workspace,
         teacher_profile:,
         created_by: actor,
@@ -277,7 +277,7 @@ RSpec.describe 'Finance services' do
       Finance::TakeLessonPayment.new(lesson:, created_by: actor).save
       earning = TeacherEarning.find_by!(lesson_id: lesson.id)
 
-      service = Finance::PayTeacher.new(
+      service = described_class.new(
         workspace: lesson.teacher_profile.workspace,
         teacher_profile: lesson.teacher_profile,
         created_by: actor,

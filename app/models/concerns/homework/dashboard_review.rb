@@ -26,7 +26,7 @@ module Homework::DashboardReview
 
     {
       id: id.to_s,
-      title: title,
+      title:,
       studentName: student_label,
       dueDate: due_at.to_date.iso8601
     }.with_indifferent_access

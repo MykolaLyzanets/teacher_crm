@@ -32,7 +32,7 @@ class TeacherProfile < ApplicationRecord
   validates :user_id, uniqueness: true
   validates :default_lesson_duration_minutes, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :compensation_percent, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 100 },
-            if: :compensation_percent_attribute?
+                                   if: :compensation_percent_attribute?
   validate :user_matches_workspace
   validate :lesson_formats_are_known
 
@@ -127,9 +127,7 @@ class TeacherProfile < ApplicationRecord
     role = user&.role.to_s.presence || 'teacher'
     return role if role != 'teacher'
 
-    if has_attribute?(:senior_teacher) && senior_teacher?
-      return 'senior_teacher'
-    end
+    return 'senior_teacher' if has_attribute?(:senior_teacher) && senior_teacher?
 
     'teacher'
   end

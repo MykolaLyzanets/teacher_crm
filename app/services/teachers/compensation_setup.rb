@@ -15,9 +15,7 @@ module Teachers
 
     def apply!(profile, raw)
       setup = parse(raw)
-      if profile.has_attribute?(:compensation_setup)
-        profile.compensation_setup = setup.presence || {}
-      end
+      profile.compensation_setup = setup.presence || {} if profile.has_attribute?(:compensation_setup)
       return if !profile.has_attribute?(:compensation_percent)
 
       percent = extract_percent(setup)

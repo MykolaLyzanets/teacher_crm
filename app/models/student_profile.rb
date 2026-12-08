@@ -30,7 +30,7 @@ class StudentProfile < ApplicationRecord
   has_many :student_transactions, dependent: :restrict_with_error, inverse_of: :student_profile
   has_many :teacher_earnings, dependent: :restrict_with_error, inverse_of: :student_profile
   has_many :student_lesson_type_prices, foreign_key: :student_id, dependent: :destroy,
-                                       inverse_of: :student_profile
+                                        inverse_of: :student_profile
   has_many :student_notes, foreign_key: :student_id, dependent: :destroy, inverse_of: :student_profile
 
   validates :first_name, presence: true
@@ -89,9 +89,7 @@ class StudentProfile < ApplicationRecord
       format if LOCATIONS.include?(format)
     end.uniq
     return 'online' if modes.empty?
-    if modes.include?('hybrid') || (modes.include?('online') && modes.include?('in_person'))
-      return 'hybrid'
-    end
+    return 'hybrid' if modes.include?('hybrid') || (modes.include?('online') && modes.include?('in_person'))
 
     modes.first
   end

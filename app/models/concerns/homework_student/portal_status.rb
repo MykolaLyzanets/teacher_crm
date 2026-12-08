@@ -74,6 +74,7 @@ module HomeworkStudent::PortalStatus
       { label_key: 'due_on', count: 0, date: due.iso8601, urgent: false, overdue: false, bucket: 'later' }
     end
   rescue ArgumentError, TypeError
-    { label_key: 'due_on', count: 0, date: homework.due_at&.to_date&.iso8601, urgent: false, overdue: false, bucket: 'later' }
+    { label_key: 'due_on', count: 0, date: homework.due_at&.to_date&.iso8601, urgent: false, overdue: false,
+      bucket: 'later' }
   end
 end

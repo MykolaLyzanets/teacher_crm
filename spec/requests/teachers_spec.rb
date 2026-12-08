@@ -14,6 +14,7 @@ RSpec.describe 'Teacher form' do
   end
 
   before { ensure_uah! }
+
   it 'marks email as required on the create form' do
     workspace = create(:workspace)
     sign_in workspace.owner

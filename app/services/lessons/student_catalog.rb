@@ -18,7 +18,7 @@ module Lessons
 
       ActiveRecord::Associations::Preloader.new(
         records:,
-        associations: [:teacher_profile, :subject, :lesson_type, :students]
+        associations: %i[teacher_profile subject lesson_type students]
       ).call
       records.map(&:as_catalog)
     end

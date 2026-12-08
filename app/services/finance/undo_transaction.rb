@@ -56,7 +56,7 @@ module Finance
     def validate_transaction
       type = transaction.transaction_type
       errors.add(:transaction, 'is not confirmed') if !transaction.confirmed?
-      errors.add(:transaction, 'cannot be undone') if !CAN_UNDO_TYPES.include?(type)
+      errors.add(:transaction, 'cannot be undone') if CAN_UNDO_TYPES.exclude?(type)
       errors.add(:transaction, 'use RefundPayment for payments') if transaction.transaction_payment?
     end
 

@@ -45,15 +45,17 @@ RSpec.describe 'Finance UAH enforcement' do
   end
 
   it 'uses the UAH row for finance even when another currency is marked default' do
+    Currency.where(default: true).find_each { |currency| currency.update!(default: false) }
     Currency.find_or_create_by!(code: 'EUR') do |currency|
       currency.name = 'Euro'
       currency.symbol = '€'
       currency.subunit_to_unit = 100
       currency.active = true
-      currency[:default] = true
-    end
+      currency[:default] = false
+    end.update!(default: true)
     ensure_uah!
     Currency.find_by!(code: 'UAH').update!(default: false)
+    Currency.find_by!(code: 'EUR').update!(default: true)
 
     lesson = create(:lesson, teacher:, price_cents: 3000)
     lesson.students = [student]

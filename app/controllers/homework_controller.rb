@@ -70,7 +70,7 @@ class HomeworkController < AppController
     homework = find_homework
     return if performed?
 
-    attrs, due_error = update_attributes(homework)
+    attrs, due_error = build_update_attrs(homework)
     if due_error.present?
       render json: { errors: [due_error] }, status: :unprocessable_entity
       return
@@ -136,9 +136,8 @@ class HomeworkController < AppController
       row if ELIGIBLE_LESSON_STATUSES.include?(row[:status].to_s)
     end
       .sort_by { |row| [row[:date].to_s, row[:startTime].to_s] }
-      .reverse
+                                                         .reverse
   end
-
 
   def find_homework
     homeworks_scope.find(params[:id])
@@ -207,7 +206,7 @@ class HomeworkController < AppController
     lesson.students.pluck(:id).map(&:to_s)
   end
 
-  def update_attributes(homework)
+  def build_update_attrs(homework)
     teacher = homework.teacher
     attrs = {
       title: update_params[:title].presence || homework.title,
@@ -272,17 +271,17 @@ class HomeworkController < AppController
 
   def create_params
     @create_params ||= normalize_homework_params(params.permit(
-      :lesson_id, :lessonId, :title, :subject, :topic, :instructions, :private_note, :privateNote,
-      :due_date, :dueDate, :due_time, :dueTime, :allow_late_submission, :allowLateSubmission,
-      student_ids: [], studentIds: [], material_ids: [], materialIds: []
-    ))
+                                                   :lesson_id, :lessonId, :title, :subject, :topic, :instructions, :private_note, :privateNote,
+                                                   :due_date, :dueDate, :due_time, :dueTime, :allow_late_submission, :allowLateSubmission,
+                                                   student_ids: [], studentIds: [], material_ids: [], materialIds: []
+                                                 ))
   end
 
   def update_params
     @update_params ||= normalize_homework_params(params.permit(
-      :title, :instructions, :private_note, :privateNote, :due_date, :dueDate, :due_time, :dueTime,
-      material_ids: [], materialIds: []
-    ))
+                                                   :title, :instructions, :private_note, :privateNote, :due_date, :dueDate, :due_time, :dueTime,
+                                                   material_ids: [], materialIds: []
+                                                 ))
   end
 
   def review_params
@@ -305,7 +304,8 @@ class HomeworkController < AppController
     map[:due_date] ||= map.delete(:dueDate)
     map[:due_time] ||= map.delete(:dueTime)
     map[:private_note] ||= map.delete(:privateNote)
-    map[:allow_late_submission] = map[:allow_late_submission].nil? ? map.delete(:allowLateSubmission) : map[:allow_late_submission]
+    map[:allow_late_submission] =
+      map[:allow_late_submission].nil? ? map.delete(:allowLateSubmission) : map[:allow_late_submission]
     map[:student_ids] = Array(map[:student_ids].presence || map.delete(:studentIds))
     if map.key?(:material_ids) || map.key?(:materialIds)
       map[:material_ids] = Array(map[:material_ids].presence || map.delete(:materialIds))

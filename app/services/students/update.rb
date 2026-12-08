@@ -84,13 +84,12 @@ module Students
         student_profile.teacher_profile = @assigned_teacher
         student_profile.assigned_at = Time.current
         student_profile.assigned_by = actor.id
-        student_profile.assignment_revision = student_profile.assignment_revision.to_i + 1
       else
         student_profile.teacher_profile = nil
         student_profile.assigned_at = nil
         student_profile.assigned_by = nil
-        student_profile.assignment_revision = student_profile.assignment_revision.to_i + 1
       end
+      student_profile.assignment_revision = student_profile.assignment_revision.to_i + 1
     end
 
     def resolved_full_name

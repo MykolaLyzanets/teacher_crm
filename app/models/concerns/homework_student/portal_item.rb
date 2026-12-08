@@ -3,7 +3,7 @@
 module HomeworkStudent::PortalItem
   extend ActiveSupport::Concern
 
-  def as_student_portal_item(at: Time.current) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+  def as_student_portal_item(at: Time.current)
     ensure_response! if persisted?
     response = response_or_draft
     due = due_context(today: at.to_date)
@@ -29,7 +29,7 @@ module HomeworkStudent::PortalItem
       score: response.score.to_s,
       writtenResponse: response.written_response.to_s,
       status: response.display_status(at:),
-      facing: facing,
+      facing:,
       facingLabel: facing_label(facing),
       facingTone: facing_tone(facing),
       tab: portal_tab(at:),

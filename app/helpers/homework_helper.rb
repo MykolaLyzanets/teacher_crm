@@ -20,7 +20,7 @@ module HomeworkHelper
   }.freeze
 
   def homework_icon(name, size: 20, **options)
-    icon_tag(name, size: size, **options)
+    icon_tag(name, size:, **options)
   end
 
   def homework_lesson_attendance_key(lesson)
@@ -40,7 +40,6 @@ module HomeworkHelper
   def homework_lesson_attendance_tone(lesson)
     ATTENDANCE_TONES[homework_lesson_attendance_key(lesson).to_s] || 'neutral'
   end
-
 
   def teacher_homework_status_label(status)
     t("app.homework.statuses.#{status}", default: status.to_s.humanize)
@@ -86,9 +85,7 @@ module HomeworkHelper
   end
 
   def homework_materials_for(item)
-    if item.is_a?(Homework)
-      return item.materials.map(&:as_library_entry)
-    end
+    return item.materials.map(&:as_library_entry) if item.is_a?(Homework)
 
     Array(item[:materialIds]).filter_map { |id| @materials_by_id&.[](id.to_s) }
   end

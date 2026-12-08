@@ -3,7 +3,7 @@
 FactoryBot.define do
   factory :homework do
     workspace
-    teacher { association :teacher_profile, workspace: workspace }
+    teacher { association :teacher_profile, workspace: }
     title { 'Past Simple Practice' }
     subject { 'English' }
     topic { 'Past Simple' }

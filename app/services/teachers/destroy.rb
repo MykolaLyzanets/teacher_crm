@@ -9,12 +9,9 @@ module Teachers
 
     def call
       TeacherProfile.transaction do
-        if @cancel_lessons
-          Lessons::CancelForTeacher.new(teacher_profile: @teacher_profile).call
-        end
+        Lessons::CancelForTeacher.new(teacher_profile: @teacher_profile).call if @cancel_lessons
         @teacher_profile.update!(status: :archived)
       end
     end
-
   end
 end

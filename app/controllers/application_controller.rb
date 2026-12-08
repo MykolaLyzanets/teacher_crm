@@ -13,9 +13,7 @@ class ApplicationController < ActionController::Base
   end
 
   def after_sign_out_path_for(resource_or_scope)
-    if resource_or_scope == :admin_user || resource_or_scope.is_a?(AdminUser)
-      return new_admin_user_session_path
-    end
+    return new_admin_user_session_path if resource_or_scope == :admin_user || resource_or_scope.is_a?(AdminUser)
 
     new_user_session_path
   end

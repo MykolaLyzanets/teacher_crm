@@ -12,15 +12,22 @@ rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
 
+Dir[Rails.root.join('spec/support/**/*.rb')].each { |path| require path }
+
 RSpec.configure do |config|
   config.fixture_path = Rails.root.join('spec/fixtures')
-  config.use_transactional_fixtures = true
+  # DatabaseCleaner owns cleaning (see spec/support/database_cleaner.rb).
+  config.use_transactional_fixtures = false
   config.infer_spec_type_from_file_location!
   config.filter_rails_from_backtrace!
   config.include FactoryBot::Syntax::Methods
   config.include Devise::Test::IntegrationHelpers, type: :request
   config.before(:each, type: :request) { host! 'example.com' }
+  config.before(:suite) do
+    Rails.application.routes.default_url_options[:host] = 'example.com'
+  end
 end
+
 
 Shoulda::Matchers.configure do |config|
   config.integrate do |with|

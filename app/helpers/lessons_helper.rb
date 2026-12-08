@@ -4,7 +4,7 @@ module LessonsHelper
   MONTH_SHORT_KEYS = %w[jan feb mar apr may jun jul aug sep oct nov dec].freeze
 
   def lesson_icon(name, size: 20, **options)
-    icon_tag(name, size: size, **options)
+    icon_tag(name, size:, **options)
   end
 
   CANCEL_REASON_KEYS = %w[
@@ -122,12 +122,8 @@ module LessonsHelper
     return unless lesson_review_status(lesson) == 'cancelled'
 
     code = lesson[:cancellationReasonCode].to_s
-    if code == 'other'
-      return lesson[:cancellationOtherText].to_s.strip.presence || lesson[:notes].to_s.strip.presence
-    end
-    if CANCEL_REASON_KEYS.include?(code)
-      return t("app.lessons.cancel_reasons.#{code}")
-    end
+    return lesson[:cancellationOtherText].to_s.strip.presence || lesson[:notes].to_s.strip.presence if code == 'other'
+    return t("app.lessons.cancel_reasons.#{code}") if CANCEL_REASON_KEYS.include?(code)
 
     lesson[:notes].to_s.strip.presence
   end
@@ -190,12 +186,12 @@ module LessonsHelper
 
   def time_to_minutes(value)
     hour, minute = value.to_s.split(':').map(&:to_i)
-    (hour || 0) * 60 + (minute || 0)
+    ((hour || 0) * 60) + (minute || 0)
   end
 
   def format_lesson_time_label(value)
     hour, minute = value.to_s.split(':').map(&:to_i)
-    format('%02d:%02d', hour.to_i, minute.to_i)
+    format('%<hour>02d:%<minute>02d', hour: hour.to_i, minute: minute.to_i)
   end
 
   def format_lesson_time_range(start_time, end_time)
@@ -238,7 +234,7 @@ module LessonsHelper
     lesson_id = lesson.is_a?(Lesson) ? lesson.id : lesson[:id]
     return if lesson_id.blank?
 
-    Homework.includes(:teacher, homework_students: [:student, :homework_response]).find_by(lesson_id:)
+    Homework.includes(:teacher, homework_students: %i[student homework_response]).find_by(lesson_id:)
   end
 
   def lesson_materials_list(lesson)
@@ -258,7 +254,8 @@ module LessonsHelper
     lesson_currency = lesson[:currency]
     students = Array(lesson[:students]).map do |student|
       lesson_student_payload(student, teacher_id, lesson_currency, lesson_type_id: lesson[:lessonTypeId])
-    end.sort_by { |student| [student[:name].to_s.downcase, student[:id].to_i] }
+    end
+    students = students.sort_by { |student| [student[:name].to_s.downcase, student[:id].to_i] }
 
     homework = lesson_homework_status(lesson)
     {
@@ -287,7 +284,7 @@ module LessonsHelper
       price: lesson_price_label(lesson),
       priceCents: lesson[:priceCents],
       currency: lesson[:currency],
-      review: review,
+      review:,
       reviewLabel: t("app.lessons.tab_#{review}"),
       cancelReason: lesson_cancel_reason(lesson),
       cancellationReasonCode: lesson[:cancellationReasonCode],
@@ -348,7 +345,6 @@ module LessonsHelper
     )
   end
 
-
   def lesson_student_balance_cents(student_id, _lesson_currency = nil)
     return if !can_view_finance?
     return if student_id.blank?
@@ -397,12 +393,13 @@ module LessonsHelper
   def lesson_drawer_badge(lesson)
     status = lesson[:status].to_s
     charged = lesson[:chargedCents].to_i.positive? || lesson[:chargeDecision].to_s == 'charge'
-    if status == 'completed'
+    case status
+    when 'completed'
       [t('app.lessons.status_completed'), 'olive']
-    elsif status == 'cancelled'
+    when 'cancelled'
       label = charged ? t('app.lessons.status_cancelled_charged') : t('app.lessons.status_cancelled_not_charged')
       [label, 'rose']
-    elsif status == 'pending'
+    when 'pending'
       [t('app.lessons.status_pending'), 'amber']
     else
       [t('app.lessons.status_confirmed'), 'olive']
@@ -426,10 +423,12 @@ module LessonsHelper
     items = []
     items << { label: t('app.lessons.activity_created'), user: actor, at: created } if created
     if status == 'completed' || lesson_review_status(lesson) == 'completed'
-      items << { label: t('app.lessons.activity_completed'), user: actor, at: parse_lesson_time(lesson[:endsAt]) || created }
+      items << { label: t('app.lessons.activity_completed'), user: actor,
+                 at: parse_lesson_time(lesson[:endsAt]) || created }
     end
     if status == 'cancelled' || lesson_review_status(lesson) == 'cancelled'
-      items << { label: t('app.lessons.activity_cancelled'), user: actor, at: parse_lesson_time(lesson[:endsAt]) || created }
+      items << { label: t('app.lessons.activity_cancelled'), user: actor,
+                 at: parse_lesson_time(lesson[:endsAt]) || created }
     end
     items.reverse
   end
@@ -456,9 +455,7 @@ module LessonsHelper
     completed = lesson[:status].to_s == 'completed' || lesson_review_status(lesson) == 'completed'
     students = Array(lesson[:students])
     rows = students.map { |student| lesson_student_payment_row(lesson, student, completed:) }
-    if rows.size > 1
-      return { group: true, students: rows }
-    end
+    return { group: true, students: rows } if rows.size > 1
 
     row = rows.first
     charged = lesson[:chargedCents].to_i.positive? || row&.dig(:charged)
@@ -519,10 +516,10 @@ module LessonsHelper
     key = lesson_id.to_s
     if !@lesson_student_charged_cents.key?(key)
       @lesson_student_charged_cents[key] = StudentTransaction.confirmed
-                                                            .transaction_lesson_charge
-                                                            .where(lesson_id:)
-                                                            .pluck(:student_profile_id, :amount_cents)
-                                                            .to_h { |id, cents| [id.to_s, cents.to_i.abs] }
+                                                             .transaction_lesson_charge
+                                                             .where(lesson_id:)
+                                                             .pluck(:student_profile_id, :amount_cents)
+                                                             .to_h { |id, cents| [id.to_s, cents.to_i.abs] }
     end
 
     @lesson_student_charged_cents[key][student_id.to_s].to_i
@@ -565,9 +562,11 @@ module LessonsHelper
 
     Time.iso8601(value.to_s)
   rescue ArgumentError, TypeError
-    Time.zone.parse(value.to_s)
-  rescue ArgumentError, TypeError
-    nil
+    begin
+      Time.zone.parse(value.to_s)
+    rescue ArgumentError, TypeError
+      nil
+    end
   end
 
   def lesson_clock_time(lesson, iso_key, clock_key)

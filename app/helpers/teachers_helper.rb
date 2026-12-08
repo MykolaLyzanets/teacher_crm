@@ -61,7 +61,7 @@ module TeachersHelper
   end
 
   def teacher_initials(teacher)
-    parts = teacher_display_name(teacher).split(/\s+/).reject(&:blank?)
+    parts = teacher_display_name(teacher).split(/\s+/).compact_blank
     return 'T' if parts.empty?
     return parts.first[0, 2].upcase if parts.size == 1
 
@@ -78,17 +78,11 @@ module TeachersHelper
 
   def teacher_effective_status(teacher_record, absence: nil, date: Time.zone.today)
     status = teacher_record.status.to_s
-    if status == 'archived'
-      return %w[archived]
-    end
-    if status == 'inactive'
-      return %w[inactive]
-    end
+    return %w[archived] if status == 'archived'
+    return %w[inactive] if status == 'inactive'
 
     absence ||= TeacherAbsence.where(teacher_id: teacher_record.id).covering(date).first
-    if absence
-      return ['absent', teacher_absence_reason_label(absence)]
-    end
+    return ['absent', teacher_absence_reason_label(absence)] if absence
 
     ['active']
   end
@@ -101,16 +95,14 @@ module TeachersHelper
       payload[:currentAbsence] = {
         startsOn: absence.starts_on.iso8601,
         endsOn: absence.ends_on.iso8601,
-        reason: reason
+        reason:
       }
     end
     payload
   end
 
   def teacher_absence_reason_label(absence)
-    if absence.absence_other? && absence.reason_detail.present?
-      return absence.reason_detail
-    end
+    return absence.reason_detail if absence.absence_other? && absence.reason_detail.present?
 
     teacher_absence_type_label(absence)
   end
@@ -261,10 +253,10 @@ module TeachersHelper
       return t('app.teachers.stats_none') if total.zero?
 
       pct = ((stats[:activeTeachers].to_f / total) * 100).round
-      t('app.teachers.stats_pct', pct: pct)
+      t('app.teachers.stats_pct', pct:)
     when :with_students
       count = stats[:assignedStudents].to_i
-      count == 1 ? t('app.teachers.stats_students_one') : t('app.teachers.stats_students_other', count: count)
+      count == 1 ? t('app.teachers.stats_students_one') : t('app.teachers.stats_students_other', count:)
     when :lessons
       change = monthly_change_text(stats[:lessonsThisMonth], stats[:lessonsLastMonth])
       change || t('app.teachers.stats_scheduled')
@@ -417,11 +409,13 @@ module TeachersHelper
     setup = teacher_record.compensation_setup.to_h.with_indifferent_access
     if setup.blank?
       return [
-        { label: t('app.teachers.compensation_col'), value: t('app.teachers.compensation_percentage', percent: teacher_record.compensation_rate) }
+        { label: t('app.teachers.compensation_col'),
+          value: t('app.teachers.compensation_percentage', percent: teacher_record.compensation_rate) }
       ]
     end
     if setup[:enabled] == false
-      return [{ label: t('app.teachers.compensation.pay_type_title'), value: t('app.teachers.compensation.setup_later') }]
+      return [{ label: t('app.teachers.compensation.pay_type_title'),
+                value: t('app.teachers.compensation.setup_later') }]
     end
 
     entries = []
@@ -446,14 +440,14 @@ module TeachersHelper
           rate = setup[:standardRate].to_s.strip
           rate.present? ? "#{rate} #{t('app.teachers.compensation.currency_uah')}" : '—'
         end
-      entries << { label: t('app.teachers.compensation.default_rule_title'), value: value }
+      entries << { label: t('app.teachers.compensation.default_rule_title'), value: }
     end
 
     specific = setup[:specificRules].to_h
     if specific.any?
       entries << {
         label: t('app.teachers.compensation.options_title'),
-        value: t('app.teachers.compensation.own_rules_count', count: specific.size, default: "#{specific.size}")
+        value: t('app.teachers.compensation.own_rules_count', count: specific.size, default: specific.size.to_s)
       }
     end
 
@@ -513,7 +507,7 @@ module TeachersHelper
 
   def availability_timeline_tick_style(hour, bounds)
     span = bounds['end'] - bounds['start']
-    left = ((hour * 60 - bounds['start']).to_f / span) * 100
+    left = (((hour * 60) - bounds['start']).to_f / span) * 100
     "left: #{left}%"
   end
 

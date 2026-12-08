@@ -18,20 +18,21 @@ module Homework::TeacherStatus
       month_key = today.strftime('%Y-%m')
       to_review = active = overdue = reviewed_this_month = 0
 
+      active_statuses = %w[assigned needs_revision]
       Array(records).each do |homework|
         current = homework.computed_status(at: now)
         to_review += 1 if current == 'submitted'
-        active += 1 if %w[assigned needs_revision].include?(current)
+        active += 1 if active_statuses.include?(current)
         overdue += 1 if current == 'overdue'
-        next unless current == 'reviewed' && homework.reviewed_at&.strftime('%Y-%m') == month_key
+        next if current != 'reviewed' || homework.reviewed_at&.strftime('%Y-%m') != month_key
 
         reviewed_this_month += 1
       end
 
       {
         toReview: to_review,
-        active: active,
-        overdue: overdue,
+        active:,
+        overdue:,
         reviewedThisMonth: reviewed_this_month
       }
     end

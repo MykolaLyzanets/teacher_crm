@@ -12,7 +12,7 @@ RSpec.describe 'Student material sharing' do
     sign_in workspace.owner
 
     expect do
-      post share_student_material_path(student), params: { material_id: material.id }
+      post share_student_material_path(student_id: student.id), params: { material_id: material.id }
     end.to change(MaterialStudent, :count).by(1)
 
     expect(response).to redirect_to(student_path(student))
@@ -23,7 +23,7 @@ RSpec.describe 'Student material sharing' do
     sign_in student.user
 
     expect do
-      post share_student_material_path(student), params: { material_id: material.id }
+      post share_student_material_path(student_id: student.id), params: { material_id: material.id }
     end.not_to change(MaterialStudent, :count)
 
     expect(response).to redirect_to(student_root_path)

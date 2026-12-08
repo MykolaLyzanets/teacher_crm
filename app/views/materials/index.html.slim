@@ -30,8 +30,14 @@
             strong = material.title
             span.materials-page__meta
               = [material.teacher.display_label, material.lesson_id.present? ? t('app.materials.on_lesson') : nil, material.homework_id.present? ? t('app.materials.on_homework') : nil].compact.join(' · ')
-            - if material.access_url.present?
-              = link_to t('app.student_portal.materials.open_link'), material.access_url, class: 'materials-page__link', target: '_blank', rel: 'noreferrer'
+            .materials-page__item-actions data-controller="material-delete"
+              - if material.access_url.present?
+                = link_to t('app.student_portal.materials.open_link'), material.access_url, class: 'materials-page__link', target: '_blank', rel: 'noreferrer'
+              button.materials-page__delete-btn type="button" data-material-delete-target="ask" data-action="material-delete#ask" = t('app.materials.delete')
+              .materials-page__delete-confirm hidden="hidden" data-material-delete-target="confirm"
+                p.materials-page__delete-copy = t('app.materials.delete_confirm')
+                = button_to t('app.materials.delete'), material_path(material), method: :delete, class: 'materials-page__delete-btn'
+                button.materials-page__link type="button" data-action="material-delete#cancel" = t('app.common.cancel')
     - else
       p.materials-page__muted = t('app.materials.library_empty')
 

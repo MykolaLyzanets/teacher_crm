@@ -85,9 +85,7 @@ class LessonTypesController < AppController
     duration = params[:default_duration_minutes].presence || params[:defaultDurationMinutes]
     attrs[:default_duration_minutes] = duration if duration.present?
     attrs[:price_cents] = price_cents_param if params.key?(:price_cents) || params.key?(:priceCents)
-    if attrs.key?(:price_cents)
-      attrs[:currency] = Finance::FinanceHelper::FINANCE_CURRENCY_CODE
-    end
+    attrs[:currency] = Finance::FinanceHelper::FINANCE_CURRENCY_CODE if attrs.key?(:price_cents)
     flag = cast_active_param
     attrs[:is_active] = flag unless flag.nil?
     attrs
@@ -108,5 +106,4 @@ class LessonTypesController < AppController
 
     ActiveModel::Type::Boolean.new.cast(raw)
   end
-
 end

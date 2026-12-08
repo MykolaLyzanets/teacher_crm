@@ -88,7 +88,7 @@ module Finance
     end
 
     def amount_for(student)
-      return 0 if !CHARGEABLE.include?(status_of(student))
+      return 0 if CHARGEABLE.exclude?(status_of(student))
 
       personal = Students::LessonPricing.price_cents_for_lesson_type(
         student_profile: student,

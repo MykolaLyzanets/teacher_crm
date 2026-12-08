@@ -60,9 +60,7 @@ module Finance
 
     def validate_inputs
       errors.add(:payment, 'must be a confirmed payment') if !payment.transaction_payment? || !payment.confirmed?
-      if payment.currency&.code != FinanceHelper::FINANCE_CURRENCY_CODE
-        errors.add(:payment, 'must be in UAH')
-      end
+      errors.add(:payment, 'must be in UAH') if payment.currency&.code != FinanceHelper::FINANCE_CURRENCY_CODE
       errors.add(:amount_cents, 'must be positive') if amount_cents <= 0
       return if errors.any?
 

@@ -21,8 +21,8 @@ RSpec.describe 'Solo owner registration' do
     expect do
       post user_registration_path, params: registration_params
     end.to change(User, :count).by(1)
-      .and change(Workspace, :count).by(1)
-      .and change(TeacherProfile, :count).by(1)
+                               .and change(Workspace, :count).by(1)
+                                                             .and change(TeacherProfile, :count).by(1)
 
     expect(response).to redirect_to(dashboard_path)
 
@@ -52,7 +52,7 @@ RSpec.describe 'Solo owner registration' do
 
     expect do
       post user_registration_path, params:
-    end.to change(TeacherProfile, :count).by(0)
+    end.not_to change(TeacherProfile, :count)
 
     user = User.find_by!(email: 'school-owner@example.com')
     expect(user.workspace).to be_school

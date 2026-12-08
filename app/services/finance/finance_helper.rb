@@ -22,16 +22,18 @@ module Finance
     end
 
     def ensure_uah_currency!
-      Currency.where(default: true).where.not(code: FINANCE_CURRENCY_CODE).update_all(default: false)
-      Currency.find_or_create_by!(code: FINANCE_CURRENCY_CODE) do |row|
-        row.name = 'Ukrainian hryvnia'
-        row.symbol = '₴'
-        row.subunit_to_unit = 100
-        row.active = true
-        row[:default] = true
-      end.tap do |row|
-        row.update!(active: true, default: true) if !row.default? || !row.active?
+      Currency.where(default: true).where.not(code: FINANCE_CURRENCY_CODE).find_each do |currency|
+        currency.update!(default: false)
       end
+      row = Currency.find_or_create_by!(code: FINANCE_CURRENCY_CODE) do |currency|
+        currency.name = 'Ukrainian hryvnia'
+        currency.symbol = '₴'
+        currency.subunit_to_unit = 100
+        currency.active = true
+        currency[:default] = true
+      end
+      row.update!(active: true, default: true) if !row.default? || !row.active?
+      row
     end
 
     def currency_for_lesson(_lesson)
@@ -61,7 +63,7 @@ module Finance
       return 0 if remaining <= 0
 
       balance = StudentBalance.new(student_profile: payment.student_profile).balance_cents
-      [remaining, [balance, 0].max].min
+      remaining.clamp(0, [balance, 0].max)
     end
 
     def earning_left_cents(earning)

@@ -122,7 +122,7 @@ Rails.application.routes.draw do
       get 'notifications', to: 'student_portal#notifications'
     end
 
-    resources :materials, only: %i[index create]
+    resources :materials, only: %i[index create destroy]
     post 'students/:student_id/materials', to: 'student_materials#create', as: :share_student_material
 
     get 'homework', to: 'homework#index', as: :homework
@@ -136,7 +136,7 @@ Rails.application.routes.draw do
     patch 'homework_responses/:id/submit', to: 'homework_responses#submit', as: :submit_homework_response
 
     %w[reports messages].each do |page|
-      get page, to: 'pages#show', defaults: { page: page }, as: page
+      get page, to: 'pages#show', defaults: { page: }, as: page
     end
 
     match '*path', to: 'home#not_found', via: :all, constraints: lambda { |req|

@@ -14,7 +14,6 @@ class Subject < ApplicationRecord
   validates :name, presence: true
   validates :name, uniqueness: { scope: :workspace_id, case_sensitive: false }, if: :catalog?
   validates :name, uniqueness: { scope: :teacher_id, case_sensitive: false }, if: :teacher_owned?
-  validates :workspace_id, presence: true
 
   def catalog?
     teacher_id.nil?

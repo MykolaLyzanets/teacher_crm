@@ -83,9 +83,9 @@ module FinanceHelper
     icon = pay_health_badge_icon(health_status)
     tag.span(class: "pay-status-badge pay-status-badge--#{tone}") do
       safe_join([
-        icon_tag(icon, size: 14),
-        label
-      ])
+                  icon_tag(icon, size: 14),
+                  label
+                ])
     end
   end
 

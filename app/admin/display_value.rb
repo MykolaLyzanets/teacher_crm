@@ -7,13 +7,9 @@ module AdminDisplayValue
     value = record.public_send(attr)
     return '—' if value.nil? || (value.respond_to?(:empty?) && value.empty? && !value.is_a?(Numeric))
 
-    if value.is_a?(ApplicationRecord)
-      return record_label(value)
-    end
+    return record_label(value) if value.is_a?(ApplicationRecord)
 
-    if record.class.defined_enums.key?(attr.to_s)
-      return enum_label(record, attr, value)
-    end
+    return enum_label(record, attr, value) if record.class.defined_enums.key?(attr.to_s)
 
     if value.is_a?(TrueClass) || value.is_a?(FalseClass)
       return I18n.t(value ? 'active_admin.status_tag.yes' : 'active_admin.status_tag.no')
@@ -23,9 +19,7 @@ module AdminDisplayValue
       return I18n.l(value)
     end
 
-    if value.is_a?(Hash) || value.is_a?(Array)
-      return value.to_json
-    end
+    return value.to_json if value.is_a?(Hash) || value.is_a?(Array)
 
     if attr.to_s.end_with?('_id') && value.is_a?(Integer)
       reflection = association_for_foreign_key(record.class, attr.to_s)
@@ -54,25 +48,15 @@ module AdminDisplayValue
       return label if label.present?
     end
 
-    if record.respond_to?(:full_name) && record.full_name.present?
-      return record.full_name
-    end
+    return record.full_name if record.respond_to?(:full_name) && record.full_name.present?
 
-    if record.respond_to?(:display_name) && record.display_name.present?
-      return record.display_name
-    end
+    return record.display_name if record.respond_to?(:display_name) && record.display_name.present?
 
-    if record.respond_to?(:name) && record.name.present?
-      return record.name
-    end
+    return record.name if record.respond_to?(:name) && record.name.present?
 
-    if record.respond_to?(:email) && record.email.present?
-      return record.email
-    end
+    return record.email if record.respond_to?(:email) && record.email.present?
 
-    if record.respond_to?(:title) && record.title.present?
-      return record.title
-    end
+    return record.title if record.respond_to?(:title) && record.title.present?
 
     "##{record.id}"
   end

@@ -38,12 +38,6 @@
           select name="timezone"
             - timezones.each do |tz|
               option value=tz selected=(tz == (teacher[:timezone].presence || TeacherProfile::DEFAULT_TIMEZONE)) = tz.tr('_', ' ')
-        label.settings-page__field
-          span = t('app.profile.default_currency')
-          select name="default_lesson_currency"
-            - %w[UAH EUR USD GBP PLN].each do |code|
-              option value=code selected=(code == (teacher[:defaultLessonCurrency].presence || 'UAH')) = code
-          p.settings-page__hint = t('app.profile.default_currency_hint')
 
   .settings-page__sticky
     button.settings-page__primary-btn type="submit" form="my-profile-form" = t('app.profile.save')

@@ -19,6 +19,6 @@ RSpec.describe Material do
     visible = create(:material, workspace:, teacher:, students: [student])
     create(:material, workspace:, teacher:)
 
-    expect(described_class.portal_items_for(student).map { |item| item[:id] }).to eq([visible.id.to_s])
+    expect(described_class.portal_items_for(student).pluck(:id)).to eq([visible.id.to_s])
   end
 end
