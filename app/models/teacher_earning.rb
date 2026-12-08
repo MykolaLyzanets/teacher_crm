@@ -29,7 +29,11 @@ class TeacherEarning < ApplicationRecord
   def workspace_matches_profiles
     return if workspace.blank?
 
-    errors.add(:teacher_profile_id, 'must belong to the same workspace') if teacher_profile.present? && teacher_profile.workspace_id != workspace_id
-    errors.add(:student_profile_id, 'must belong to the same workspace') if student_profile.present? && student_profile.workspace_id != workspace_id
+    if teacher_profile.present? && teacher_profile.workspace_id != workspace_id
+      errors.add(:teacher_profile_id, 'must belong to the same workspace')
+    end
+    if student_profile.present? && student_profile.workspace_id != workspace_id
+      errors.add(:student_profile_id, 'must belong to the same workspace')
+    end
   end
 end

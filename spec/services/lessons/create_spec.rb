@@ -227,7 +227,7 @@ RSpec.describe Lessons::Create do
 
   it 'copies the lesson type price when none is provided' do
     teacher, subject_record, lesson_type, student = create_graph
-    lesson_type.update!(price_cents: 80000, currency: 'UAH')
+    lesson_type.update!(price_cents: 80_000, currency: 'UAH')
 
     service = create_lesson(
       teacher,
@@ -240,7 +240,7 @@ RSpec.describe Lessons::Create do
     )
 
     expect(service.save).to be(true)
-    expect(service.lesson.price_cents).to eq(80000)
+    expect(service.lesson.price_cents).to eq(80_000)
     expect(service.lesson.currency).to eq('UAH')
   end
 
@@ -273,7 +273,6 @@ RSpec.describe Lessons::Create do
   end
 
   it 'rejects creating a lesson when the teacher is absent on that date' do
-
     teacher, subject_record, lesson_type, student = create_graph
     teacher.teacher_absences.create!(
       absence_type: :vacation,

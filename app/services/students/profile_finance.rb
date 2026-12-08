@@ -69,9 +69,7 @@ module Students
     def load_transactions_for_list
       records = transactions_relation.includes(:currency, :created_by, :related_transactions).to_a
       lesson_ids = records.filter_map(&:lesson_id).uniq
-      if lesson_ids.empty?
-        return records
-      end
+      return records if lesson_ids.empty?
 
       lessons = Lesson.where(id: lesson_ids).includes(:subject, :lesson_type).index_by(&:id)
       records.each do |item|
@@ -161,11 +159,11 @@ module Students
 
     def lesson_charges_total_cents
       transactions_relation.confirmed
-                             .where(transaction_type: %i[lesson_charge cancellation_charge])
-                             .includes(:related_transactions)
-                             .to_a
-                             .reject { |item| charge_reversed?(item) }
-                             .sum { |item| item.amount_cents.to_i.abs }
+                           .where(transaction_type: %i[lesson_charge cancellation_charge])
+                           .includes(:related_transactions)
+                           .to_a
+                           .reject { |item| charge_reversed?(item) }
+                           .sum { |item| item.amount_cents.to_i.abs }
     end
 
     def opening_balance_set?
@@ -214,7 +212,10 @@ module Students
 
       if item.transaction_payment? || item.transaction_opening_balance?
         method_label = payment_method_label(row[:method])
-        return [I18n.t("app.payments.types.#{item.transaction_type}"), method_label].compact.join(' · ') if method_label.present?
+        if method_label.present?
+          return [I18n.t("app.payments.types.#{item.transaction_type}"),
+                  method_label].compact.join(' · ')
+        end
       end
 
       row[:description]
@@ -226,9 +227,7 @@ module Students
         attendance = lesson_attendance_label(lesson)
         parts << attendance if attendance.present?
       end
-      if charge_reversed?(item)
-        parts << I18n.t('app.payments.tx_status_reversed')
-      end
+      parts << I18n.t('app.payments.tx_status_reversed') if charge_reversed?(item)
       recorder = item.created_by&.full_name.presence || I18n.t('app.students.ledger_system')
       parts << I18n.t('app.students.ledger_by', name: recorder)
       parts.compact.join(' · ').presence
@@ -237,9 +236,7 @@ module Students
     def admin_internal_note(item, type)
       return item.internal_note if item.internal_note.present?
       return item.reference if item.transaction_payment? && item.reference.present?
-      if %w[lesson_charge cancellation_charge].include?(type.to_s)
-        return I18n.t('app.students.ledger_lesson_auto_note')
-      end
+      return I18n.t('app.students.ledger_lesson_auto_note') if %w[lesson_charge cancellation_charge].include?(type.to_s)
 
       nil
     end

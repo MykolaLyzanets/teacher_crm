@@ -35,7 +35,8 @@ class User < ApplicationRecord
   validates :workspace, presence: true, unless: :workspace_optional?
   validate :single_profile_type
 
-  DEVISE_SEARCH_EXCLUSIONS = %w[encrypted_password reset_password_token reset_password_sent_at remember_created_at].freeze
+  DEVISE_SEARCH_EXCLUSIONS = %w[encrypted_password reset_password_token reset_password_sent_at
+                                remember_created_at].freeze
 
   APPEARANCE_KEYS = %w[style color background theme chart font heading radius].freeze
   APPEARANCE_VALUE = /\A[a-z0-9-]+\z/
@@ -53,7 +54,7 @@ class User < ApplicationRecord
     APPEARANCE_KEYS.each_with_object({}) do |key, hash|
       value = source[key].to_s
       next if value.blank?
-      next if value !~ APPEARANCE_VALUE
+      next if !APPEARANCE_VALUE.match?(value)
 
       hash[key] = value
     end

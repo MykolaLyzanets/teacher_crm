@@ -19,7 +19,6 @@ module Lessons
 
     attr_reader :lesson, :errors, :student_attendances
 
-
     def save
       @errors = ActiveModel::Errors.new(self)
       outcome = @params[:outcome].to_s
@@ -42,7 +41,8 @@ module Lessons
         lesson.reload
         success = save_finance!(outcome)
         if !success
-          Rails.logger.warn("[Lessons::RecordOutcome] finance failed lesson=#{lesson.id}: #{error_messages.join(' | ')}")
+          msg = error_messages.join(' | ')
+          Rails.logger.warn("[Lessons::RecordOutcome] finance failed lesson=#{lesson.id}: #{msg}")
           raise ActiveRecord::Rollback
         end
       end
@@ -98,7 +98,6 @@ module Lessons
       true
     end
 
-
     def cancel
       unless @lesson.confirmed?
         errors.add(:base, :not_confirmed)
@@ -114,9 +113,7 @@ module Lessons
 
       decision = charge? ? :charge : :no_charge
       @student_attendances = statuses_for_cancel(decision)
-      if decision == :charge && @student_attendances.values.none? { |status| chargeable?(status) }
-        decision = :no_charge
-      end
+      decision = :no_charge if decision == :charge && @student_attendances.values.none? { |status| chargeable?(status) }
       charged = decision == :charge ? total_charge_cents : 0
       note = text_value(:cancellation_note, :cancellationNote)
       readable = cancel_reason_label(code, other)
@@ -178,16 +175,14 @@ module Lessons
 
         value = status.to_s
         value = 'present' if value == 'attended'
-        next if !RECORDED_ATTENDANCE.include?(value)
+        next if RECORDED_ATTENDANCE.exclude?(value)
 
         map[student_id.to_s] = value
       end
 
       if map.empty?
         overall = normalize_attendance
-        if RECORDED_ATTENDANCE.include?(overall)
-          @lesson.students.each { |student| map[student.id.to_s] = overall }
-        end
+        @lesson.students.each { |student| map[student.id.to_s] = overall } if RECORDED_ATTENDANCE.include?(overall)
       end
       map
     end
@@ -231,8 +226,6 @@ module Lessons
       'excused'
     end
 
-
-
     def duration_minutes
       raw = first_value(:actual_duration_minutes, :actualDurationMinutes)
       return if raw.blank?
@@ -249,9 +242,7 @@ module Lessons
 
     def cancel_reason_label(code, other)
       return other if code.to_s == 'other'
-      if REASON_CODES.include?(code.to_s)
-        return I18n.t("app.lessons.cancel_reasons.#{code}")
-      end
+      return I18n.t("app.lessons.cancel_reasons.#{code}") if REASON_CODES.include?(code.to_s)
 
       text_value(:notes)
     end
@@ -273,13 +264,13 @@ module Lessons
                   Finance::TakeLessonPayment.new(
                     lesson:,
                     created_by: actor,
-                    student_attendances: student_attendances
+                    student_attendances:
                   )
                 when 'cancelled'
                   Finance::TakeCancellationPayment.new(
                     lesson:,
                     created_by: actor,
-                    student_attendances: student_attendances
+                    student_attendances:
                   )
                 end
       return true if service.nil?

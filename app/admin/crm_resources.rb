@@ -180,14 +180,12 @@ CRM_ADMIN_RESOURCES.each do |model, config|
   ActiveAdmin.register model do
     menu priority: config[:priority]
 
-    if config[:includes].present?
-      includes(*config[:includes])
-    end
+    includes(*config[:includes]) if config[:includes].present?
 
     config[:filters].each do |name|
       collection = config.dig(:enum_filters, name)
       if collection.present?
-        filter name, as: :select, collection: collection
+        filter(name, as: :select, collection:)
       else
         filter name
       end

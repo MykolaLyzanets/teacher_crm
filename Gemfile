@@ -50,7 +50,7 @@ group :development do
   gem 'capistrano-bundler', require: false
   gem 'capistrano-rails', require: false
   gem 'capistrano-rvm', require: false
-  gem "capistrano-sidekiq", "~> 3.2.0", require: false
+  gem 'capistrano-sidekiq', '~> 3.2.0', require: false
   gem 'capistrano-yarn', require: false
 end
 
@@ -66,15 +66,15 @@ group :test do
   gem 'webdrivers'
 end
 
-gem "sidekiq", "~> 7.3"
-gem "sidekiq-cron", "~> 2.4"
-gem "redis", "~> 6.0"
+gem 'redis', '~> 6.0'
+gem 'sidekiq', '~> 7.3'
+gem 'sidekiq-cron', '~> 2.4'
 
-gem "connection_pool", "~> 2.4"
+gem 'connection_pool', '~> 2.4'
 
-gem "devise", "~> 4.9"
-gem "omniauth-google-oauth2", "~> 1.1"
-gem "omniauth-rails_csrf_protection", "~> 1.0"
+gem 'devise', '~> 4.9'
+gem 'omniauth-google-oauth2', '~> 1.1'
+gem 'omniauth-rails_csrf_protection', '~> 1.0'
 
 gem 'carrierwave', '~> 3.0', '>= 3.0.5'
 

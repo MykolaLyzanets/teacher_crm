@@ -12,7 +12,7 @@ RSpec.describe 'Student portal homework' do
   end
 
   it 'shows the nearest homework on the student home page' do
-    homework = create(:homework, workspace:, teacher:, students: [student], title: 'Home task')
+    create(:homework, workspace:, teacher:, students: [student], title: 'Home task')
     sign_in student.user
 
     get student_home_path
@@ -22,7 +22,7 @@ RSpec.describe 'Student portal homework' do
   end
 
   it 'renders homework from the database for the signed-in student' do
-    homework = create(
+    create(
       :homework,
       workspace:,
       teacher:,

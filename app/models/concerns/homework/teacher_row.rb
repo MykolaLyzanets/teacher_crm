@@ -3,7 +3,7 @@
 module Homework::TeacherRow
   extend ActiveSupport::Concern
 
-  def as_teacher_row(at: Time.current) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+  def as_teacher_row(at: Time.current)
     status = computed_status(at:)
     response = representative_response
     student_submissions = teacher_submission_rows(at:)
@@ -23,12 +23,12 @@ module Homework::TeacherRow
     material_ids = homework_materials.map { |material| material.id.to_s }
     local_due_at = due_at_in_teacher_zone
     due_time = local_due_at&.strftime('%H:%M')
-    due_time = nil if due_time == '00:00' && local_due_at&.sec == 0
+    due_time = nil if due_time == '00:00' && local_due_at&.sec&.zero?
 
     {
       id: id.to_s,
-      title: title,
-      status: status,
+      title:,
+      status:,
       tab: tab_for,
       subject: subject.to_s,
       teacher: teacher.display_label,
@@ -43,7 +43,7 @@ module Homework::TeacherRow
       dueDate: (local_due_at || due_at).to_date.iso8601,
       dueTime: due_time,
       submittedAt: submitted_at,
-      instructions: instructions,
+      instructions:,
       feedback: response&.feedback.to_s,
       response: response&.written_response.to_s,
       privateNote: private_note.to_s,

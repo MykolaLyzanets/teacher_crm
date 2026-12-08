@@ -44,9 +44,7 @@ module Teachers
 
     def build_section(currency_code)
       currency = Currency.find_by(code: currency_code)
-      if currency.blank?
-        return empty_section(currency_code)
-      end
+      return empty_section(currency_code) if currency.blank?
 
       active = earnings_relation.where(currency_id: currency.id, reversed_at: nil)
       payouts = payouts_relation.where(currency_id: currency.id)

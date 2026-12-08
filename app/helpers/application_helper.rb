@@ -20,32 +20,32 @@ module ApplicationHelper
 
   def icon_tag(name, size: nil, **options)
     slug = name.to_s
-    options[:alt] = options.fetch(:alt, "")
+    options[:alt] = options.fetch(:alt, '')
     options[:width] = size if size
     options[:height] = size if size
-    if slug !~ /\A[a-z0-9-]+\z/ || ILLUSTRATION_ICONS.include?(slug)
-      return image_tag("icons/#{name}.svg", **options)
-    end
+    return image_tag("icons/#{name}.svg", **options) if slug !~ /\A[a-z0-9-]+\z/ || ILLUSTRATION_ICONS.include?(slug)
 
-    css_class = ["icon", options[:class]].compact.join(" ")
+    css_class = ['icon', options[:class]].compact.join(' ')
     svg = Rails.root.join("app/assets/images/icons/#{slug}.svg").read
-    svg = svg.sub(/\sclass="[^"]*"/, "").sub(/\swidth="[^"]*"/, "").sub(/\sheight="[^"]*"/, "")
+    svg = svg.sub(/\sclass="[^"]*"/, '').sub(/\swidth="[^"]*"/, '').sub(/\sheight="[^"]*"/, '')
     attrs = %( class="#{ERB::Util.html_escape(css_class)}" aria-hidden="true" focusable="false")
     attrs += %( width="#{Integer(size)}" height="#{Integer(size)}") if size
-    svg.sub("<svg", "<svg#{attrs}").html_safe
+    svg.sub('<svg', "<svg#{attrs}").html_safe
   end
 
   def calendar_preview_events
     [
       { column: 1, row: 2, span: 2, title: 'Math Lesson', detail: 'Grade 7A', person: 'John Smith', tone: 'sage' },
       { column: 2, row: 3, span: 2, title: 'Physics', detail: 'Grade 10B', person: 'Sarah Johnson', tone: 'mist' },
-      { column: 3, row: 2, span: 2, title: 'English Literature', detail: 'Grade 8A', person: 'Linda Martinez', tone: 'stone' },
+      { column: 3, row: 2, span: 2, title: 'English Literature', detail: 'Grade 8A', person: 'Linda Martinez',
+        tone: 'stone' },
       { column: 4, row: 2, span: 2, title: 'Biology', detail: 'Grade 10A', person: 'Sarah Johnson', tone: 'olive' },
       { column: 3, row: 4, span: 2, title: 'History', detail: 'Grade 9B', person: 'Robert Taylor', tone: 'sand' },
       { column: 2, row: 6, span: 2, title: 'Chemistry', detail: 'Grade 11A', person: 'Michael Brown', tone: 'sand' },
       { column: 3, row: 8, span: 2, title: 'Spanish', detail: 'Grade 7B', person: 'Emily Davis', tone: 'mist' },
       { column: 5, row: 3, span: 2, title: 'Math Lesson', detail: 'Grade 7A', person: 'John Smith', tone: 'sage' },
-      { column: 5, row: 7, span: 2, title: 'Art & Design', detail: 'Grade 8B', person: 'Linda Martinez', tone: 'stone' },
+      { column: 5, row: 7, span: 2, title: 'Art & Design', detail: 'Grade 8B', person: 'Linda Martinez',
+        tone: 'stone' },
       { column: 6, row: 6, span: 2, title: 'Staff Meeting', detail: 'Conference Room', person: nil, tone: 'olive' }
     ]
   end

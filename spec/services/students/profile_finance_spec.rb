@@ -128,14 +128,7 @@ RSpec.describe Students::ProfileFinance do
 
   describe '#ledger' do
     def ensure_default_currency!
-      Currency.where(default: true).where.not(code: 'UAH').update_all(default: false)
-      Currency.find_or_create_by!(code: 'UAH') do |currency|
-        currency.name = 'Ukrainian hryvnia'
-        currency.symbol = '₴'
-        currency.subunit_to_unit = 100
-        currency.active = true
-        currency[:default] = true
-      end
+      Finance::FinanceHelper.ensure_uah_currency!
     end
 
     it 'omits pending attendance from cancellation charge sublines' do

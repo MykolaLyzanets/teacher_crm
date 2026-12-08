@@ -67,14 +67,14 @@ module Payments
                     0
                   end
         {
-          student: student,
+          student:,
           catalogId: student.id,
           profileId: student.id,
           name: student.display_label,
           teacher: student.teacher_profile&.display_label || I18n.t('app.common.unassigned'),
           balanceCents: balance_cents,
           outstandingCents: [-balance_cents, 0].max,
-          currency: currency,
+          currency:,
           referencePriceCents: price.positive? ? price : nil,
           lessonsCovered: covered,
           upcomingCount: upcoming_count,
@@ -91,11 +91,11 @@ module Payments
       teachers.map do |teacher|
         summary = teacher_payout_summary(teacher)
         {
-          teacher: teacher,
+          teacher:,
           catalogId: teacher.id,
           profileId: teacher.id,
           name: teacher.display_label,
-          summary: summary
+          summary:
         }.with_indifferent_access
       end
     end
@@ -103,7 +103,7 @@ module Payments
     def transaction_rows
       rows = []
       student_transactions_scope.in_batches(of: 500) do |batch|
-        batch.includes(:student_profile).each { |item| rows << student_transaction_row(item) }
+        batch.includes(:student_profile).find_each { |item| rows << student_transaction_row(item) }
       end
       teacher_earnings_scope.in_batches(of: 500) do |batch|
         records = batch.to_a
@@ -138,19 +138,19 @@ module Payments
 
     def student_transactions_scope
       scope = StudentTransaction.all
-      scope = scope.where(workspace_id: workspace_id) if workspace_id.present?
+      scope = scope.where(workspace_id:) if workspace_id.present?
       scope
     end
 
     def teacher_earnings_scope
       scope = TeacherEarning.all
-      scope = scope.where(workspace_id: workspace_id) if workspace_id.present?
+      scope = scope.where(workspace_id:) if workspace_id.present?
       scope
     end
 
     def teacher_payouts_scope
       scope = TeacherPayout.all
-      scope = scope.where(workspace_id: workspace_id) if workspace_id.present?
+      scope = scope.where(workspace_id:) if workspace_id.present?
       scope
     end
 
@@ -167,7 +167,7 @@ module Payments
         description: transaction_description(item),
         amountCents: item.amount_cents,
         currency: finance_currency_code,
-        status: status,
+        status:,
         paymentId: item.transaction_payment? && item.pending? ? item.id : nil,
         refundPaymentId: item.transaction_payment? && item.confirmed? ? item.id : nil,
         refundableCents: refundable,
@@ -279,7 +279,8 @@ module Payments
 
     def teacher_payout_summary(teacher)
       currency = Finance::FinanceHelper.finance_currency!
-      earnings = teacher_earnings_scope.where(teacher_profile_id: teacher.id, currency_id: currency.id, reversed_at: nil)
+      earnings = teacher_earnings_scope.where(teacher_profile_id: teacher.id, currency_id: currency.id,
+                                              reversed_at: nil)
       paid = teacher_payouts_scope.where(teacher_profile_id: teacher.id, currency_id: currency.id)
       total = earnings.sum(:earning_cents)
       paid_cents = paid.sum(:amount_cents)

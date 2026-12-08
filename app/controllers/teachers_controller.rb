@@ -27,11 +27,15 @@ class TeachersController < AppController
     week_start = helpers.teacher_availability_week_start
     week_end = week_start + 6.days
     @teacher_absences = @teacher_record.teacher_absences.ordered
-    @teacher_absences_for_week = @teacher_absences.select { |row| row.starts_on <= week_end && row.ends_on >= week_start }
+    @teacher_absences_for_week = @teacher_absences.select do |row|
+      row.starts_on <= week_end && row.ends_on >= week_start
+    end
 
     assigned = @teacher_record.student_profiles.kept.includes(:user)
     teacher_label = @teacher_record.display_label
-    @assigned_students = assigned.map { |student| student.as_catalog(teacher_name: teacher_label, lesson_pricing: false) }
+    @assigned_students = assigned.map do |student|
+      student.as_catalog(teacher_name: teacher_label, lesson_pricing: false)
+    end
     if can_view_finance?
       @teacher_finance = Teachers::ProfileFinance.new(teacher_profile: @teacher_record).call
       @earnings = @teacher_finance[:primary][:summary]
@@ -102,7 +106,7 @@ class TeachersController < AppController
     name = @teacher_record.display_label
     cancel_lessons = params[:cancel_lessons].to_s == '1'
     manage_lessons = params[:manage_lessons].to_s == '1'
-    Teachers::Destroy.new(teacher_profile: @teacher_record, cancel_lessons: cancel_lessons).call
+    Teachers::Destroy.new(teacher_profile: @teacher_record, cancel_lessons:).call
 
     if manage_lessons && !cancel_lessons && Teachers::UpcomingLessons.count(@teacher_record).positive?
       redirect_to teacher_path(@teacher_record, manage_archive: 1), notice: I18n.t('app.teachers.archived', name:)
@@ -184,7 +188,9 @@ class TeachersController < AppController
     @teacher_record = teacher_profiles_scope.find_by(id: params[:teacher_id])
     @student_record = student_profiles_scope.find_by(id: params[:student_id])
     if @teacher_record.blank? || @student_record.blank?
-      return redirect_to(@teacher_record.present? ? teacher_path(@teacher_record) : teachers_path) unless turbo_frame_request?
+      unless turbo_frame_request?
+        return redirect_to(@teacher_record.present? ? teacher_path(@teacher_record) : teachers_path)
+      end
 
       render :unassign_dialog, layout: false
       return
@@ -254,9 +260,7 @@ class TeachersController < AppController
 
   def set_teacher_record
     scope = teacher_profiles_scope
-    if action_name.in?(%w[edit update])
-      scope = scope.includes(taught_subjects: :lesson_types)
-    end
+    scope = scope.includes(taught_subjects: :lesson_types) if action_name.in?(%w[edit update])
     @teacher_record = scope.find_by(id: params[:id])
   end
 
@@ -323,8 +327,12 @@ class TeachersController < AppController
       languages: data.key?(:languages) ? Array(data[:languages]).compact_blank : fallback[:languages],
       tags: data.key?(:tags) ? Array(data[:tags]).compact_blank : fallback[:tags],
       availabilitySlots: availability_slots,
-      defaultLessonDurationMinutes: duration.to_i.positive? ? duration.to_i : fallback[:defaultLessonDurationMinutes] ||
-        TeacherProfile::DEFAULT_LESSON_DURATION_MINUTES,
+      defaultLessonDurationMinutes: if duration.to_i.positive?
+                                      duration.to_i
+                                    else
+                                      fallback[:defaultLessonDurationMinutes] ||
+                                            TeacherProfile::DEFAULT_LESSON_DURATION_MINUTES
+                                    end,
       lessonFormats: Array(data[:lesson_formats]).compact_blank.presence || fallback[:lessonFormats],
       defaultMeetingLink: data[:default_meeting_link].to_s,
       maxLessonsPerDay: data[:max_lessons_per_day],

@@ -88,7 +88,6 @@ module Lessons
       Students::LessonPricing.shared_price_cents_for_lesson_type(student_profiles: students, lesson_type:)
     end
 
-
     def apply_overlap_override(attrs)
       return unless ActiveModel::Type::Boolean.new.cast(@params[:allow_overlap])
 

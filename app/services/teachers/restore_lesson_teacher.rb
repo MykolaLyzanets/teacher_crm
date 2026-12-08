@@ -7,9 +7,7 @@ module Teachers
     end
 
     def call
-      if lesson.original_teacher_id.blank?
-        return { ok: false, message: I18n.t('app.teachers.absence_restore_none') }
-      end
+      return { ok: false, message: I18n.t('app.teachers.absence_restore_none') } if lesson.original_teacher_id.blank?
 
       if !lesson.substitution_substitute_assigned?
         return { ok: false, message: I18n.t('app.teachers.absence_restore_invalid') }
@@ -22,9 +20,7 @@ module Teachers
         substitution_status: nil
       )
 
-      if lesson.save
-        return { ok: true, lesson: lesson }
-      end
+      return { ok: true, lesson: } if lesson.save
 
       { ok: false, message: lesson.errors.full_messages.to_sentence }
     end

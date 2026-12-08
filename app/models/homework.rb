@@ -7,7 +7,7 @@ class Homework < ApplicationRecord
   include Homework::DashboardReview
 
   belongs_to :workspace, inverse_of: :homeworks
-  belongs_to :teacher, class_name: 'TeacherProfile', foreign_key: :teacher_id, inverse_of: :homeworks
+  belongs_to :teacher, class_name: 'TeacherProfile', inverse_of: :homeworks
   belongs_to :lesson, optional: true, inverse_of: :homework
   has_many :homework_students, dependent: :destroy, inverse_of: :homework
   has_many :students, through: :homework_students, source: :student, class_name: 'StudentProfile'
@@ -30,7 +30,8 @@ class Homework < ApplicationRecord
     ids = Array(raw_ids).map(&:to_s).compact_blank
     allowed = Material.linkable_to_homework(self).where(id: ids)
     transaction do
-      materials.where.not(id: allowed.select(:id)).update_all(homework_id: nil, homework_response_id: nil, lesson_id: nil)
+      materials.where.not(id: allowed.select(:id)).update_all(homework_id: nil, homework_response_id: nil,
+                                                              lesson_id: nil)
       allowed.update_all(
         homework_id: id,
         attachment_role: Material.attachment_roles[:assignment],
@@ -51,7 +52,7 @@ class Homework < ApplicationRecord
     allowed = workspace.materials.where(id: allowed_ids.uniq)
     transaction do
       Material.role_review.where(homework_response_id: response.id).where.not(id: allowed.select(:id))
-            .update_all(homework_id: nil, homework_response_id: nil)
+              .update_all(homework_id: nil, homework_response_id: nil)
       allowed.update_all(
         homework_id: id,
         homework_response_id: response.id,

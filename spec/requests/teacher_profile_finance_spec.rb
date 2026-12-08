@@ -30,7 +30,9 @@ RSpec.describe 'Teacher profile finance' do
 
   let(:workspace) { create(:workspace) }
   let(:owner) { workspace.owner.tap { |user| user.update!(workspace:, skip_workspace_presence: true) } }
-  let(:teacher) { create(:teacher_profile, workspace:, first_name: 'Finance', last_name: 'Teacher', compensation_percent: 50) }
+  let(:teacher) do
+    create(:teacher_profile, workspace:, first_name: 'Finance', last_name: 'Teacher', compensation_percent: 50)
+  end
   let(:student) { create(:student_profile, workspace:) }
 
   before { ensure_uah! }
@@ -49,9 +51,9 @@ RSpec.describe 'Teacher profile finance' do
     expect(response.body).to include(I18n.t('app.teachers.compensation_col'))
     expect(response.body).not_to include('section_title')
     expect(Finance::FinanceHelper.teacher_unpaid_cents(
-      teacher_profile: teacher,
-      currency: earning.currency
-    )).to eq(earning.earning_cents)
+             teacher_profile: teacher,
+             currency: earning.currency
+           )).to eq(earning.earning_cents)
   end
 
   it 'shows reversed earnings with status' do

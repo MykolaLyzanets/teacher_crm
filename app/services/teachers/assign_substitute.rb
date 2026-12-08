@@ -17,7 +17,7 @@ module Teachers
         lesson,
         absent_teacher_id: absence.teacher_id,
         teachers_scope: TeacherProfile.where(workspace_id: substitute.workspace_id),
-        absence: absence
+        absence:
       )
       if candidates.none? { |row| row.id == substitute.id }
         return failure(I18n.t('app.teachers.absence_substitute_unavailable'))
@@ -32,9 +32,7 @@ module Teachers
         substitution_status: :substitute_assigned
       )
 
-      if lesson.save
-        return { ok: true, lesson: lesson }
-      end
+      return { ok: true, lesson: } if lesson.save
 
       failure(lesson.errors.full_messages.to_sentence)
     end
@@ -44,7 +42,7 @@ module Teachers
     attr_reader :lesson, :absence, :substitute
 
     def failure(message)
-      { ok: false, message: message }
+      { ok: false, message: }
     end
   end
 end

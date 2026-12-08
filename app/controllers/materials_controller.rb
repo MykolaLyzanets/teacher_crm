@@ -11,9 +11,7 @@ class MaterialsController < AppController
 
   def create
     teacher = resolve_teacher
-    if teacher.blank?
-      return respond_material_error(I18n.t('app.materials.teacher_required'), :forbidden)
-    end
+    return respond_material_error(I18n.t('app.materials.teacher_required'), :forbidden) if teacher.blank?
 
     material = Material.build_from_upload(
       workspace: current_workspace,

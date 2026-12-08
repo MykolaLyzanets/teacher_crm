@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe LessonsHelper, type: :helper do
+RSpec.describe LessonsHelper do
   describe '#lesson_homework_status' do
     let(:workspace) { create(:workspace) }
     let(:teacher) { create(:teacher_profile, workspace:) }
@@ -39,7 +39,6 @@ RSpec.describe LessonsHelper, type: :helper do
 
       expect(status[:status]).to eq('reviewed')
     end
-
 
     it 'returns unassigned when lesson has no homework' do
       status = helper.lesson_homework_status(lesson.as_catalog)

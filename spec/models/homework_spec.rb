@@ -43,7 +43,10 @@ RSpec.describe Homework do
   end
 
   it 'enforces one homework per lesson in the database' do
-    lesson = create(:lesson, teacher:, status: :completed).tap { |record| record.students = [student]; record.save! }
+    lesson = create(:lesson, teacher:, status: :completed).tap do |record|
+      record.students = [student]
+      record.save!
+    end
     create(:homework, workspace:, teacher:, lesson:, students: [student])
 
     duplicate = build(:homework, workspace:, teacher:, lesson:, students: [])
@@ -65,7 +68,8 @@ RSpec.describe Homework do
     response_for(homework, status: :submitted, submitted_at: Time.current, written_response: 'Answer')
 
     expect(
-      homework.review_submissions!(decision: 'reviewed', feedback: 'Nice', score: '10/10', reviewer: teacher.user.reload)
+      homework.review_submissions!(decision: 'reviewed', feedback: 'Nice', score: '10/10',
+                                   reviewer: teacher.user.reload)
     ).to be(true)
 
     expect(homework.homework_responses.first.reload).to be_reviewed

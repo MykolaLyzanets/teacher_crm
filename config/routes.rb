@@ -136,7 +136,7 @@ Rails.application.routes.draw do
     patch 'homework_responses/:id/submit', to: 'homework_responses#submit', as: :submit_homework_response
 
     %w[reports messages].each do |page|
-      get page, to: 'pages#show', defaults: { page: page }, as: page
+      get page, to: 'pages#show', defaults: { page: }, as: page
     end
 
     match '*path', to: 'home#not_found', via: :all, constraints: lambda { |req|

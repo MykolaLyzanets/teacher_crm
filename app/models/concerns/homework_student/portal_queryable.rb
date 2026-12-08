@@ -15,7 +15,7 @@ module HomeworkStudent::PortalQueryable
 
       portal_ordered
         .includes(
-          { homework_response: [:reviewed_by, :materials] },
+          { homework_response: %i[reviewed_by materials] },
           homework: [:teacher, :materials, { lesson: %i[subject lesson_type teacher_profile] }]
         )
         .where(student_id: student_profile.id)
@@ -26,7 +26,7 @@ module HomeworkStudent::PortalQueryable
       portal_scope(student_profile).map(&:as_student_portal_item)
     end
 
-    def portal_summary(records, today: Date.current)
+    def portal_summary(records, today: Date.current) # rubocop:disable Lint/UnusedMethodArgument -- API compatibility
       todo = submitted = needs_attention = reviewed = 0
       Array(records).each do |record|
         item = record.is_a?(Hash) ? record : record.as_student_portal_item
@@ -36,7 +36,9 @@ module HomeworkStudent::PortalQueryable
         reviewed += 1 if tab == 'reviewed'
         facing = item[:facing].to_s
         due = item[:dueContext] || {}
-        needs_attention += 1 if facing == 'overdue' || facing == 'resubmission_requested' || (tab == 'todo' && due[:urgent])
+        if facing == 'overdue' || facing == 'resubmission_requested' || (tab == 'todo' && due[:urgent])
+          needs_attention += 1
+        end
       end
       { todo:, submitted:, reviewed:, needsAttention: needs_attention }
     end

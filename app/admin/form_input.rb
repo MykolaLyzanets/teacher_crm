@@ -23,7 +23,7 @@ module AdminFormInput
       collection = foreign_key_assoc.klass.order(:id).limit(500)
       form.input name,
                  as: :select,
-                 collection: collection,
+                 collection:,
                  include_blank: column_allows_blank?(col)
       return
     end

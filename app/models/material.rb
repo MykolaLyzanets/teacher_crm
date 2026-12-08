@@ -46,7 +46,7 @@ class Material < ApplicationRecord
 
   scope :linkable_to_homework, lambda { |homework|
     role_assignment.where(homework_response_id: nil)
-                 .where(homework_id: [nil, homework.id])
+                   .where(homework_id: [nil, homework.id])
   }
 
   def self.library_index_for(scope)
@@ -83,7 +83,7 @@ class Material < ApplicationRecord
   def as_library_entry
     {
       id: id.to_s,
-      title: title,
+      title:,
       type: portal_type_key,
       domain: link_domain,
       accessUrl: access_url
@@ -99,7 +99,7 @@ class Material < ApplicationRecord
   def as_homework_attachment_summary
     {
       id: id.to_s,
-      title: title,
+      title:,
       type: portal_type_key,
       name: title,
       accessUrl: access_url

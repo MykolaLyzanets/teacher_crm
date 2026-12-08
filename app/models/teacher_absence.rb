@@ -35,7 +35,7 @@ class TeacherAbsence < ApplicationRecord
   def self.covers_date?(teacher_id, date)
     return false if teacher_id.blank? || date.blank?
 
-    where(teacher_id: teacher_id).covering(date).exists?
+    where(teacher_id:).covering(date).exists?
   end
 
   private
@@ -50,8 +50,8 @@ class TeacherAbsence < ApplicationRecord
   def no_overlapping_period
     return if teacher_id.blank? || starts_on.blank? || ends_on.blank?
 
-    overlap = self.class.where(teacher_id: teacher_id).overlapping_period(starts_on, ends_on)
-    overlap = overlap.where.not(id: id) if persisted?
+    overlap = self.class.where(teacher_id:).overlapping_period(starts_on, ends_on)
+    overlap = overlap.where.not(id:) if persisted?
     return if !overlap.exists?
 
     errors.add(:base, I18n.t('app.teachers.absence_period_overlap'))
@@ -64,10 +64,10 @@ class TeacherAbsence < ApplicationRecord
     workspace_id = teacher_profile&.workspace_id
     return if workspace_id.blank?
 
-    scope = TeacherProfile.where(workspace_id: workspace_id)
+    scope = TeacherProfile.where(workspace_id:)
     count = Teachers::AbsenceAffectedLessons.new(absence: self, workspace_teachers_scope: scope).assigned_lesson_count
     return if count.zero?
 
-    errors.add(:base, I18n.t('app.teachers.absence_assigned_lessons_block', count: count))
+    errors.add(:base, I18n.t('app.teachers.absence_assigned_lessons_block', count:))
   end
 end

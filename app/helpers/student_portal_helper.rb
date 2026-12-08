@@ -4,9 +4,12 @@ module StudentPortalHelper
   def student_nav_items
     [
       { path: student_home_path, label: t('app.student_portal.nav.home'), icon: 'home', action: 'home' },
-      { path: student_calendar_path, label: t('app.student_portal.nav.calendar'), icon: 'calendar', action: 'calendar' },
-      { path: student_homework_path, label: t('app.student_portal.nav.homework'), icon: 'homework', action: 'homework' },
-      { path: student_materials_path, label: t('app.student_portal.nav.materials'), icon: 'folder', action: 'materials' },
+      { path: student_calendar_path, label: t('app.student_portal.nav.calendar'), icon: 'calendar',
+        action: 'calendar' },
+      { path: student_homework_path, label: t('app.student_portal.nav.homework'), icon: 'homework',
+        action: 'homework' },
+      { path: student_materials_path, label: t('app.student_portal.nav.materials'), icon: 'folder',
+        action: 'materials' },
       { path: student_payments_path, label: t('app.student_portal.nav.payments'), icon: 'wallet', action: 'payments' }
     ]
   end
@@ -44,10 +47,17 @@ module StudentPortalHelper
 
     minutes = total / 60
     remainder = total % 60
-    return format('%d:%02d', minutes, remainder) if minutes < 60
+    if minutes < 60
+      return format('%<minutes>d:%<remainder>02d', minutes:, remainder:)
+    end
 
     hours = minutes / 60
-    format('%d:%02d:%02d', hours, minutes % 60, remainder)
+    format(
+      '%<hours>d:%<minutes>02d:%<remainder>02d',
+      hours:,
+      minutes: minutes % 60,
+      remainder:
+    )
   end
 
   def portal_file_size_label(bytes)
@@ -84,15 +94,21 @@ module StudentPortalHelper
   end
 
   def portal_icon(name, size: 20, **options)
-    icon_tag(name, size: size, **options)
+    icon_tag(name, size:, **options)
   end
 
   def student_calendar_labels
     {
-      months: %w[january february march april may june july august september october november december].map { |key| t("app.calendar.months.#{key}") },
-      monthsShort: %w[jan feb mar apr may jun jul aug sep oct nov dec].map { |key| t("app.student_portal.calendar.months_short.#{key}") },
+      months: %w[january february march april may june july august september october november december].map do |key|
+                t("app.calendar.months.#{key}")
+              end,
+      monthsShort: %w[jan feb mar apr may jun jul aug sep oct nov dec].map do |key|
+                     t("app.student_portal.calendar.months_short.#{key}")
+                   end,
       weekdays: %w[mon tue wed thu fri sat sun].map { |key| t("app.calendar.weekdays_short.#{key}") },
-      weekdaysFull: %w[monday tuesday wednesday thursday friday saturday sunday].map { |key| t("app.calendar.weekdays.#{key}") },
+      weekdaysFull: %w[monday tuesday wednesday thursday friday saturday sunday].map do |key|
+                      t("app.calendar.weekdays.#{key}")
+                    end,
       locale: I18n.locale.to_s,
       noLessonsOn: t('app.student_portal.calendar.no_lessons_on'),
       emptyTitle: t('app.student_portal.calendar.empty_title'),
@@ -198,13 +214,17 @@ module StudentPortalHelper
       answerRequired: t('app.student_portal.homework.drawer.answer_required'),
       notEditable: t('app.student_portal.homework.drawer.not_editable'),
       submitFailed: t('app.student_portal.homework.drawer.submit_failed'),
-      monthsShort: %w[jan feb mar apr may jun jul aug sep oct nov dec].map { |key| t("app.student_portal.calendar.months_short.#{key}") },
-      weekdaysFull: %w[monday tuesday wednesday thursday friday saturday sunday].map { |key| t("app.calendar.weekdays.#{key}") },
+      monthsShort: %w[jan feb mar apr may jun jul aug sep oct nov dec].map do |key|
+                     t("app.student_portal.calendar.months_short.#{key}")
+                   end,
+      weekdaysFull: %w[monday tuesday wednesday thursday friday saturday sunday].map do |key|
+                      t("app.calendar.weekdays.#{key}")
+                    end,
       dueToday: t('app.student_portal.homework.due_today'),
       dueTomorrow: t('app.student_portal.homework.due_tomorrow'),
-      dueInDays: t('app.student_portal.homework.due_in_days', count: '__COUNT__').gsub('__COUNT__', '%{count}'),
+      dueInDays: t('app.student_portal.homework.due_in_days', count: '__COUNT__').gsub('__COUNT__', '%<count>s'),
       overdueOne: t('app.student_portal.homework.overdue_days', count: 1),
-      overdueOther: t('app.student_portal.homework.overdue_days', count: 2).gsub('2', '%{count}')
+      overdueOther: t('app.student_portal.homework.overdue_days', count: 2).gsub('2', '%<count>s')
     }
   end
 
@@ -243,11 +263,11 @@ module StudentPortalHelper
 
   def material_meta_line(item)
     parts = [t("app.student_portal.materials.types.#{item[:type]}", default: item[:type].to_s.humanize)]
-    if %w[video audio].include?(item[:type].to_s)
-      parts << portal_duration_label(item[:durationSeconds])
-    else
-      parts << portal_file_size_label(item[:size])
-    end
+    parts << if %w[video audio].include?(item[:type].to_s)
+               portal_duration_label(item[:durationSeconds])
+             else
+               portal_file_size_label(item[:size])
+             end
     parts << item[:domain]
     parts.compact_blank.join(' · ')
   end

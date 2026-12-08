@@ -30,10 +30,18 @@ RSpec.describe 'Student profile' do
     student = create(:student_profile)
     teacher = create(:teacher_profile, workspace: student.workspace, first_name: 'Anna')
     student.update!(teacher_profile: teacher)
-    open_lesson = create(:lesson, teacher:, status: :completed).tap { |l| l.students = [student]; l.save! }
-    late_lesson = create(:lesson, teacher:, status: :completed).tap { |l| l.students = [student]; l.save! }
-    create(:homework, workspace: student.workspace, teacher:, lesson: open_lesson, students: [student], title: 'Profile HW', due_at: 2.days.from_now)
-    create(:homework, workspace: student.workspace, teacher:, lesson: late_lesson, students: [student], title: 'Late HW', due_at: 2.days.ago)
+    open_lesson = create(:lesson, teacher:, status: :completed).tap do |l|
+      l.students = [student]
+      l.save!
+    end
+    late_lesson = create(:lesson, teacher:, status: :completed).tap do |l|
+      l.students = [student]
+      l.save!
+    end
+    create(:homework, workspace: student.workspace, teacher:, lesson: open_lesson, students: [student],
+                      title: 'Profile HW', due_at: 2.days.from_now)
+    create(:homework, workspace: student.workspace, teacher:, lesson: late_lesson, students: [student],
+                      title: 'Late HW', due_at: 2.days.ago)
     sign_in student.workspace.owner
 
     get student_path(id: student.id, tab: 'homework')
@@ -46,7 +54,7 @@ RSpec.describe 'Student profile' do
   end
 
   it 'renders an editable status select next to the edit action' do
-    student = create(:student_profile, status: :trial)
+    create(:student_profile, status: :trial)
     student = create(:student_profile, status: :trial)
     sign_in student.workspace.owner
 
@@ -77,7 +85,8 @@ RSpec.describe 'Student profile' do
     second = create(:student_profile, workspace:, status: :active)
     sign_in workspace.owner
 
-    get status_dialog_students_path, params: { student_ids: [first.id, second.id] }, headers: { 'Turbo-Frame' => 'status_dialog' }
+    get status_dialog_students_path, params: { student_ids: [first.id, second.id] },
+                                     headers: { 'Turbo-Frame' => 'status_dialog' }
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t('app.students.status_dialog_title'))

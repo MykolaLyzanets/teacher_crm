@@ -12,11 +12,11 @@ module StudentsHelper
   WEEK_DAYS = %w[Monday Tuesday Wednesday Thursday Friday Saturday Sunday].freeze
   ACADEMIC_YEARS = %w[2024/2025 2025/2026 2026/2027].freeze
   LEVELS = [
-    ['Beginner', 'beginner'],
-    ['Elementary', 'elementary'],
-    ['Intermediate', 'intermediate'],
-    ['Upper-intermediate', 'upper_intermediate'],
-    ['Advanced', 'advanced']
+    %w[Beginner beginner],
+    %w[Elementary elementary],
+    %w[Intermediate intermediate],
+    %w[Upper-intermediate upper_intermediate],
+    %w[Advanced advanced]
   ].freeze
   WEEKDAY_SHORT = {
     'Monday' => 'mon',
@@ -56,7 +56,7 @@ module StudentsHelper
 
   def student_initials(student)
     source = student_display_name(student)
-    parts = source.split(/\s+/).reject(&:blank?)
+    parts = source.split(/\s+/).compact_blank
     return 'ST' if parts.empty?
     return parts.first[0, 2].upcase if parts.size == 1
 
@@ -109,17 +109,38 @@ module StudentsHelper
 
   def student_stats_cards(stats)
     stats = stats.with_indifferent_access
+    total = stats[:totalStudents]
     cards = [
-      { id: 'all', label: t('app.students.stats_total'), value: stats[:totalStudents], support: t('app.students.stats_total_support'), icon: 'students', aria: t('app.students.stats_total_aria') },
-      { id: 'active', label: t('app.students.stats_active'), value: stats[:activeStudents], support: percent_of_total(stats[:activeStudents], stats[:totalStudents]), icon: 'grad', aria: t('app.students.stats_active_aria') }
+      {
+        id: 'all', label: t('app.students.stats_total'), value: total,
+        support: t('app.students.stats_total_support'), icon: 'students',
+        aria: t('app.students.stats_total_aria')
+      },
+      {
+        id: 'active', label: t('app.students.stats_active'), value: stats[:activeStudents],
+        support: percent_of_total(stats[:activeStudents], total), icon: 'grad',
+        aria: t('app.students.stats_active_aria')
+      }
     ]
     if student_profile_school_sections?
       cards += [
-        { id: 'assigned', label: t('app.students.stats_assigned'), value: stats[:assignedStudents], support: percent_of_total(stats[:assignedStudents], stats[:totalStudents]), icon: 'user-check', aria: t('app.students.stats_assigned_aria') },
-        { id: 'unassigned', label: t('app.students.stats_unassigned'), value: stats[:unassignedStudents], support: percent_of_total(stats[:unassignedStudents], stats[:totalStudents]), icon: 'user-x', aria: t('app.students.stats_unassigned_aria') }
+        {
+          id: 'assigned', label: t('app.students.stats_assigned'), value: stats[:assignedStudents],
+          support: percent_of_total(stats[:assignedStudents], total), icon: 'user-check',
+          aria: t('app.students.stats_assigned_aria')
+        },
+        {
+          id: 'unassigned', label: t('app.students.stats_unassigned'), value: stats[:unassignedStudents],
+          support: percent_of_total(stats[:unassignedStudents], total), icon: 'user-x',
+          aria: t('app.students.stats_unassigned_aria')
+        }
       ]
     end
-    cards << { id: 'newThisMonth', label: t('app.students.stats_new'), value: stats[:newThisMonth], support: student_monthly_change_text(stats[:monthlyChangePercent]), icon: 'chart-pie', aria: t('app.students.stats_new_aria') }
+    cards << {
+      id: 'newThisMonth', label: t('app.students.stats_new'), value: stats[:newThisMonth],
+      support: student_monthly_change_text(stats[:monthlyChangePercent]), icon: 'chart-pie',
+      aria: t('app.students.stats_new_aria')
+    }
     cards
   end
 
@@ -250,15 +271,22 @@ module StudentsHelper
       upcomingLessons: upcoming.size,
       nextLessonDate: upcoming.first&.dig(:date),
       homeworkCompletedPercent: homework_percent,
-      homeworkCompletedLabel: homework_items.empty? ? t('app.students.stats_homework_none') : t('app.students.stats_homework_of', done:, total: homework_items.size)
+      homeworkCompletedLabel: if homework_items.empty?
+                                t('app.students.stats_homework_none')
+                              else
+                                t(
+                                  'app.students.stats_homework_of', done:, total: homework_items.size
+                                )
+                              end
     }.with_indifferent_access
   end
 
   def student_activity_items(lessons:, homework:, notes:, finance: nil, include_finance: false)
     items = []
+    review_statuses = %w[needs_review needs_revision submitted]
     Array(homework).each do |item|
       facing = student_homework_facing(item)
-      next unless HOMEWORK_DONE_STATUSES.include?(facing) || %w[needs_review needs_revision submitted].include?(facing)
+      next if HOMEWORK_DONE_STATUSES.exclude?(facing) && review_statuses.exclude?(facing)
 
       items << {
         title: t('app.students.activity_homework', title: item[:title]),
@@ -277,15 +305,15 @@ module StudentsHelper
     if include_finance
       Array(finance&.dig(:transactions)).first(3).each do |item|
         items << {
-          title: item[:description].presence || t("app.payments.types.#{item[:type]}", default: item[:type].to_s.humanize),
+          title: item[:description].presence || t("app.payments.types.#{item[:type]}",
+                                                  default: item[:type].to_s.humanize),
           date: item[:date].to_s
         }
       end
     end
     items.select { |item| item[:date].present? }
          .sort_by { |item| item[:date].to_s }
-         .reverse
-         .first(6)
+         .last(6).reverse
   end
 
   def student_profile_stat_cards(stats)
@@ -437,7 +465,8 @@ module StudentsHelper
     if key.to_s == 'all'
       t('app.students.ledger_filter_all')
     else
-      t("app.students.ledger_filter_#{key}", default: t("app.student_portal.payments.filter_#{key}", default: key.humanize))
+      t("app.students.ledger_filter_#{key}",
+        default: t("app.student_portal.payments.filter_#{key}", default: key.humanize))
     end
   end
 
@@ -490,7 +519,7 @@ module StudentsHelper
     sorted = Array(transactions).sort_by { |item| [item[:date].to_s, item[:createdAt].to_s, item[:id].to_s] }
     running = 0
     rows = sorted.map do |item|
-      counted = item[:type].to_s != 'debt_allocation' && !%w[pending rejected].include?(item[:confirmationStatus].to_s)
+      counted = item[:type].to_s != 'debt_allocation' && %w[pending rejected].exclude?(item[:confirmationStatus].to_s)
       running += item[:amountCents].to_i if counted
       item.merge(balanceAfterCents: running)
     end
@@ -506,11 +535,12 @@ module StudentsHelper
   end
 
   def teacher_picker_name(teacher)
-    teacher[:displayName].presence || [teacher[:firstName], teacher[:lastName]].compact_blank.join(' ').presence || t('app.common.teacher')
+    teacher[:displayName].presence || [teacher[:firstName],
+                                       teacher[:lastName]].compact_blank.join(' ').presence || t('app.common.teacher')
   end
 
   def teacher_picker_initials(teacher)
-    parts = teacher_picker_name(teacher).split(/\s+/).reject(&:blank?)
+    parts = teacher_picker_name(teacher).split(/\s+/).compact_blank
     return 'T' if parts.empty?
     return parts.first[0, 2].upcase if parts.size == 1
 

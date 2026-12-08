@@ -13,9 +13,7 @@ module Teachers
         return { ok: false, message: I18n.t('app.lessons.not_confirmed', default: 'Lesson is not active') }
       end
 
-      if !lesson_in_absence?(lesson)
-        return { ok: false, message: I18n.t('app.teachers.absence_cancel_lesson_invalid') }
-      end
+      return { ok: false, message: I18n.t('app.teachers.absence_cancel_lesson_invalid') } if !lesson_in_absence?(lesson)
 
       lesson.substitute_assignment = true
       note = I18n.t(
@@ -35,9 +33,7 @@ module Teachers
         original_teacher_id: nil
       )
 
-      if lesson.save
-        return { ok: true }
-      end
+      return { ok: true } if lesson.save
 
       { ok: false, message: lesson.errors.full_messages.to_sentence }
     end
@@ -50,15 +46,13 @@ module Teachers
       return true if lesson.teacher_absence_id == absence.id
 
       Teachers::AbsenceAffectedLessons.new(
-        absence: absence,
+        absence:,
         workspace_teachers_scope: TeacherProfile.where(workspace_id: absence.teacher_profile.workspace_id)
       ).call[:lessons].any? { |row| row[:id].to_i == lesson.id }
     end
 
     def absence_reason_label
-      if absence.absence_other? && absence.reason_detail.present?
-        return absence.reason_detail
-      end
+      return absence.reason_detail if absence.absence_other? && absence.reason_detail.present?
 
       I18n.t("app.teachers.absence_types.#{absence.absence_type}", default: absence.absence_type.to_s.humanize)
     end

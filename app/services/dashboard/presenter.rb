@@ -165,7 +165,7 @@ module Dashboard
     def duration_hours(lesson)
       start_hour, start_min = lesson[:startTime].to_s.split(':').map(&:to_i)
       end_hour, end_min = lesson[:endTime].to_s.split(':').map(&:to_i)
-      ((end_hour * 60 + end_min) - (start_hour * 60 + start_min)) / 60.0
+      (((end_hour * 60) + end_min) - ((start_hour * 60) + start_min)) / 60.0
     rescue ArgumentError, TypeError
       1
     end

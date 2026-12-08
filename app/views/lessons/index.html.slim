@@ -34,7 +34,7 @@
         .lessons-page__search
           = lesson_icon 'search', size: 18
           input type="search" placeholder=t('app.lessons.search_placeholder') aria-label=t('app.lessons.search_aria') data-lessons-target="search" data-action="input->lessons#filter"
-        - unless @lock_teacher
+        - if !@lock_teacher
           select.lessons-page__select aria-label=t('app.lessons.filter_teacher') data-lessons-target="teacher" data-action="change->lessons#filter"
             option value="all" = t('app.lessons.all_teachers')
             - @teacher_names.each do |name|

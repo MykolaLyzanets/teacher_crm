@@ -18,7 +18,7 @@ module HomeworkStudent::TeacherSubmission
       studentId: student_id.to_s,
       name: student.display_label,
       initials: teacher_submission_initials(student.display_label),
-      status: status,
+      status:,
       statusLabel: I18n.t("app.homework.statuses.#{status}", default: status.humanize),
       statusTone: STATUS_TONE[status] || 'neutral',
       hasSubmission: response.submitted? || response.reviewed? || response.resubmission_requested?,

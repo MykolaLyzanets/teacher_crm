@@ -40,7 +40,7 @@ module TeacherAvailability
 
   def minutes_of(time)
     h, m = time.to_s.split(':').map(&:to_i)
-    (h || 0) * 60 + (m || 0)
+    ((h || 0) * 60) + (m || 0)
   end
 
   def timeline_bounds(slots)
@@ -87,5 +87,4 @@ module TeacherAvailability
 
     sort_slots(Array(profile.preferred_availability_slots))
   end
-
 end

@@ -9,9 +9,9 @@ class MaterialUploader < CarrierWave::Uploader::Base
   end
 
   def size_range
-    return 1..500.megabytes if model.kind_video? || video_content_type?
+    return 1..(500.megabytes) if model.kind_video? || video_content_type?
 
-    1..25.megabytes
+    1..(25.megabytes)
   end
 
   def video_content_type?

@@ -6,7 +6,7 @@ module Material::PortalPayload
   def as_portal_item
     {
       id: id.to_s,
-      title: title,
+      title:,
       type: portal_type_key,
       mimeType: content_type.to_s,
       size: byte_size.to_i,
@@ -19,7 +19,7 @@ module Material::PortalPayload
       sourceLabel: portal_source_label,
       homeworkId: homework_id&.to_s,
       studentIds: students.pluck(:id).map(&:to_s),
-      status: status,
+      status:,
       accessUrl: access_url,
       domain: link_domain
     }.with_indifferent_access

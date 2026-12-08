@@ -11,7 +11,7 @@ class StudentNote < ApplicationRecord
   belongs_to :author, class_name: 'User', inverse_of: :authored_student_notes
 
   validates :content, presence: true,
-                      length: { maximum: MAX_CONTENT_LENGTH, message: ->(_object, _data) {
+                      length: { maximum: MAX_CONTENT_LENGTH, message: lambda { |_object, _data|
                         I18n.t('app.students.timeline_note_too_long')
                       } }
   validate :author_shares_student_workspace

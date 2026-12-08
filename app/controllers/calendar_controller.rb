@@ -50,7 +50,7 @@ class CalendarController < AppController
   end
 
   def calendar_teacher_absences_json
-    teacher_ids = Array(@teachers).map { |row| row[:id] }
+    teacher_ids = Array(@teachers).pluck(:id)
     return '[]' if teacher_ids.empty?
 
     TeacherAbsence.where(teacher_id: teacher_ids).map do |absence|
@@ -65,9 +65,7 @@ class CalendarController < AppController
   end
 
   def absence_reason_label_for_calendar(absence)
-    if absence.absence_other? && absence.reason_detail.present?
-      return absence.reason_detail
-    end
+    return absence.reason_detail if absence.absence_other? && absence.reason_detail.present?
 
     I18n.t("app.teachers.absence_types.#{absence.absence_type}", default: absence.absence_type.to_s.humanize)
   end

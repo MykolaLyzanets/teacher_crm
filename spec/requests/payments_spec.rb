@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'Payments', type: :request do
+RSpec.describe 'Payments' do
   def ensure_uah!
     Currency.find_or_create_by!(code: 'UAH') do |currency|
       currency.name = 'Ukrainian hryvnia'
@@ -164,5 +164,4 @@ RSpec.describe 'Payments', type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t('app.payments.forbidden_text'))
   end
-
 end

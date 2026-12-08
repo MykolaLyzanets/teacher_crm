@@ -63,12 +63,13 @@ RSpec.describe Registrations::CreateOwner do
         user = build_signup_user
 
         expect { call(user:).save }.to change(User, :count).by(1)
-          .and change(Workspace, :count).by(1)
-          .and change(TeacherProfile, :count).by(1)
+                                                           .and change(Workspace, :count).by(1)
+                                                                                         .and change(TeacherProfile,
+                                                                                                     :count).by(1)
       end
 
       it 'accepts common truthy values for terms' do
-        user = build_signup_user
+        build_signup_user
 
         %w[1 true on].each do |terms|
           u = build_signup_user(email: "solo-#{terms}@example.com")

@@ -31,11 +31,12 @@ module Students
       types = LessonType.where(id: records.map(&:lesson_type_id).uniq).index_by(&:id)
       subjects = Subject.where(id: types.values.map(&:subject_id).uniq).index_by(&:id)
 
-      records.sort_by do |row|
+      ordered = records.sort_by do |row|
         type = types[row.lesson_type_id]
         subject = subjects[type&.subject_id]
         [subject&.name.to_s, type&.name.to_s]
-      end.map do |row|
+      end
+      ordered.map do |row|
         type = types.fetch(row.lesson_type_id)
         subject = subjects.fetch(type.subject_id)
         {
@@ -52,7 +53,7 @@ module Students
     def price_cents_for(student_profile:, lesson_type_id:)
       return if student_profile.blank? || lesson_type_id.blank?
 
-      student_profile.student_lesson_type_prices.find_by(lesson_type_id: lesson_type_id)&.price_cents
+      student_profile.student_lesson_type_prices.find_by(lesson_type_id:)&.price_cents
     end
 
     def price_cents_for_lesson_type(student_profile:, lesson_type:)
@@ -79,20 +80,19 @@ module Students
       prices.first
     end
 
-
     def price_cents_for_names(student_profile:, subject_name:, lesson_type_name:)
       subject_key = normalize_label(subject_name)
       type_key = normalize_label(lesson_type_name)
       return if subject_key.blank? || type_key.blank?
 
       student_profile.student_lesson_type_prices
-                   .joins(lesson_type: :subject)
-                   .where(
-                     'LOWER(TRIM(subjects.name)) = ? AND LOWER(TRIM(lesson_types.name)) = ?',
-                     subject_key,
-                     type_key
-                   )
-                   .pick(:price_cents)
+                     .joins(lesson_type: :subject)
+                     .where(
+                       'LOWER(TRIM(subjects.name)) = ? AND LOWER(TRIM(lesson_types.name)) = ?',
+                       subject_key,
+                       type_key
+                     )
+                     .pick(:price_cents)
     end
 
     def normalize_label(value)
@@ -101,7 +101,7 @@ module Students
 
     def sync!(student_profile:, raw:)
       rows = parse(raw)
-      type_ids = rows.map { |row| row[:lesson_type_id] }
+      type_ids = rows.pluck(:lesson_type_id)
       allowed_ids = LessonType.joins(:subject)
                               .where(id: type_ids, subjects: { workspace_id: student_profile.workspace_id })
                               .pluck(:id)
@@ -112,7 +112,7 @@ module Students
         scope.where.not(lesson_type_id: allowed_ids).delete_all
 
         rows.each do |row|
-          next if !allowed_ids.include?(row[:lesson_type_id])
+          next if allowed_ids.exclude?(row[:lesson_type_id])
 
           record = scope.find_or_initialize_by(lesson_type_id: row[:lesson_type_id])
           record.workspace = student_profile.workspace

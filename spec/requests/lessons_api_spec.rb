@@ -191,7 +191,7 @@ RSpec.describe 'Lesson scheduling API' do
   end
 
   it 'does not let a regular teacher create a lesson' do
-    workspace, teacher, subject_record, lesson_type, student = graph
+    _, teacher, subject_record, lesson_type, student = graph
     sign_in teacher.user
 
     expect do
@@ -202,7 +202,7 @@ RSpec.describe 'Lesson scheduling API' do
   end
 
   it 'lets a senior teacher create a lesson' do
-    workspace, teacher, subject_record, lesson_type, student = graph
+    _, teacher, subject_record, lesson_type, student = graph
     teacher.update!(senior_teacher: true)
     sign_in teacher.user
 
@@ -959,7 +959,8 @@ RSpec.describe 'Lesson scheduling API' do
     )
     sign_in workspace.owner
 
-    get cancel_dialog_lesson_path(id: lesson.id, reason: 'student_no_show'), headers: { 'Turbo-Frame' => 'lesson_dialog' }
+    get cancel_dialog_lesson_path(id: lesson.id, reason: 'student_no_show'),
+        headers: { 'Turbo-Frame' => 'lesson_dialog' }
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t('app.lessons.missed_title'))
@@ -1060,7 +1061,6 @@ RSpec.describe 'Lesson scheduling API' do
     expect(response.body).to include(%(data-homework-badge=""&gt;#{I18n.t('app.homework.statuses.reviewed')}))
       .or include(%(data-homework-badge="">#{I18n.t('app.homework.statuses.reviewed')}))
   end
-
 
   it 'renders the materials library page' do
     workspace, = graph

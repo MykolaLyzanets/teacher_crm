@@ -9,6 +9,7 @@ class Lesson < ApplicationRecord
   }.freeze
 
   attr_accessor :substitute_assignment
+
   LOCATIONS = { online: 0, in_person: 1 }.freeze
   ATTENDANCES = { pending: 0, present: 1, late: 2, absent: 3, excused: 4 }.freeze
 
@@ -60,7 +61,6 @@ class Lesson < ApplicationRecord
 
     lesson_type&.price_cents
   end
-
 
   def billed_currency
     Finance::FinanceHelper::FINANCE_CURRENCY_CODE
@@ -119,7 +119,7 @@ class Lesson < ApplicationRecord
       cancelledById: cancelled_by_id,
       chargeDecision: charge_decision,
       chargedCents: charged_cents,
-      createdAt: created_at&.iso8601,
+      createdAt: created_at&.iso8601
     }.with_indifferent_access
   end
 
@@ -163,7 +163,6 @@ class Lesson < ApplicationRecord
       lesson_type:
     )
   end
-
 
   def ends_after_starts
     return if starts_at.blank? || ends_at.blank? || starts_at < ends_at

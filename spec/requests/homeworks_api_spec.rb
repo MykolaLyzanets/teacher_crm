@@ -229,7 +229,8 @@ RSpec.describe 'Homeworks API' do
 
     it 'clears resubmission_due_at when marking reviewed' do
       homework = create(:homework, workspace:, teacher:, students: [student], resubmission_due_at: 3.days.from_now)
-      homework.homework_responses.first.update!(status: :submitted, submitted_at: Time.current, written_response: 'Done.')
+      homework.homework_responses.first.update!(status: :submitted, submitted_at: Time.current,
+                                                written_response: 'Done.')
       sign_in workspace.owner
 
       post review_homework_path(id: homework.id), params: { decision: 'reviewed', feedback: 'Great job.' }, as: :json
@@ -240,10 +241,12 @@ RSpec.describe 'Homeworks API' do
 
     it 'requires feedback when requesting revision' do
       homework = create(:homework, workspace:, teacher:, students: [student])
-      homework.homework_responses.first.update!(status: :submitted, submitted_at: Time.current, written_response: 'Done.')
+      homework.homework_responses.first.update!(status: :submitted, submitted_at: Time.current,
+                                                written_response: 'Done.')
       sign_in workspace.owner
 
-      post review_homework_path(id: homework.id), params: { decision: 'resubmission_requested', feedback: '' }, as: :json
+      post review_homework_path(id: homework.id), params: { decision: 'resubmission_requested', feedback: '' },
+                                                  as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(json_response['errors'].join).to include(I18n.t('app.homework.feedback_required_error'))

@@ -38,10 +38,10 @@ module Teachers
       linked = []
       if absence.id.present?
         linked = Lesson.confirmed
-                     .where(teacher_absence_id: absence.id)
-                     .includes(:subject, :teacher_profile, :original_teacher, :students)
-                     .to_a
-                     .select { |lesson| counts_toward_absence_period?(lesson) }
+                       .where(teacher_absence_id: absence.id)
+                       .includes(:subject, :teacher_profile, :original_teacher, :students)
+                       .to_a
+                       .select { |lesson| counts_toward_absence_period?(lesson) }
       end
 
       period = lessons_for_teacher_in_period
@@ -55,11 +55,11 @@ module Teachers
       db_range = pad_start.beginning_of_day..pad_end.end_of_day
 
       Lesson.confirmed
-        .where(teacher_id: absence.teacher_id)
-        .where(starts_at: db_range)
-        .includes(:subject, :teacher_profile, :original_teacher, :students)
-        .to_a
-        .select { |lesson| date_in_absence_period?(lesson) }
+            .where(teacher_id: absence.teacher_id)
+            .where(starts_at: db_range)
+            .includes(:subject, :teacher_profile, :original_teacher, :students)
+            .to_a
+            .select { |lesson| date_in_absence_period?(lesson) }
     end
 
     def date_in_absence_period?(lesson)
@@ -69,17 +69,11 @@ module Teachers
 
     def counts_toward_absence_period?(lesson)
       anchor = absence_anchor_date(lesson)
-      if anchor >= absence.starts_on && anchor <= absence.ends_on
-        return true
-      end
+      return true if anchor >= absence.starts_on && anchor <= absence.ends_on
 
-      if lesson.teacher_absence_id != absence.id || !lesson.substitution_rescheduled?
-        return false
-      end
+      return false if lesson.teacher_absence_id != absence.id || !lesson.substitution_rescheduled?
 
-      if lesson.has_attribute?(:rescheduled_from) && lesson[:rescheduled_from].present?
-        return false
-      end
+      return false if lesson.has_attribute?(:rescheduled_from) && lesson[:rescheduled_from].present?
 
       true
     end
@@ -119,7 +113,7 @@ module Teachers
         teacherLine: teacher_line(lesson),
         canRestore: can_restore?(lesson),
         canCancel: lesson.confirmed?,
-        canAssign: !%w[substitute_assigned rescheduled restored].include?(raw_status),
+        canAssign: %w[substitute_assigned rescheduled restored].exclude?(raw_status),
         substituteCandidates: candidates.map { |teacher| { id: teacher.id, name: teacher.display_label } },
         rescheduleDate: local_start.to_date.iso8601
       }.with_indifferent_access
@@ -137,9 +131,7 @@ module Teachers
     end
 
     def absence_reason_label
-      if absence.absence_other? && absence.reason_detail.present?
-        return absence.reason_detail
-      end
+      return absence.reason_detail if absence.absence_other? && absence.reason_detail.present?
 
       I18n.t("app.teachers.absence_types.#{absence.absence_type}", default: absence.absence_type.to_s.humanize)
     end
@@ -153,19 +145,11 @@ module Teachers
 
     def substitution_status(lesson)
       stored = lesson.substitution_status
-      if stored == 'substitute_assigned'
-        return 'substitute_assigned'
-      end
-      if stored == 'rescheduled'
-        return 'rescheduled'
-      end
-      if stored == 'restored' && lesson.teacher_id != absence.teacher_id
-        return 'restored'
-      end
+      return 'substitute_assigned' if stored == 'substitute_assigned'
+      return 'rescheduled' if stored == 'rescheduled'
+      return 'restored' if stored == 'restored' && lesson.teacher_id != absence.teacher_id
 
-      if lesson.teacher_id == absence.teacher_id
-        return 'needs_replacement'
-      end
+      return 'needs_replacement' if lesson.teacher_id == absence.teacher_id
 
       'needs_replacement'
     end
@@ -175,7 +159,7 @@ module Teachers
         lesson,
         absent_teacher_id: absence.teacher_id,
         teachers_scope: workspace_teachers_scope,
-        absence: absence
+        absence:
       )
     end
 
@@ -184,7 +168,7 @@ module Teachers
         lessons,
         absent_teacher_id: absence.teacher_id,
         teachers_scope: workspace_teachers_scope,
-        absence: absence
+        absence:
       ).map { |teacher| { id: teacher.id, name: teacher.display_label } }
     end
 

@@ -7,6 +7,7 @@ module Finance
 
     CHARGEABLE = %w[present late absent].freeze
 
+    # rubocop:disable Metrics/ParameterLists -- keep charge aliases + attendance map together
     def initialize(lesson:, created_by:, price_cents: nil, charge_cents: nil, pay_teacher: true,
                    create_teacher_earning: nil, student_attendances: nil)
       @lesson = lesson
@@ -15,6 +16,7 @@ module Finance
       @pay_teacher = create_teacher_earning.nil? ? pay_teacher : create_teacher_earning
       @by_student = plain_status_map(student_attendances)
     end
+    # rubocop:enable Metrics/ParameterLists
 
     attr_reader :lesson, :student_transactions, :teacher_earnings, :errors
 
@@ -54,10 +56,7 @@ module Finance
     rescue ActiveRecord::RecordNotUnique
       load_existing_records
       true
-    rescue ActiveRecord::RecordInvalid => e
-      errors.add(:base, e.message)
-      false
-    rescue Finance::WorkspaceMismatchError => e
+    rescue ActiveRecord::RecordInvalid, Finance::WorkspaceMismatchError => e
       errors.add(:base, e.message)
       false
     end
@@ -88,7 +87,7 @@ module Finance
 
     def amount_for(student)
       return 0 if !lesson.charge_decision_charge?
-      return 0 if !CHARGEABLE.include?(status_of(student))
+      return 0 if CHARGEABLE.exclude?(status_of(student))
 
       personal = Students::LessonPricing.price_cents_for_lesson_type(
         student_profile: student,

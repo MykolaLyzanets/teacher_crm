@@ -15,8 +15,14 @@ class TeacherPayoutAllocation < ApplicationRecord
   def payout_matches_earning_scope
     return if teacher_payout.blank? || teacher_earning.blank?
 
-    errors.add(:teacher_earning_id, 'must belong to the same workspace as the payout') if teacher_payout.workspace_id != teacher_earning.workspace_id
-    errors.add(:teacher_earning_id, 'must belong to the same teacher as the payout') if teacher_payout.teacher_profile_id != teacher_earning.teacher_profile_id
-    errors.add(:teacher_earning_id, 'must use the same currency as the payout') if teacher_payout.currency_id != teacher_earning.currency_id
+    if teacher_payout.workspace_id != teacher_earning.workspace_id
+      errors.add(:teacher_earning_id, 'must belong to the same workspace as the payout')
+    end
+    if teacher_payout.teacher_profile_id != teacher_earning.teacher_profile_id
+      errors.add(:teacher_earning_id, 'must belong to the same teacher as the payout')
+    end
+    if teacher_payout.currency_id != teacher_earning.currency_id
+      errors.add(:teacher_earning_id, 'must use the same currency as the payout')
+    end
   end
 end

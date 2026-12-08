@@ -70,7 +70,7 @@ RSpec.describe 'Lessons::RecordOutcome attendance and charging' do
       'absent' => { charge: true, overall: 'absent' },
       'excused' => { charge: false, overall: 'excused' }
     }.each do |attendance, expectation|
-      it "attendance=#{attendance}: #{expectation[:charge] ? 'charges' : 'does not charge'} #{individual_price} and sets overall=#{expectation[:overall]}" do
+      it "attendance=#{attendance} → overall=#{expectation[:overall]}, charge=#{expectation[:charge]}" do
         lesson = individual_lesson(price_cents: individual_price)
         complete!(lesson, attendance:)
 
@@ -106,14 +106,18 @@ RSpec.describe 'Lessons::RecordOutcome attendance and charging' do
     let(:teacher) { create(:teacher_profile) }
     let(:subject_record) { create(:subject, teacher_profile: teacher) }
     let(:lesson_type) { create(:lesson_type, :group, subject: subject_record, price_cents: nil) }
-    let(:alice) { create(:student_profile, workspace: teacher.workspace, teacher_profile: teacher, first_name: 'Alice') }
+    let(:alice) do
+      create(:student_profile, workspace: teacher.workspace, teacher_profile: teacher, first_name: 'Alice')
+    end
     let(:bob) { create(:student_profile, workspace: teacher.workspace, teacher_profile: teacher, first_name: 'Bob') }
     let(:alice_price) { 30_000 }
     let(:bob_price) { 30_000 }
 
     def set_prices!(alice_cents: alice_price, bob_cents: bob_price)
-      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: alice, lesson_type:, price_cents: alice_cents, currency: 'UAH')
-      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: bob, lesson_type:, price_cents: bob_cents, currency: 'UAH')
+      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: alice, lesson_type:,
+                                     price_cents: alice_cents, currency: 'UAH')
+      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: bob, lesson_type:,
+                                     price_cents: bob_cents, currency: 'UAH')
     end
 
     def group_lesson
@@ -156,7 +160,7 @@ RSpec.describe 'Lessons::RecordOutcome attendance and charging' do
       %w[late attended] => { charged: %i[alice bob], overall: 'late', total: 60_000 },
       %w[absent attended] => { charged: %i[alice bob], overall: 'absent', total: 60_000 }
     }.each do |(alice_status, bob_status), expectation|
-      it "Alice=#{alice_status}, Bob=#{bob_status}: charges #{expectation[:charged].inspect}, overall=#{expectation[:overall]}, total=#{expectation[:total]}" do
+      it "Alice=#{alice_status}, Bob=#{bob_status} → overall=#{expectation[:overall]}" do
         set_prices!
         lesson = group_lesson
         complete!(lesson, attendance: 'attended', student_attendances: attendances(alice_status, bob_status))
@@ -242,12 +246,14 @@ RSpec.describe 'Lessons::RecordOutcome attendance and charging' do
       lesson = group_lesson
       complete!(lesson, attendance: 'present')
 
-      expect(charged_student_ids(lesson)).to match_array([alice.id, bob.id])
+      expect(charged_student_ids(lesson)).to contain_exactly(alice.id, bob.id)
       expect(lesson.charged_cents).to eq(60_000)
     end
 
     context 'with three students' do
-      let(:cara) { create(:student_profile, workspace: teacher.workspace, teacher_profile: teacher, first_name: 'Cara') }
+      let(:cara) do
+        create(:student_profile, workspace: teacher.workspace, teacher_profile: teacher, first_name: 'Cara')
+      end
 
       before do
         set_prices!(alice_cents: 10_000, bob_cents: 20_000)
@@ -391,8 +397,10 @@ RSpec.describe 'Lessons::RecordOutcome attendance and charging' do
     let(:second) { create(:student_profile, workspace: teacher.workspace, teacher_profile: teacher) }
 
     before do
-      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: first, lesson_type:, price_cents: 20_000, currency: 'UAH')
-      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: second, lesson_type:, price_cents: 15_000, currency: 'UAH')
+      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: first, lesson_type:,
+                                     price_cents: 20_000, currency: 'UAH')
+      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: second, lesson_type:,
+                                     price_cents: 15_000, currency: 'UAH')
     end
 
     def cancel!(lesson, charge_decision:, student_attendances: nil, via_parameters: false)

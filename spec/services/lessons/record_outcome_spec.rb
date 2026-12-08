@@ -326,7 +326,7 @@ RSpec.describe Lessons::RecordOutcome do
       students = create_list(:student_profile, 2, workspace: teacher.workspace, teacher_profile: teacher)
       lesson = build(
         :lesson,
-        teacher: teacher,
+        teacher:,
         subject:,
         lesson_type:,
         with_student: false,
@@ -350,7 +350,8 @@ RSpec.describe Lessons::RecordOutcome do
       teacher = create(:teacher_profile)
       subject = create(:subject, teacher_profile: teacher)
       lesson_type = create(:lesson_type, :group, subject:, price_cents: nil)
-      present_student, excused_student = create_list(:student_profile, 2, workspace: teacher.workspace, teacher_profile: teacher)
+      present_student, excused_student = create_list(:student_profile, 2, workspace: teacher.workspace,
+                                                                          teacher_profile: teacher)
       [present_student, excused_student].each do |profile|
         StudentLessonTypePrice.create!(
           workspace: teacher.workspace,
@@ -407,7 +408,8 @@ RSpec.describe Lessons::RecordOutcome do
       teacher = create(:teacher_profile)
       subject = create(:subject, teacher_profile: teacher)
       lesson_type = create(:lesson_type, :group, subject:, price_cents: nil)
-      present_student, excused_student = create_list(:student_profile, 2, workspace: teacher.workspace, teacher_profile: teacher)
+      present_student, excused_student = create_list(:student_profile, 2, workspace: teacher.workspace,
+                                                                          teacher_profile: teacher)
       [present_student, excused_student].each do |profile|
         StudentLessonTypePrice.create!(
           workspace: teacher.workspace,
@@ -459,7 +461,6 @@ RSpec.describe Lessons::RecordOutcome do
       expect(TeacherEarning.where(lesson_id: lesson.id)).to be_empty
     end
 
-
     it 'creates cancellation charges when charge_decision is charge' do
       lesson = build_lesson(price_cents: 2500)
       described_class.new(
@@ -476,8 +477,10 @@ RSpec.describe Lessons::RecordOutcome do
       subject_record = create(:subject, teacher_profile: teacher)
       lesson_type = create(:lesson_type, :group, subject: subject_record, price_cents: nil)
       first, second = create_list(:student_profile, 2, workspace: teacher.workspace, teacher_profile: teacher)
-      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: first, lesson_type:, price_cents: 20_000, currency: 'UAH')
-      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: second, lesson_type:, price_cents: 15_000, currency: 'UAH')
+      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: first, lesson_type:,
+                                     price_cents: 20_000, currency: 'UAH')
+      StudentLessonTypePrice.create!(workspace: teacher.workspace, student_profile: second, lesson_type:,
+                                     price_cents: 15_000, currency: 'UAH')
       lesson = build(
         :lesson,
         teacher:,

@@ -12,7 +12,6 @@ require 'capistrano/rails/migrations'
 require 'capistrano/sidekiq'
 
 install_plugin Capistrano::SCM::Git
-#
 install_plugin Capistrano::Sidekiq
 install_plugin Capistrano::Sidekiq::Systemd
 

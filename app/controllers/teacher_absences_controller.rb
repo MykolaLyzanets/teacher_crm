@@ -69,7 +69,8 @@ class TeacherAbsencesController < AppController
 
     lesson = lessons_scope.find_by(id: params[:lesson_id])
     if lesson.blank?
-      return render json: { ok: false, message: I18n.t('app.lessons.not_found', default: 'Lesson not found') }, status: :not_found
+      return render json: { ok: false, message: I18n.t('app.lessons.not_found', default: 'Lesson not found') },
+                    status: :not_found
     end
 
     substitute = teacher_profiles_scope.active.find_by(id: params[:substitute_teacher_id])
@@ -78,9 +79,7 @@ class TeacherAbsencesController < AppController
     end
 
     result = Teachers::AssignSubstitute.new(lesson:, absence: @absence, substitute:).call
-    if result[:ok]
-      return render json: { ok: true }
-    end
+    return render json: { ok: true } if result[:ok]
 
     render json: { ok: false, message: result[:message] }, status: :unprocessable_entity
   end
@@ -90,13 +89,12 @@ class TeacherAbsencesController < AppController
 
     lesson = lessons_scope.find_by(id: params[:lesson_id])
     if lesson.blank?
-      return render json: { ok: false, message: I18n.t('app.lessons.not_found', default: 'Lesson not found') }, status: :not_found
+      return render json: { ok: false, message: I18n.t('app.lessons.not_found', default: 'Lesson not found') },
+                    status: :not_found
     end
 
     result = Teachers::CancelAffectedLesson.new(lesson:, absence: @absence, actor: current_user).call
-    if result[:ok]
-      return render json: { ok: true }
-    end
+    return render json: { ok: true } if result[:ok]
 
     render json: { ok: false, message: result[:message] }, status: :unprocessable_entity
   end
@@ -106,13 +104,12 @@ class TeacherAbsencesController < AppController
 
     lesson = lessons_scope.find_by(id: params[:lesson_id])
     if lesson.blank?
-      return render json: { ok: false, message: I18n.t('app.lessons.not_found', default: 'Lesson not found') }, status: :not_found
+      return render json: { ok: false, message: I18n.t('app.lessons.not_found', default: 'Lesson not found') },
+                    status: :not_found
     end
 
     result = Teachers::RestoreLessonTeacher.new(lesson:).call
-    if result[:ok]
-      return render json: { ok: true }
-    end
+    return render json: { ok: true } if result[:ok]
 
     render json: { ok: false, message: result[:message] }, status: :unprocessable_entity
   end
@@ -121,13 +118,11 @@ class TeacherAbsencesController < AppController
     return if performed?
 
     lesson = lessons_scope.find_by(id: params[:lesson_id])
-    if lesson.blank?
-      return head :not_found
-    end
+    return head :not_found if lesson.blank?
 
     @lesson = lessons_scope
-                .includes(:subject, :lesson_type, :students, :teacher_profile, :original_teacher)
-                .find(lesson.id)
+              .includes(:subject, :lesson_type, :students, :teacher_profile, :original_teacher)
+              .find(lesson.id)
     @teachers = teacher_profiles_scope.active.order(:first_name, :last_name)
     render :reschedule_dialog, layout: false
   end
@@ -137,9 +132,7 @@ class TeacherAbsencesController < AppController
 
     lesson = lessons_scope.find_by(id: params[:lesson_id])
     teacher = teacher_profiles_scope.find_by(id: params[:teacher_id])
-    if lesson.blank? || teacher.blank?
-      return head :not_found
-    end
+    return head :not_found if lesson.blank? || teacher.blank?
 
     date = parse_date(params[:date])
     payload = Teachers::RescheduleAffectedLesson.check(
@@ -158,7 +151,8 @@ class TeacherAbsencesController < AppController
     lesson = lessons_scope.find_by(id: params[:lesson_id])
     teacher = teacher_profiles_scope.active.find_by(id: params[:teacher_id])
     if lesson.blank? || teacher.blank?
-      return render json: { ok: false, message: I18n.t('app.lessons.not_found', default: 'Lesson not found') }, status: :not_found
+      return render json: { ok: false, message: I18n.t('app.lessons.not_found', default: 'Lesson not found') },
+                    status: :not_found
     end
 
     date = parse_date(params[:date])
@@ -170,9 +164,7 @@ class TeacherAbsencesController < AppController
       start_time: params[:start_time],
       end_time: params[:end_time]
     ).call
-    if result[:ok]
-      return render json: { ok: true }
-    end
+    return render json: { ok: true } if result[:ok]
 
     render json: { ok: false, message: result[:message] }, status: :unprocessable_entity
   end
@@ -210,9 +202,9 @@ class TeacherAbsencesController < AppController
     if params[:review_lessons].present?
       notice = I18n.t('app.teachers.absence_recorded')
       if affected.positive?
-        redirect_to teacher_path(@teacher, manage_absence: absence.id), notice: notice
+        redirect_to(teacher_path(@teacher, manage_absence: absence.id), notice:)
       else
-        redirect_to teacher_path(@teacher), notice: notice
+        redirect_to teacher_path(@teacher), notice:
       end
       return
     end
@@ -222,19 +214,17 @@ class TeacherAbsencesController < AppController
              else
                I18n.t('app.teachers.absence_recorded')
              end
-    redirect_to teacher_path(@teacher), notice: notice
+    redirect_to teacher_path(@teacher), notice:
   end
 
   def affected_stats(starts_on, ends_on)
-    if starts_on.blank? || ends_on.blank?
-      return { lessons: 0, students: 0 }
-    end
+    return { lessons: 0, students: 0 } if starts_on.blank? || ends_on.blank?
 
     preview_absence = TeacherAbsence.new(
       teacher_id: @teacher.id,
       teacher_profile: @teacher,
-      starts_on: starts_on,
-      ends_on: ends_on
+      starts_on:,
+      ends_on:
     )
     rows = Teachers::AbsenceAffectedLessons.new(
       absence: preview_absence,
