@@ -98,9 +98,9 @@
               col.students-page__ledger-col-date
               col.students-page__ledger-col-details
               col.students-page__ledger-col-num
-              col.students-page__ledger-col-num
+              col.students-page__ledger-col-balance
               - if can_manage_payments?
-                col.students-page__ledger-col-num
+                col.students-page__ledger-col-actions
             thead
               tr
                 th = t('app.students.col_date')
@@ -141,10 +141,10 @@
                               = icon_tag 'calendar-event', size: 14
                               span = t('app.students.ledger_view_lesson')
                   td.students-page__ledger-num
-                    - unless unconfirmed
-                      span class=(item[:amountCents].to_i.negative? ? 'students-page__ledger-amount is-neg' : 'students-page__ledger-amount is-pos')
-                        = signed_money_label(item[:amountCents], item[:currency].presence || currency)
-                  td.students-page__ledger-num
+                    - amount_tone = item[:amountCents].to_i.negative? ? 'is-neg' : 'is-pos'
+                    - amount_class = ['students-page__ledger-amount', amount_tone, ('is-muted' if unconfirmed)].compact.join(' ')
+                    span class=amount_class = signed_money_label(item[:amountCents], item[:currency].presence || currency)
+                  td.students-page__ledger-num.students-page__ledger-balance
                     - if unconfirmed
                       span.students-page__ledger-muted = t('app.students.balance_not_applied')
                     - elsif item[:balanceAfterCents]
@@ -153,7 +153,7 @@
                     - else
                       span.students-page__ledger-muted —
                   - if can_manage_payments?
-                    td.students-page__ledger-num
+                    td.students-page__ledger-num.students-page__ledger-actions-cell
                       - if item[:confirmationStatus].to_s == 'pending' && item[:paymentId].present?
                         .students-page__ledger-actions
                           button.students-page__text-link type="button" data-action="payments#confirmPending" data-payment-id=item[:paymentId] = t('app.payments.confirm')

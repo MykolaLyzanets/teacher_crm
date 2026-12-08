@@ -64,6 +64,53 @@ RSpec.describe 'Student profile payments' do
     expect(Finance::StudentBalance.new(student_profile: student.reload).balance_cents).to eq(-3000)
   end
 
+  it 'shows individual base price when group pricing is cheaper' do
+    teacher = create(:teacher_profile, workspace:)
+    subject_record = create(:subject, workspace:, teacher_profile: teacher)
+    individual_type = create(:lesson_type, subject: subject_record, name: 'Individual', mode: :individual)
+    group_type = create(:lesson_type, :group, subject: subject_record)
+    StudentLessonTypePrice.create!(
+      workspace:,
+      student_profile: student,
+      lesson_type: individual_type,
+      price_cents: 50_000,
+      currency: 'UAH'
+    )
+    StudentLessonTypePrice.create!(
+      workspace:,
+      student_profile: student,
+      lesson_type: group_type,
+      price_cents: 30_000,
+      currency: 'UAH'
+    )
+    zone = teacher.time_zone
+    create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type: individual_type,
+      students: [student],
+      with_student: false,
+      starts_at: zone.now + 1.day,
+      ends_at: zone.now + 1.day + 1.hour,
+      price_cents: 50_000
+    )
+
+    sign_in owner
+    get student_path(id: student.id)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t('app.students.per_lesson', price: '₴500'))
+    expect(response.body).not_to include(I18n.t('app.students.per_lesson', price: '₴300'))
+
+    get student_path(id: student.id, tab: 'payments')
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t('app.students.default_per_lesson', price: '₴500'))
+    expect(response.body).to include(I18n.t('app.students.balance_low_hint', amount: '₴500'))
+    expect(response.body).not_to include(I18n.t('app.students.default_per_lesson', price: '₴300'))
+  end
+
   it 'lists confirmed, pending, refunds, and reversals for this student only' do
     add_payment(student:, amount_cents: 10_000, confirm: true)
     add_payment(student:, amount_cents: 2000, confirm: false)

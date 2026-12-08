@@ -158,24 +158,46 @@
               span.lessons-page__admin-lock
                 = lesson_icon 'lock', size: 14
                 = t('app.lessons.admin_only')
-            .lessons-page__payment-card
-              .lessons-page__payment-head
-                span.lessons-page__section-icon = lesson_icon 'credit-card', size: 18
-                span = t('app.lessons.lesson_price')
-              dl.lessons-page__complete-dl
-                div
-                  dt = t('app.lessons.lesson_price')
-                  dd = payment[:price]
-                div
-                  dt = t('app.lessons.charge')
-                  dd = payment[:charge]
-                div
-                  dt = t('app.lessons.payment_status')
-                  dd = payment[:status]
-                - if payment[:balance]
+            - if payment[:group]
+              .lessons-page__finance-students
+                - payment[:students].each do |row|
+                  .lessons-page__payment-card.lessons-page__finance-student
+                    .lessons-page__payment-head
+                      span.lessons-page__section-icon = lesson_icon 'credit-card', size: 18
+                      span = row[:name]
+                    dl.lessons-page__complete-dl.lessons-page__complete-dl--finance
+                      div
+                        dt = t('app.lessons.lesson_price')
+                        dd = row[:price]
+                      div
+                        dt = t('app.lessons.charge')
+                        dd = row[:charge]
+                      div
+                        dt = t('app.lessons.payment_status')
+                        dd = row[:status]
+                      - if row[:balance]
+                        div
+                          dt = t('app.lessons.balance_after')
+                          dd = row[:balance]
+            - else
+              .lessons-page__payment-card
+                .lessons-page__payment-head
+                  span.lessons-page__section-icon = lesson_icon 'credit-card', size: 18
+                  span = t('app.lessons.lesson_price')
+                dl.lessons-page__complete-dl
                   div
-                    dt = t('app.lessons.balance_after')
-                    dd = payment[:balance]
+                    dt = t('app.lessons.lesson_price')
+                    dd = payment[:price]
+                  div
+                    dt = t('app.lessons.charge')
+                    dd = payment[:charge]
+                  div
+                    dt = t('app.lessons.payment_status')
+                    dd = payment[:status]
+                  - if payment[:balance]
+                    div
+                      dt = t('app.lessons.balance_after')
+                      dd = payment[:balance]
 
         section.lessons-page__show-section
           h3.lessons-page__show-kicker = t('app.lessons.activity')

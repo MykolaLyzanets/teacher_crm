@@ -300,6 +300,196 @@ RSpec.describe 'Lesson scheduling API' do
     expect(lesson.reload).to be_completed
   end
 
+  describe 'group lesson completion charging via JSON' do
+    def prepare_group_lesson(prices: [30_000, 30_000])
+      workspace, teacher, subject_record, lesson_type = graph(mode: :group)
+      students = create_list(:student_profile, prices.size, workspace:, teacher_profile: teacher)
+      students.zip(prices).each do |profile, cents|
+        StudentLessonTypePrice.create!(
+          workspace:,
+          student_profile: profile,
+          lesson_type:,
+          price_cents: cents,
+          currency: 'UAH'
+        )
+      end
+      lesson = create(
+        :lesson,
+        teacher:,
+        subject: subject_record,
+        lesson_type:,
+        students:,
+        with_student: false,
+        price_cents: nil
+      )
+      sign_in workspace.owner
+      [lesson, *students]
+    end
+
+    def charge_for(lesson, student)
+      StudentTransaction.transaction_lesson_charge.find_by(lesson_id: lesson.id, student_profile: student)
+    end
+
+    {
+      %w[attended excused] => { total: 30_000, charged: [0], skipped: [1] },
+      %w[excused attended] => { total: 30_000, charged: [1], skipped: [0] },
+      %w[late excused] => { total: 30_000, charged: [0], skipped: [1] },
+      %w[absent excused] => { total: 30_000, charged: [0], skipped: [1] },
+      %w[excused late] => { total: 30_000, charged: [1], skipped: [0] },
+      %w[excused absent] => { total: 30_000, charged: [1], skipped: [0] },
+      %w[excused excused] => { total: 0, charged: [], skipped: [0, 1] },
+      %w[attended attended] => { total: 60_000, charged: [0, 1], skipped: [] },
+      %w[present late] => { total: 60_000, charged: [0, 1], skipped: [] },
+      %w[absent present] => { total: 60_000, charged: [0, 1], skipped: [] }
+    }.each do |(left, right), expectation|
+      it "JSON complete #{left}/#{right} charges #{expectation[:total]}" do
+        lesson, first, second = prepare_group_lesson
+        students = [first, second]
+
+        patch outcome_lesson_path(id: lesson.id), params: {
+          outcome: 'completed',
+          attendance: 'attended',
+          actualDurationMinutes: 60,
+          studentAttendances: {
+            first.id.to_s => left,
+            second.id.to_s => right
+          }
+        }, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['chargedCents']).to eq(expectation[:total])
+        expectation[:charged].each do |index|
+          expect(charge_for(lesson, students[index]).amount_cents).to eq(-30_000)
+        end
+        expectation[:skipped].each do |index|
+          expect(charge_for(lesson, students[index])).to be_nil
+        end
+      end
+    end
+
+    it 'JSON complete with different personal prices charges only billable student amount' do
+      lesson, first, second = prepare_group_lesson(prices: [20_000, 15_000])
+
+      patch outcome_lesson_path(id: lesson.id), params: {
+        outcome: 'completed',
+        attendance: 'attended',
+        actualDurationMinutes: 60,
+        studentAttendances: {
+          first.id.to_s => 'excused',
+          second.id.to_s => 'present'
+        }
+      }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['chargedCents']).to eq(15_000)
+      expect(charge_for(lesson, first)).to be_nil
+      expect(charge_for(lesson, second).amount_cents).to eq(-15_000)
+    end
+  end
+
+  describe 'group lesson cancellation charging via JSON' do
+    def prepare_group_cancel_lesson(prices: [30_000, 30_000])
+      workspace, teacher, subject_record, lesson_type = graph(mode: :group)
+      students = create_list(:student_profile, prices.size, workspace:, teacher_profile: teacher)
+      students.zip(prices).each do |profile, cents|
+        StudentLessonTypePrice.create!(
+          workspace:,
+          student_profile: profile,
+          lesson_type:,
+          price_cents: cents,
+          currency: 'UAH'
+        )
+      end
+      lesson = create(
+        :lesson,
+        teacher:,
+        subject: subject_record,
+        lesson_type:,
+        students:,
+        with_student: false,
+        price_cents: nil
+      )
+      sign_in workspace.owner
+      [lesson, *students]
+    end
+
+    def cancellation_charge(lesson, student)
+      StudentTransaction.transaction_cancellation_charge.find_by(lesson_id: lesson.id, student_profile: student)
+    end
+
+    {
+      %w[excused absent] => { total: 30_000, charged: [1], skipped: [0] },
+      %w[absent excused] => { total: 30_000, charged: [0], skipped: [1] },
+      %w[excused excused] => { total: 0, charged: [], skipped: [0, 1] },
+      %w[absent absent] => { total: 60_000, charged: [0, 1], skipped: [] },
+      %w[present excused] => { total: 30_000, charged: [0], skipped: [1] },
+      %w[late excused] => { total: 30_000, charged: [0], skipped: [1] }
+    }.each do |(left, right), expectation|
+      it "JSON cancel #{left}/#{right} charges #{expectation[:total]}" do
+        lesson, first, second = prepare_group_cancel_lesson
+        students = [first, second]
+
+        patch outcome_lesson_path(id: lesson.id), params: {
+          outcome: 'cancelled',
+          reasonCode: 'student_no_show',
+          chargeDecision: 'charge',
+          studentAttendances: {
+            first.id.to_s => left,
+            second.id.to_s => right
+          }
+        }, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['chargedCents']).to eq(expectation[:total])
+        expectation[:charged].each do |index|
+          expect(cancellation_charge(lesson, students[index]).amount_cents).to eq(-30_000)
+        end
+        expectation[:skipped].each do |index|
+          expect(cancellation_charge(lesson, students[index])).to be_nil
+        end
+      end
+    end
+
+    it 'JSON cancel does not charge skipped student when UI says no charge (reported bug)' do
+      lesson, first, second = prepare_group_cancel_lesson
+
+      patch outcome_lesson_path(id: lesson.id), params: {
+        outcome: 'cancelled',
+        reasonCode: 'student_no_show',
+        chargeDecision: 'charge',
+        studentAttendances: {
+          first.id.to_s => 'excused',
+          second.id.to_s => 'absent'
+        }
+      }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['chargedCents']).to eq(30_000)
+      expect(cancellation_charge(lesson, first)).to be_nil
+      expect(cancellation_charge(lesson, second).amount_cents).to eq(-30_000)
+      expect(Finance::StudentBalance.new(student_profile: first).balance_cents).to eq(0)
+      expect(Finance::StudentBalance.new(student_profile: second).balance_cents).to eq(-30_000)
+    end
+
+    it 'JSON cancel with no_charge skips everyone even if attendances are billable' do
+      lesson, first, second = prepare_group_cancel_lesson
+
+      patch outcome_lesson_path(id: lesson.id), params: {
+        outcome: 'cancelled',
+        reasonCode: 'teacher_cancelled',
+        chargeDecision: 'no_charge',
+        studentAttendances: {
+          first.id.to_s => 'absent',
+          second.id.to_s => 'absent'
+        }
+      }, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['chargedCents']).to eq(0)
+      expect(StudentTransaction.where(lesson_id: lesson.id)).to be_empty
+    end
+  end
+
   it 'cancels a lesson with a reason' do
     workspace, teacher, subject_record, lesson_type, student = graph
     lesson = create(
@@ -354,7 +544,7 @@ RSpec.describe 'Lesson scheduling API' do
       students: [student],
       with_student: false
     )
-    other = create(:teacher_profile, workspace:)
+    other = create(:teacher_profile, workspace:, senior_teacher: true)
     sign_in other.user
 
     delete lesson_path(id: lesson.id), as: :json
@@ -387,7 +577,7 @@ RSpec.describe 'Lesson scheduling API' do
 
   it 'does not let a teacher create a lesson for another teacher' do
     workspace, teacher, subject_record, lesson_type, student = graph
-    other = create(:teacher_profile, workspace:)
+    other = create(:teacher_profile, workspace:, senior_teacher: true)
     sign_in other.user
 
     post lessons_path, params: lesson_payload(teacher, subject_record, lesson_type, student), as: :json
@@ -427,6 +617,38 @@ RSpec.describe 'Lesson scheduling API' do
     expect(response.body).to include("data-cancel-reason=\"#{reason}\"")
   end
 
+  it 'lists lessons with newer ones first' do
+    workspace, teacher, subject_record, lesson_type, student = graph
+    older = create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type:,
+      students: [student],
+      with_student: false,
+      starts_at: 2.days.ago,
+      ends_at: 2.days.ago + 1.hour
+    )
+    newer = create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type:,
+      students: [student],
+      with_student: false,
+      starts_at: 1.hour.from_now,
+      ends_at: 2.hours.from_now
+    )
+    sign_in workspace.owner
+
+    get lessons_path
+
+    expect(response).to have_http_status(:ok)
+    older_date = older.starts_at.in_time_zone(teacher.time_zone).to_date.iso8601
+    newer_date = newer.starts_at.in_time_zone(teacher.time_zone).to_date.iso8601
+    expect(response.body.index(%(data-date="#{newer_date}"))).to be < response.body.index(%(data-date="#{older_date}"))
+  end
+
   it 'lists a past confirmed lesson as outcome required' do
     workspace, teacher, subject_record, lesson_type, student = graph
     lesson = create(
@@ -453,7 +675,7 @@ RSpec.describe 'Lesson scheduling API' do
     expect(response.body).not_to include('data-lessons-target="confirm"')
   end
 
-  it 'opens lesson details through a turbo frame' do
+  it 'lists an in-progress lesson as completable' do
     workspace, teacher, subject_record, lesson_type, student = graph
     lesson = create(
       :lesson,
@@ -461,7 +683,158 @@ RSpec.describe 'Lesson scheduling API' do
       subject: subject_record,
       lesson_type:,
       students: [student],
-      with_student: false
+      with_student: false,
+      starts_at: 10.minutes.ago,
+      ends_at: 50.minutes.from_now
+    )
+    sign_in workspace.owner
+
+    get lessons_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('data-tab="in_progress"')
+    expect(response.body).to include(I18n.t('app.lessons.tab_in_progress'))
+    expect(response.body).to include(I18n.t('app.lessons.complete_lesson'))
+    expect(response.body).to include(I18n.t('app.lessons.student_absent'))
+    expect(response.body).to include(complete_dialog_lesson_path(lesson))
+  end
+
+  it 'opens the complete dialog for an in-progress lesson' do
+    workspace, teacher, subject_record, lesson_type, student = graph
+    lesson = create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type:,
+      students: [student],
+      with_student: false,
+      starts_at: 10.minutes.ago,
+      ends_at: 50.minutes.from_now
+    )
+    sign_in workspace.owner
+
+    get complete_dialog_lesson_path(id: lesson.id), headers: { 'Turbo-Frame' => 'lesson_dialog' }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('turbo-frame id="lesson_dialog"')
+    expect(response.body).to include(I18n.t('app.lessons.complete_text'))
+  end
+
+  it 'shows confirm outcome while the lesson is in progress' do
+    workspace, teacher, subject_record, lesson_type, student = graph
+    lesson = create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type:,
+      students: [student],
+      with_student: false,
+      starts_at: 10.minutes.ago,
+      ends_at: 50.minutes.from_now
+    )
+    sign_in workspace.owner
+
+    get lesson_path(id: lesson.id), headers: { 'Turbo-Frame' => 'lesson_details' }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t('app.lessons.confirm_lesson_outcome'))
+  end
+
+  it 'shows per-student payment details on a completed group lesson card' do
+    Currency.find_or_create_by!(code: 'UAH') do |currency|
+      currency.name = 'Ukrainian hryvnia'
+      currency.symbol = '₴'
+      currency.subunit_to_unit = 100
+      currency.active = true
+      currency[:default] = true
+    end
+    workspace, teacher, subject_record, lesson_type = graph(mode: :group)
+    first = create(:student_profile, workspace:, teacher_profile: teacher, first_name: 'Test', last_name: 'Group')
+    second = create(:student_profile, workspace:, teacher_profile: teacher, first_name: 'Test', last_name: 'New')
+    [first, second].each do |profile|
+      StudentLessonTypePrice.create!(
+        workspace:,
+        student_profile: profile,
+        lesson_type:,
+        price_cents: 30_000,
+        currency: 'UAH'
+      )
+    end
+    Finance::AddStudentPayment.new(
+      workspace:,
+      student_profile: first,
+      created_by: workspace.owner,
+      amount_cents: 40_000,
+      method: :cash,
+      confirm: true
+    ).save
+    lesson = create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type:,
+      students: [first, second],
+      with_student: false,
+      price_cents: nil,
+      starts_at: 2.hours.ago,
+      ends_at: 1.hour.ago
+    )
+    sign_in workspace.owner
+
+    patch outcome_lesson_path(id: lesson.id), params: {
+      outcome: 'completed',
+      attendance: 'present',
+      actualDurationMinutes: 60,
+      allowNegativeBalance: true,
+      studentAttendances: {
+        first.id.to_s => 'present',
+        second.id.to_s => 'present'
+      }
+    }, as: :json
+    expect(response).to have_http_status(:ok)
+
+    get lesson_path(id: lesson.id), headers: { 'Turbo-Frame' => 'lesson_details' }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(first.display_label)
+    expect(response.body).to include(second.display_label)
+    expect(response.body).to include(I18n.t('app.lessons.balance_credit', amount: '₴100'))
+    expect(response.body).to include(I18n.t('app.lessons.balance_due', amount: '₴300'))
+    expect(response.body).to include(I18n.t('app.lessons.paid_from_balance'))
+  end
+
+  it 'does not open the complete dialog for a future lesson' do
+    workspace, teacher, subject_record, lesson_type, student = graph
+    lesson = create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type:,
+      students: [student],
+      with_student: false,
+      starts_at: 2.hours.from_now,
+      ends_at: 3.hours.from_now
+    )
+    sign_in workspace.owner
+
+    get complete_dialog_lesson_path(id: lesson.id), headers: { 'Turbo-Frame' => 'lesson_dialog' }
+
+    expect(response).to redirect_to(lesson_path(lesson))
+    expect(flash[:alert]).to eq(I18n.t('app.lessons.outcome_not_ready'))
+  end
+
+  it 'opens lesson details through a turbo frame' do
+    workspace, teacher, subject_record, lesson_type, student = graph
+    zone = teacher.time_zone
+    lesson = create(
+      :lesson,
+      teacher:,
+      subject: subject_record,
+      lesson_type:,
+      students: [student],
+      with_student: false,
+      starts_at: zone.now + 2.days,
+      ends_at: zone.now + 2.days + 1.hour
     )
     sign_in workspace.owner
 

@@ -258,26 +258,51 @@ module Students
 
     def lesson_attendance_label(lesson)
       return if lesson.attendance.blank?
+      return if lesson.attendance_pending?
 
       key = if lesson.attendance_present?
               'attendance_attended'
             else
               "attendance_#{lesson.attendance}"
             end
-      I18n.t("app.lessons.#{key}", default: lesson.attendance.humanize)
+      I18n.t("app.lessons.#{key}", default: lesson.attendance.to_s)
     end
 
     def reference_price_cents
-      stored = student_profile.student_lesson_type_prices.minimum(:price_cents)
-      return stored if stored.to_i.positive?
+      upcoming = next_confirmed_lesson&.billed_price_cents.to_i
+      return upcoming if upcoming.positive?
+
+      stored = preferred_stored_price_cents
+      return stored if stored.positive?
 
       student_profile.lessons.order(starts_at: :desc).first&.billed_price_cents.to_i
     end
 
+    def next_confirmed_lesson
+      @next_confirmed_lesson ||= Lesson.confirmed
+                                       .joins(:students)
+                                       .where(student_profiles: { id: student_profile.id })
+                                       .where('ends_at >= ?', Time.current)
+                                       .order(:starts_at)
+                                       .includes(:lesson_type, :students, :subject)
+                                       .first
+    end
+
+    def preferred_stored_price_cents
+      scope = student_profile.student_lesson_type_prices.joins(:lesson_type)
+      individual = scope.merge(LessonType.mode_individual).maximum(:price_cents)
+      return individual if individual.to_i.positive?
+
+      scope.maximum(:price_cents).to_i
+    end
+
     def reference_duration_minutes
-      minutes = StudentLessonTypePrice.where(student_id: student_profile.id)
-                                      .joins(:lesson_type)
-                                      .pick('lesson_types.default_duration_minutes')
+      type = next_confirmed_lesson&.lesson_type
+      return type.default_duration_minutes if type&.default_duration_minutes.to_i.positive?
+
+      prices = StudentLessonTypePrice.where(student_id: student_profile.id).joins(:lesson_type)
+      minutes = prices.merge(LessonType.mode_individual).pick('lesson_types.default_duration_minutes')
+      minutes ||= prices.pick('lesson_types.default_duration_minutes')
       minutes.presence || 60
     end
 

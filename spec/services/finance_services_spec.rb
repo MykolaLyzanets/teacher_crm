@@ -189,6 +189,36 @@ RSpec.describe 'Finance services' do
       ).to be(true)
       expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(0)
     end
+
+    it 'does not allow refunding more than the current student balance' do
+      payment_service = Finance::AddStudentPayment.new(
+        workspace:,
+        student_profile: student,
+        created_by: actor,
+        amount_cents: 200_000,
+        method: :bank_transfer,
+        confirm: true
+      )
+      payment_service.save
+      payment = payment_service.student_transaction
+      Finance::ChangeStudentBalance.new(
+        workspace:,
+        student_profile: student,
+        created_by: actor,
+        amount_cents: -45_000,
+        reason: 'Lesson charges'
+      ).save
+
+      expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(155_000)
+      expect(Finance::FinanceHelper.remaining_refundable_cents(payment)).to eq(155_000)
+      expect(
+        Finance::RefundPayment.new(payment:, created_by: actor, amount_cents: 200_000).save
+      ).to be(false)
+      expect(
+        Finance::RefundPayment.new(payment:, created_by: actor, amount_cents: 155_000).save
+      ).to be(true)
+      expect(Finance::StudentBalance.new(student_profile: student).balance_cents).to eq(0)
+    end
   end
 
   describe Finance::UndoTransaction do

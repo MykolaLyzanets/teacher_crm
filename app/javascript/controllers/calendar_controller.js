@@ -1201,8 +1201,8 @@ export default class extends Controller {
   syncPastWarning() {
     if (!this.hasPastWarningTarget) return
     const date = this.hasDraftDateTarget ? this.draftDateTarget.value : ""
-    const start = this.hasDraftStartTarget ? this.draftStartTarget.value : ""
-    const past = slotIsPast(date, start, this.effectiveTimezone())
+    const end = this.hasDraftEndTarget ? this.draftEndTarget.value : ""
+    const past = slotIsPast(date, end, this.effectiveTimezone())
     this.pastWarningTarget.hidden = !past
     this.pastWarningTarget.textContent = past ? this.t("calendar", "past_time") : ""
   }

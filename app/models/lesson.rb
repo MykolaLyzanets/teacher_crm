@@ -67,7 +67,9 @@ class Lesson < ApplicationRecord
   end
 
   def as_catalog
-    zone = teacher_profile.time_zone
+    # Per-teacher timezone temporarily disabled — always use app zone (Europe/Kyiv).
+    # zone = teacher_profile.time_zone
+    zone = Time.zone
     local_start = starts_at.in_time_zone(zone)
     local_end = ends_at.in_time_zone(zone)
     people = ordered_students
@@ -91,6 +93,7 @@ class Lesson < ApplicationRecord
       startTime: local_start.strftime('%H:%M'),
       endTime: local_end.strftime('%H:%M'),
       durationMinutes: ((local_end - local_start) / 60).to_i,
+      startsAt: starts_at.iso8601,
       endsAt: ends_at.iso8601,
       seriesId: series_id,
       timezone: zone.tzinfo.name,
@@ -247,8 +250,8 @@ class Lesson < ApplicationRecord
   def teacher_not_marked_absent
     return if teacher_id.blank? || starts_at.blank?
 
-    zone = teacher_profile&.time_zone || TeacherProfile::DEFAULT_TIMEZONE
-    date = starts_at.in_time_zone(zone).to_date
+    # zone = teacher_profile&.time_zone || TeacherProfile::DEFAULT_TIMEZONE
+    date = starts_at.in_time_zone(Time.zone).to_date
     return if !TeacherAbsence.covers_date?(teacher_id, date)
 
     errors.add(:base, :teacher_absent)

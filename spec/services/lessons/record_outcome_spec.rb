@@ -387,6 +387,7 @@ RSpec.describe Lessons::RecordOutcome do
       ).to be(true)
 
       expect(lesson.reload.billed_price_cents).to eq(30_000)
+      expect(lesson.charged_cents).to eq(30_000)
       expect(StudentTransaction.transaction_lesson_charge.where(lesson_id: lesson.id).count).to eq(1)
       expect(
         StudentTransaction.transaction_lesson_charge.find_by!(
@@ -400,6 +401,51 @@ RSpec.describe Lessons::RecordOutcome do
           student_profile: excused_student
         )
       ).to be_nil
+    end
+
+    it 'reads studentAttendances from ActionController::Parameters (JSON body)' do
+      teacher = create(:teacher_profile)
+      subject = create(:subject, teacher_profile: teacher)
+      lesson_type = create(:lesson_type, :group, subject:, price_cents: nil)
+      present_student, excused_student = create_list(:student_profile, 2, workspace: teacher.workspace, teacher_profile: teacher)
+      [present_student, excused_student].each do |profile|
+        StudentLessonTypePrice.create!(
+          workspace: teacher.workspace,
+          student_profile: profile,
+          lesson_type:,
+          price_cents: 30_000,
+          currency: 'UAH'
+        )
+      end
+      lesson = build(
+        :lesson,
+        teacher:,
+        subject:,
+        lesson_type:,
+        with_student: false,
+        price_cents: nil
+      )
+      lesson.students = [present_student, excused_student]
+      lesson.save!
+
+      params = ActionController::Parameters.new(
+        outcome: 'completed',
+        attendance: 'attended',
+        actualDurationMinutes: 60,
+        studentAttendances: {
+          present_student.id.to_s => 'attended',
+          excused_student.id.to_s => 'excused'
+        }
+      ).permit(
+        :outcome, :attendance, :actualDurationMinutes,
+        studentAttendances: {}
+      )
+
+      expect(described_class.new(lesson:, params:).save).to be(true)
+      expect(StudentTransaction.transaction_lesson_charge.where(lesson_id: lesson.id).count).to eq(1)
+      expect(
+        StudentTransaction.transaction_lesson_charge.where(lesson_id: lesson.id, student_profile: excused_student)
+      ).to be_empty
     end
 
     it 'does not create charges for excused completion' do

@@ -285,6 +285,7 @@ RSpec.describe Lesson do
     )
     expect(catalog[:durationMinutes]).to be_positive
     expect(catalog[:timezone]).to be_present
+    expect(catalog[:startsAt]).to eq(lesson.starts_at.iso8601)
     expect(catalog[:endsAt]).to eq(lesson.ends_at.iso8601)
     expect(catalog[:seriesId]).to eq(lesson.series_id)
     expect(catalog).to include(:cancellationReasonCode, :cancelledBy, :chargeDecision, :chargedCents, :createdAt)

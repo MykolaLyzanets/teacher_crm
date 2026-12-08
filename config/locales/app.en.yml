@@ -1270,6 +1270,7 @@ en:
       tabs_aria: Lesson status
       tab_all: All
       tab_upcoming: Upcoming
+      tab_in_progress: In progress
       tab_outcome_required: Outcome required
       tab_completed: Completed
       tab_cancelled: Cancelled
@@ -1997,6 +1998,7 @@ en:
       invalid_date: Choose a payment date.
       invalid_payout: Enter a valid payout amount.
       payment_added_detail: "%{amount} added to %{name}'s balance."
+      payment_pending_detail: "%{amount} recorded for %{name}. Awaiting confirmation — balance unchanged."
       adjusted_detail: "Balance adjusted. New balance: %{balance}."
       payout_desc: "%{name} · Remaining %{amount}"
       lessons_covered_of: "%{covered} of %{total}"

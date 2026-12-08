@@ -57,7 +57,11 @@ module Finance
     end
 
     def remaining_refundable_cents(payment)
-      payment.amount_cents.to_i - refunded_cents_for_payment(payment)
+      remaining = payment.amount_cents.to_i - refunded_cents_for_payment(payment)
+      return 0 if remaining <= 0
+
+      balance = StudentBalance.new(student_profile: payment.student_profile).balance_cents
+      [remaining, [balance, 0].max].min
     end
 
     def earning_left_cents(earning)

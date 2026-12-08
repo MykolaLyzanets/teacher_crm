@@ -28,7 +28,8 @@ module TeacherCrm
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # App-wide clock for now. Per-teacher timezones are temporarily disabled.
+    config.time_zone = 'Europe/Kyiv'
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

@@ -163,7 +163,9 @@ module Lessons
     end
 
     def zone
-      @teacher_profile.time_zone
+      # Per-teacher timezone temporarily disabled — always use app zone (Europe/Kyiv).
+      # @teacher_profile.time_zone
+      Time.zone
     end
 
     def resolve_students

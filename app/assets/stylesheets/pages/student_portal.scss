@@ -109,11 +109,6 @@
   color: var(--sidebar-primary);
 }
 
-.student-portal__sidebar-footer {
-  border-top: 1px solid var(--border);
-  padding: 12px;
-}
-
 .student-portal__main {
   display: flex;
   min-width: 0;
@@ -230,16 +225,6 @@
   color: var(--foreground);
 }
 
-.student-portal__header-menu {
-  display: block;
-}
-
-@media (min-width: 1024px) {
-  .student-portal__header-menu {
-    display: none;
-  }
-}
-
 .student-portal__content {
   flex: 1;
   padding: 16px 16px calc(5.5rem + env(safe-area-inset-bottom));
@@ -330,9 +315,10 @@
 
 .student-portal__menu--header .student-portal__menu-trigger {
   width: auto;
+  max-width: 220px;
   border-color: var(--border);
   background: var(--card);
-  padding: 6px;
+  padding: 6px 10px 6px 6px;
 }
 
 .student-portal__menu-trigger:hover {
@@ -342,6 +328,16 @@
 
 .student-portal__menu--header .student-portal__menu-trigger:hover {
   background: var(--accent);
+}
+
+@media (max-width: 639px) {
+  .student-portal__menu--header .student-portal__menu-meta {
+    display: none;
+  }
+
+  .student-portal__menu--header .student-portal__menu-trigger {
+    padding: 6px;
+  }
 }
 
 .student-portal__avatar {

@@ -2662,10 +2662,18 @@
     width: 7rem;
   }
 
+  &__ledger-col-balance {
+    width: 8.5rem;
+  }
+
+  &__ledger-col-actions {
+    width: 8.75rem;
+  }
+
   &__ledger-table {
     display: table;
     width: 100%;
-    min-width: 640px;
+    min-width: 720px;
     border-collapse: collapse;
     table-layout: fixed;
     font-size: 14px;
@@ -2723,6 +2731,7 @@
     text-align: right;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 
     .is-neg,
     .students-page__ledger-amount.is-neg {
@@ -2734,6 +2743,26 @@
       color: #46512f;
       font-weight: 600;
     }
+
+    .students-page__ledger-amount.is-muted {
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
+  }
+
+  &__ledger-balance {
+    white-space: normal;
+
+    .students-page__ledger-muted {
+      display: inline-block;
+      max-width: 100%;
+      line-height: 1.3;
+      text-align: right;
+    }
+  }
+
+  &__ledger-actions-cell {
+    white-space: normal;
   }
 
   &__ledger-date {
@@ -2836,8 +2865,9 @@
 
   &__ledger-actions {
     display: flex;
-    justify-content: flex-end;
-    gap: 12px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
   }
 
   &__ledger-filter-empty {

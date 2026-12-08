@@ -1287,6 +1287,7 @@ ua:
       tabs_aria: Статус уроку
       tab_all: Усі
       tab_upcoming: Майбутні
+      tab_in_progress: Триває
       tab_outcome_required: Потрібен результат
       tab_completed: Завершені
       tab_cancelled: Скасовані
@@ -2016,6 +2017,7 @@ ua:
       invalid_date: Оберіть дату.
       invalid_payout: Введіть коректну суму виплати.
       payment_added_detail: "%{amount} додано на баланс %{name}."
+      payment_pending_detail: "%{amount} записано для %{name}. Очікує підтвердження — баланс ще не змінено."
       adjusted_detail: "Баланс скориговано. Новий баланс: %{balance}."
       payout_desc: "%{name} · Залишок %{amount}"
       lessons_covered_of: "%{covered} з %{total}"

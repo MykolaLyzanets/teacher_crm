@@ -26,7 +26,7 @@
   section.lessons-page__panel
     .lessons-page__toolbar
       div.lessons-page__tabs role="tablist" aria-label=t('app.lessons.tabs_aria')
-        - %w[all upcoming outcome_required completed cancelled].each do |tab|
+        - %w[all upcoming in_progress outcome_required completed cancelled].each do |tab|
           button.lessons-page__tab type="button" role="tab" aria-selected=(tab == 'all' ? 'true' : 'false') data-lessons-target="tab" data-tab=tab data-action="lessons#selectTab"
             = t("app.lessons.tab_#{tab}")
 

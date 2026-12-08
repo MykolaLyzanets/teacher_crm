@@ -82,10 +82,9 @@ module Lessons
         return false
       end
 
-      billable = @student_attendances.values.count { |status| billable_attendance?(status) }
+      billable = @student_attendances.values.count { |status| chargeable?(status) }
       decision = billable.positive? ? :charge : :no_charge
-      charged = decision == :charge ? @lesson.billed_price_cents.to_i : 0
-
+      charged = decision == :charge ? total_charge_cents : 0
 
       @lesson.assign_attributes(
         status: :completed,
@@ -114,11 +113,11 @@ module Lessons
       end
 
       decision = charge? ? :charge : :no_charge
-      @student_attendances = normalize_cancel_student_attendances(decision)
-      if decision == :charge && @student_attendances.values.none? { |status| billable_attendance?(status) }
+      @student_attendances = statuses_for_cancel(decision)
+      if decision == :charge && @student_attendances.values.none? { |status| chargeable?(status) }
         decision = :no_charge
       end
-      charged = decision == :charge ? cancellation_charged_cents : 0
+      charged = decision == :charge ? total_charge_cents : 0
       note = text_value(:cancellation_note, :cancellationNote)
       readable = cancel_reason_label(code, other)
 
@@ -172,17 +171,16 @@ module Lessons
 
     def normalize_student_attendances
       raw = @params[:student_attendances].presence || @params[:studentAttendances].presence
+      raw = raw.respond_to?(:to_unsafe_h) ? raw.to_unsafe_h : raw.to_h if raw.present?
       map = {}
-      if raw.is_a?(Hash)
-        raw.each do |student_id, status|
-          next if student_id.blank?
+      (raw || {}).each do |student_id, status|
+        next if student_id.blank?
 
-          value = status.to_s
-          value = 'present' if value == 'attended'
-          next if !RECORDED_ATTENDANCE.include?(value)
+        value = status.to_s
+        value = 'present' if value == 'attended'
+        next if !RECORDED_ATTENDANCE.include?(value)
 
-          map[student_id.to_s] = value
-        end
+        map[student_id.to_s] = value
       end
 
       if map.empty?
@@ -194,20 +192,19 @@ module Lessons
       map
     end
 
-    def normalize_cancel_student_attendances(decision)
+    def statuses_for_cancel(decision)
       map = normalize_student_attendances
-      default = decision == :charge ? 'absent' : 'excused'
+      fallback = decision == :charge ? 'absent' : 'excused'
       @lesson.students.each do |student|
-        key = student.id.to_s
-        map[key] = default if map[key].blank?
+        map[student.id.to_s] = fallback if map[student.id.to_s].blank?
       end
       map
     end
 
-    def cancellation_charged_cents
+    def total_charge_cents
       @lesson.students.sum do |student|
         status = @student_attendances[student.id.to_s]
-        next 0 if !billable_attendance?(status)
+        next 0 if !chargeable?(status)
 
         personal = Students::LessonPricing.price_cents_for_lesson_type(
           student_profile: student,
@@ -219,8 +216,8 @@ module Lessons
       end
     end
 
-    def billable_attendance?(attendance)
-      %w[present late absent].include?(attendance.to_s)
+    def chargeable?(status)
+      %w[present late absent].include?(status.to_s)
     end
 
     def overall_attendance_from(map)

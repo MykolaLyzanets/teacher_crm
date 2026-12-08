@@ -25,9 +25,9 @@
                 span.pay__required *
               input.pay__input type="date" data-payments-target="paymentDate"
             .pay__direction role="radiogroup" aria-label=t('app.payments.payment_status_aria')
-              button.pay__direction-btn.is-selected type="button" role="radio" aria-checked="true" data-status="pending" data-payments-target="paymentStatusBtn" data-action="payments#pickPaymentStatus"
+              button.pay__direction-btn type="button" role="radio" aria-checked="false" data-status="pending" data-payments-target="paymentStatusBtn" data-action="payments#pickPaymentStatus"
                 = t('app.payments.payment_status_pending')
-              button.pay__direction-btn type="button" role="radio" aria-checked="false" data-status="confirmed" data-payments-target="paymentStatusBtn" data-action="payments#pickPaymentStatus"
+              button.pay__direction-btn.is-selected type="button" role="radio" aria-checked="true" data-status="confirmed" data-payments-target="paymentStatusBtn" data-action="payments#pickPaymentStatus"
                 = t('app.payments.payment_status_confirmed')
             label.pay__field
               span.pay__label

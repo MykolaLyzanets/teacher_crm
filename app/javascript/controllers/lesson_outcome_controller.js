@@ -481,12 +481,17 @@ export default class extends Controller {
       if (this.hasCancelOtherTarget) payload.otherReasonText = this.cancelOtherTarget.value.trim()
       if (this.hasCancelNoteTarget) payload.cancellationNote = this.cancelNoteTarget.value.trim()
       payload.chargeDecision = this.chargeDecision || "no_charge"
-      if (Object.keys(this.cancelStudentCharge).length) {
+      if (this.chargeDecision === "charge" && this.isGroupLesson()) {
         const map = {}
-        Object.entries(this.cancelStudentCharge).forEach(([id, decision]) => {
-          map[id] = decision === "charge" ? "absent" : "excused"
+        Object.entries(this.cancelStudentCharge || {}).forEach(([id, decision]) => {
+          map[String(id)] = decision === "charge" ? "absent" : "excused"
         })
-        payload.studentAttendances = map
+        if (this.hasCancelStudentsTarget) {
+          this.cancelStudentsTarget.querySelectorAll(".is-selected[data-student-id]").forEach((button) => {
+            map[String(button.dataset.studentId)] = button.dataset.charge === "charge" ? "absent" : "excused"
+          })
+        }
+        if (Object.keys(map).length) payload.studentAttendances = map
       }
       return payload
     }

@@ -368,7 +368,9 @@ module StudentsHelper
     end
   end
 
-  def student_payment_status_label(cents, currency = 'UAH')
+  def student_payment_status_label(cents, currency = 'UAH', pending_count = 0)
+    return t('app.payments.status_payment_pending') if pending_count.to_i.positive?
+
     student_profile_balance_status(cents, currency, nil)[:hint]
   end
 

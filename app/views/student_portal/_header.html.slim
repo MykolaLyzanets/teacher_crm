@@ -15,5 +15,4 @@ header.student-portal__header
         = portal_icon 'bell', size: 20
         - if student_unread_count.positive?
           span.student-portal__unread aria-hidden="true"
-      .student-portal__header-menu
-        = render 'student_portal/profile_menu', variant: :header
+      = render 'student_portal/profile_menu'

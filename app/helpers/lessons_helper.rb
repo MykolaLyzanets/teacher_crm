@@ -32,25 +32,28 @@ module LessonsHelper
     when 'cancelled' then 'cancelled'
     when 'completed', 'no_show' then 'completed'
     else
-      lesson_ended?(lesson) ? 'outcome_required' : 'upcoming'
+      if lesson_ended?(lesson)
+        'outcome_required'
+      elsif lesson_started?(lesson)
+        'in_progress'
+      else
+        'upcoming'
+      end
     end
   end
 
   def lesson_upcoming?(lesson)
-    %w[confirmed pending].include?(lesson[:status].to_s) && !lesson_ended?(lesson)
+    %w[confirmed pending].include?(lesson[:status].to_s) && !lesson_started?(lesson)
+  end
+
+  def lesson_started?(lesson)
+    start_at = lesson_clock_time(lesson, :startsAt, :startTime)
+    start_at.present? && start_at <= Time.current
   end
 
   def lesson_ended?(lesson)
-    finish = parse_lesson_time(lesson[:endsAt])
-    if finish.blank? && lesson[:date].present? && lesson[:endTime].present?
-      zone_name = lesson[:timezone].to_s.tr(' ', '_')
-      zone = Time.find_zone(zone_name).presence || Time.zone
-      finish = zone.parse("#{lesson[:date]} #{lesson[:endTime]}")
-    end
-
+    finish = lesson_clock_time(lesson, :endsAt, :endTime)
     finish.present? && finish <= Time.current
-  rescue ArgumentError, TypeError
-    false
   end
 
   def lesson_cancel_reason_keys
@@ -62,7 +65,7 @@ module LessonsHelper
   end
 
   def lesson_needs_outcome?(lesson)
-    lesson_review_status(lesson) == 'outcome_required'
+    %w[outcome_required in_progress].include?(lesson_review_status(lesson))
   end
 
   def lesson_party_label(lesson)
@@ -106,7 +109,13 @@ module LessonsHelper
   end
 
   def lesson_badge_tone(status)
-    { 'completed' => 'olive', 'cancelled' => 'rose', 'upcoming' => 'amber', 'outcome_required' => 'amber' }[status] || 'neutral'
+    {
+      'completed' => 'olive',
+      'cancelled' => 'rose',
+      'upcoming' => 'amber',
+      'in_progress' => 'amber',
+      'outcome_required' => 'amber'
+    }[status] || 'neutral'
   end
 
   def lesson_cancel_reason(lesson)
@@ -264,6 +273,7 @@ module LessonsHelper
       endTime: lesson[:endTime],
       timeRange: format_lesson_time_range(lesson[:startTime], lesson[:endTime]),
       durationMinutes: lesson[:durationMinutes].presence || lesson_duration_minutes(lesson),
+      startsAt: lesson[:startsAt],
       endsAt: lesson[:endsAt],
       seriesId: lesson[:seriesId],
       teacher: lesson[:teacher],
@@ -428,7 +438,7 @@ module LessonsHelper
     time = value.is_a?(Time) ? value : parse_lesson_time(value)
     return value.to_s if time.blank?
 
-    l(time, format: :short)
+    l(time.in_time_zone(Time.zone), format: :short)
   end
 
   def format_lesson_balance(cents, _currency = nil)
@@ -444,27 +454,78 @@ module LessonsHelper
 
   def lesson_payment_summary(lesson)
     completed = lesson[:status].to_s == 'completed' || lesson_review_status(lesson) == 'completed'
-    charged = lesson[:chargedCents].to_i.positive?
-    student = Array(lesson[:students]).first
-    balance = student && student[:balanceCents]
+    students = Array(lesson[:students])
+    rows = students.map { |student| lesson_student_payment_row(lesson, student, completed:) }
+    if rows.size > 1
+      return { group: true, students: rows }
+    end
+
+    row = rows.first
+    charged = lesson[:chargedCents].to_i.positive? || row&.dig(:charged)
     {
-      price: lesson[:priceCents].to_i.zero? ? t('app.lessons.free') : lesson_price_label(lesson),
-      charge: if charged
-                t('app.lessons.charge_created', date: format_lesson_day_short(lesson[:date]))
-              elsif completed
-                t('app.lessons.no_charge')
-              else
-                t('app.lessons.created_on_completion')
-              end,
-      status: if charged
-                t('app.lessons.paid_from_balance')
-              elsif completed
-                t('app.lessons.no_charge_applied')
-              else
-                t('app.lessons.pending_completion')
-              end,
+      group: false,
+      price: row&.dig(:price) || (lesson[:priceCents].to_i.zero? ? t('app.lessons.free') : lesson_price_label(lesson)),
+      charge: lesson_payment_charge_label(charged:, completed:, date: lesson[:date]),
+      status: lesson_payment_status_label(charged:, completed:),
+      balance: row&.dig(:balance)
+    }
+  end
+
+  def lesson_student_payment_row(lesson, student, completed:)
+    charged_cents = lesson_student_charged_cents(lesson[:id], student[:id])
+    charged = charged_cents.positive?
+    price_cents = if charged
+                    charged_cents
+                  else
+                    student[:priceCents].presence || lesson[:priceCents]
+                  end
+    price_cents = price_cents.to_i
+    balance = student[:balanceCents]
+    {
+      name: student[:name].presence || t('app.common.student'),
+      charged:,
+      price: price_cents.zero? ? t('app.lessons.free') : lesson_price_label(priceCents: price_cents),
+      charge: lesson_payment_charge_label(charged:, completed:, date: lesson[:date]),
+      status: lesson_payment_status_label(charged:, completed:),
       balance: balance.nil? ? nil : format_lesson_balance(balance, lesson[:currency])
     }
+  end
+
+  def lesson_payment_charge_label(charged:, completed:, date:)
+    if charged
+      t('app.lessons.charge_created', date: format_lesson_day_short(date))
+    elsif completed
+      t('app.lessons.no_charge')
+    else
+      t('app.lessons.created_on_completion')
+    end
+  end
+
+  def lesson_payment_status_label(charged:, completed:)
+    if charged
+      t('app.lessons.paid_from_balance')
+    elsif completed
+      t('app.lessons.no_charge_applied')
+    else
+      t('app.lessons.pending_completion')
+    end
+  end
+
+  def lesson_student_charged_cents(lesson_id, student_id)
+    return 0 if lesson_id.blank? || student_id.blank?
+    return 0 if !can_view_finance?
+
+    @lesson_student_charged_cents ||= {}
+    key = lesson_id.to_s
+    if !@lesson_student_charged_cents.key?(key)
+      @lesson_student_charged_cents[key] = StudentTransaction.confirmed
+                                                            .transaction_lesson_charge
+                                                            .where(lesson_id:)
+                                                            .pluck(:student_profile_id, :amount_cents)
+                                                            .to_h { |id, cents| [id.to_s, cents.to_i.abs] }
+    end
+
+    @lesson_student_charged_cents[key][student_id.to_s].to_i
   end
 
   def lesson_editable?(lesson)
@@ -505,6 +566,19 @@ module LessonsHelper
     Time.iso8601(value.to_s)
   rescue ArgumentError, TypeError
     Time.zone.parse(value.to_s)
+  rescue ArgumentError, TypeError
+    nil
+  end
+
+  def lesson_clock_time(lesson, iso_key, clock_key)
+    instant = parse_lesson_time(lesson[iso_key])
+    return instant if instant.present?
+    return if lesson[:date].blank? || lesson[clock_key].blank?
+
+    # Per-lesson timezone temporarily disabled — always use app zone (Europe/Kyiv).
+    # zone_name = lesson[:timezone].to_s.tr(' ', '_')
+    # zone = Time.find_zone(zone_name).presence || Time.zone
+    Time.zone.parse("#{lesson[:date]} #{lesson[clock_key]}")
   rescue ArgumentError, TypeError
     nil
   end

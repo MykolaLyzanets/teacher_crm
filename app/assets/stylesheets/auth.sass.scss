@@ -3,8 +3,8 @@
   background: var(--background);
 }
 
-html:has(body.registrations-new),
-body.registrations-new {
+html:has(body.auth-page),
+body.auth-page {
   color-scheme: light;
   --background: #faf9f5;
   --foreground: #20231d;

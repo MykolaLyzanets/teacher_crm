@@ -8,7 +8,7 @@ class LessonsController < AppController
   before_action :require_lesson_manager!, only: %i[create update destroy]
 
   def index
-    @lessons = catalog_lessons
+    @lessons = lesson_catalog_records(lessons_scope.order(starts_at: :desc)).map(&:as_catalog)
     @teacher_names = @lessons.map { |lesson| lesson[:teacher].to_s }.compact_blank.uniq.sort
     @materials_by_id = materials_library_by_id
     homework_records = homeworks_scope.ordered_by_due.to_a
@@ -361,8 +361,16 @@ class LessonsController < AppController
       other_reason_text: first_value(permitted, :other_reason_text, :otherReasonText),
       cancellation_note: first_value(permitted, :cancellation_note, :cancellationNote),
       charge_decision: first_value(permitted, :charge_decision, :chargeDecision),
-      student_attendances: permitted[:student_attendances].presence || permitted[:studentAttendances]
+      student_attendances: plain_status_map(
+        permitted[:student_attendances].presence || permitted[:studentAttendances]
+      )
     }
+  end
+
+  def plain_status_map(raw)
+    return {} if raw.blank?
+
+    (raw.respond_to?(:to_unsafe_h) ? raw.to_unsafe_h : raw.to_h).to_h
   end
 
   def first_value(permitted, *keys)

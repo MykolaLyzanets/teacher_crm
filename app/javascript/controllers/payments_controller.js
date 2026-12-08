@@ -43,7 +43,7 @@ export default class extends Controller {
     this.adjustmentContext = null
     this.payoutContext = null
     this.refundContext = null
-    this.paymentSaveStatus = "pending"
+    this.paymentSaveStatus = "confirmed"
     this.submitting = false
     this.modalsLoading = null
   }
@@ -263,7 +263,7 @@ export default class extends Controller {
     if (this.hasPaymentMethodTarget) this.paymentMethodTarget.value = "bank_transfer"
     if (this.hasPaymentReferenceTarget) this.paymentReferenceTarget.value = ""
     if (this.hasPaymentNoteTarget) this.paymentNoteTarget.value = ""
-    this.paymentSaveStatus = "pending"
+    this.paymentSaveStatus = "confirmed"
     this.syncPaymentStatusButtons()
     this.syncPaymentSteps()
     this.openModalTarget(this.frameTarget("paymentModal"))
@@ -375,7 +375,7 @@ export default class extends Controller {
     const ctx = this.paymentContext
     const change = this.paymentAmountCents()
     const confirmNow = this.paymentSaveStatus === "confirmed"
-    const after = confirmNow ? ctx.balanceCents + change : ctx.balanceCents
+    const after = ctx.balanceCents + change
     const refPrice = ctx.referencePriceCents || null
     if (this.hasPaymentPendingHintTarget) {
       this.paymentPendingHintTarget.hidden = confirmNow
@@ -441,7 +441,12 @@ export default class extends Controller {
       }
       return
     }
-    const message = this.phrase("payment_added_detail", "%{amount} added to %{name}'s balance.")
+    const confirmed = this.paymentSaveStatus === "confirmed"
+    const messageKey = confirmed ? "payment_added_detail" : "payment_pending_detail"
+    const fallback = confirmed
+      ? "%{amount} added to %{name}'s balance."
+      : "%{amount} recorded for %{name}. Awaiting confirmation — balance unchanged."
+    const message = this.phrase(messageKey, fallback)
       .replace("%{amount}", this.formatMoney(cents, currency))
       .replace("%{name}", this.paymentContext.studentName)
     this.closePaymentModal()
