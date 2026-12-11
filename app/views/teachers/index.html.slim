@@ -2,13 +2,11 @@
 
 .teachers-page data-controller="teachers" data-teachers-i18n-value=app_i18n_json('app.teachers', 'app.common')
   p.teachers-page__toast hidden="hidden" role="status" data-teachers-target="toast"
-  .teachers-page__header
-    div
-      h1.teachers-page__title = t('app.teachers.title')
-      p.teachers-page__subtitle = t('app.teachers.subtitle')
+  - teachers_actions = capture do
     = link_to new_teacher_path, class: 'teachers-page__primary-btn' do
       = icon_tag 'plus', size: 20
       span = t('app.teachers.add')
+  = render 'shared/page_heading', icon: 'school', tone: 'blue', title: t('app.teachers.title'), subtitle: t('app.teachers.subtitle'), actions: teachers_actions
 
   = render 'stats', stats: @stats
 

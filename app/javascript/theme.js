@@ -1354,16 +1354,73 @@ const CHART_COLORS = {
     swatch: "oklch(0.795 0.184 86.047)"
   }
 }
-// Resolved picker values for the v1 prototype (globals.css) — not shadcn random combos.
+// Product default = version 4 (Next) indigo/slate look. Picker still overrides per-kind.
 const V1_DEFAULTS = {
-  style: "nova",
-  color: "original",
-  background: "classic",
-  theme: "green",
-  chart: "green",
+  style: "maia",
+  color: "zinc",
+  background: "light",
+  theme: "indigo",
+  chart: "indigo",
   heading: "inherit",
   font: "manrope",
   radius: "default"
+}
+
+const PRODUCT_DEFAULT_TOKENS = {
+  background: "#f8fafc",
+  foreground: "#0f172a",
+  card: "#ffffff",
+  "card-foreground": "#0f172a",
+  popover: "#ffffff",
+  "popover-foreground": "#0f172a",
+  primary: "#4f46e5",
+  "primary-foreground": "#ffffff",
+  secondary: "#eef2ff",
+  "secondary-foreground": "#3730a3",
+  muted: "#f8fafc",
+  "muted-foreground": "#64748b",
+  accent: "#eef2ff",
+  "accent-foreground": "#4338ca",
+  destructive: "#ef4444",
+  border: "#e2e8f0",
+  input: "#e2e8f0",
+  ring: "#4f46e5",
+  "chart-1": "#6366f1",
+  "chart-2": "#4f46e5",
+  "chart-3": "#9333ea",
+  "chart-4": "#a5b4fc",
+  "chart-5": "#3730a3",
+  sidebar: "#ffffff",
+  "sidebar-foreground": "#0f172a",
+  "sidebar-primary": "#4f46e5",
+  "sidebar-primary-foreground": "#ffffff",
+  "sidebar-accent": "#eef2ff",
+  "sidebar-accent-foreground": "#4338ca",
+  "sidebar-border": "#f1f5f9",
+  "sidebar-ring": "#4f46e5",
+  olive: "#4f46e5",
+  "olive-dark": "#4338ca",
+  "olive-deep": "#3730a3",
+  sage: "#eef2ff",
+  surface: "#ffffff",
+  "surface-muted": "#f8fafc",
+  line: "#e2e8f0",
+  "line-soft": "#f1f5f9",
+  "line-strong": "#cbd5e1",
+  "text-body": "#334155",
+  "text-muted": "#64748b",
+  "text-subtle": "#94a3b8",
+  "primary-soft": "#eef2ff",
+  "primary-gradient": "linear-gradient(to bottom right, #6366f1, #9333ea)",
+  success: "#10b981",
+  warning: "#f59e0b",
+  "warning-soft": "#fffbeb",
+  danger: "#ef4444",
+  info: "#3b82f6",
+  overlay: "rgba(15, 23, 42, 0.4)",
+  "shadow-card": "0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04)",
+  "shadow-button": "0 4px 6px -1px rgba(15, 23, 42, 0.06)",
+  "shadow-primary": "0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 8px 18px -4px rgba(79, 70, 229, 0.25)"
 }
 const APPEARANCE_KINDS = ["style", "color", "background", "theme", "chart", "heading", "font", "radius"]
 const PRESET = "preset"
@@ -1403,28 +1460,13 @@ function applyV1DanlioAppearance() {
   const heading = V1_DEFAULTS.heading
   const radius = V1_DEFAULTS.radius
   const root = document.documentElement
-  const palette = PALETTES.original.light
 
-  Object.entries(palette).forEach(([name, value]) => {
-    if (name === "swatch") return
+  Object.entries(PRODUCT_DEFAULT_TOKENS).forEach(([name, value]) => {
     root.style.setProperty(`--${name}`, value)
   })
-  root.style.setProperty("--background", BACKGROUNDS.classic.background)
   root.style.setProperty("--radius", RADII[radius].value || STYLES[style].radius)
   root.style.setProperty("--font-sans", FONTS.manrope.family)
   root.style.setProperty("--font-heading", "var(--font-sans)")
-  root.style.setProperty("--olive", "#66734a")
-  root.style.setProperty("--olive-dark", "#414b32")
-  root.style.setProperty("--olive-deep", "#46512f")
-  root.style.setProperty("--sage", "#e8ecdf")
-  root.style.setProperty("--surface", "#ffffff")
-  root.style.setProperty("--surface-muted", "#fdfdfb")
-  root.style.setProperty("--line", "#e1e4da")
-  root.style.setProperty("--line-soft", "#ecefe6")
-  root.style.setProperty("--text-muted", "#70756b")
-  root.style.setProperty("--text-subtle", "#8b9086")
-  root.style.setProperty("--overlay", "rgba(32, 35, 29, 0.4)")
-  root.style.setProperty("--shadow-card", "0 18px 45px rgba(66, 75, 49, 0.1)")
   applyFonts(font, heading)
   root.style.colorScheme = "light"
   root.dataset.themeStyle = style
@@ -1535,15 +1577,21 @@ function applyAppearance(rawInput) {
   root.style.setProperty("--font-sans", FONTS[font].family)
   root.style.setProperty("--font-heading", heading === "inherit" ? "var(--font-sans)" : FONTS[heading].family)
   root.style.setProperty("--olive", "var(--primary)")
-  root.style.setProperty("--olive-dark", "var(--foreground)")
-  root.style.setProperty("--olive-deep", "var(--foreground)")
+  root.style.setProperty("--olive-dark", "var(--primary)")
+  root.style.setProperty("--olive-deep", "var(--primary)")
   root.style.setProperty("--sage", "var(--accent)")
   root.style.setProperty("--surface", "var(--card)")
   root.style.setProperty("--surface-muted", "var(--muted)")
   root.style.setProperty("--line", "var(--border)")
   root.style.setProperty("--line-soft", "var(--border)")
+  root.style.setProperty("--line-strong", "var(--border)")
+  root.style.setProperty("--text-body", "var(--foreground)")
   root.style.setProperty("--text-muted", "var(--muted-foreground)")
   root.style.setProperty("--text-subtle", "var(--muted-foreground)")
+  root.style.setProperty("--primary-soft", "var(--accent)")
+  root.style.setProperty("--primary-gradient", "none")
+  root.style.setProperty("--shadow-button", "0 4px 6px -1px rgba(15, 23, 42, 0.06)")
+  root.style.setProperty("--shadow-primary", "0 4px 6px -1px rgba(15, 23, 42, 0.06)")
   if (mode === "light") {
     root.style.setProperty("--overlay", "oklch(0 0 0 / 40%)")
     root.style.setProperty("--shadow-card", "0 8px 24px color-mix(in oklch, black 10%, transparent)")

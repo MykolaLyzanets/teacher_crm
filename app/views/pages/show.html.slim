@@ -1,10 +1,7 @@
 - content_for :title, "#{@page[:title]} | danlio"
 
 .placeholder-page
-  .placeholder-page__header
-    div
-      h1.placeholder-page__title = @page[:title]
-      p.placeholder-page__subtitle = @page[:description]
+  = render 'shared/page_heading', icon: @page[:icon].presence || 'dashboard', tone: 'slate', title: @page[:title], subtitle: @page[:description]
   section.placeholder-page__card
     .placeholder-page__icon
       = icon_tag @page[:icon], size: 28

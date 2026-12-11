@@ -2,13 +2,11 @@
 
 .students-page class=(student_profile_school_sections? ? nil : 'students-page--no-teacher-col') data-controller="students" data-students-i18n-value=app_i18n_json('app.students', 'app.common')
   p.students-page__toast hidden="hidden" role="status" data-students-target="toast"
-  .students-page__header
-    div
-      h1.students-page__title = t('app.students.title')
-      p.students-page__subtitle = t('app.students.subtitle')
+  - students_actions = capture do
     = link_to new_student_path, class: 'students-page__primary-btn' do
       = icon_tag 'plus', size: 20
       span = t('app.students.add')
+  = render 'shared/page_heading', icon: 'users', tone: 'violet', title: t('app.students.title'), subtitle: t('app.students.subtitle'), actions: students_actions
 
   = render 'stats', stats: @stats
 

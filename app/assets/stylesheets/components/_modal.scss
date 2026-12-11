@@ -207,17 +207,24 @@
 
 .danlio-modal__btn--primary {
   border: 0;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background-color: var(--primary, #4f46e5);
+  background-image: var(--primary-gradient, linear-gradient(to bottom right, #6366f1, #9333ea));
+  color: var(--primary-foreground, #fff);
+  box-shadow: var(--shadow-primary, 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 8px 18px -4px rgba(79, 70, 229, 0.25));
 
-  &:hover {
-    background: color-mix(in oklch, var(--primary) 82%, var(--background));
+  &:hover:not(:disabled) {
+    filter: brightness(1.07) saturate(1.05);
+    background-color: var(--primary, #4f46e5);
+    background-image: var(--primary-gradient, linear-gradient(to bottom right, #6366f1, #9333ea));
   }
 
   &:disabled {
     border: 0;
-    background: #a8ae9b;
+    background-image: none;
+    background-color: #94a3b8;
     color: #fff;
+    box-shadow: none;
+    filter: none;
     cursor: not-allowed;
     opacity: 1;
   }

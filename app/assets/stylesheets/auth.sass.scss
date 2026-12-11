@@ -3,41 +3,6 @@
   background: var(--background);
 }
 
-html:has(body.auth-page),
-body.auth-page {
-  color-scheme: light;
-  --background: #faf9f5;
-  --foreground: #20231d;
-  --card: #ffffff;
-  --card-foreground: #20231d;
-  --popover: #ffffff;
-  --popover-foreground: #20231d;
-  --primary: #66734a;
-  --primary-foreground: #ffffff;
-  --secondary: #e8ecdf;
-  --secondary-foreground: #414b32;
-  --muted: #fdfdfb;
-  --muted-foreground: #70756b;
-  --accent: #e8ecdf;
-  --accent-foreground: #414b32;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #e1e4da;
-  --input: #e1e4da;
-  --ring: #66734a;
-  --olive: #66734a;
-  --olive-dark: #414b32;
-  --olive-deep: #46512f;
-  --sage: #e8ecdf;
-  --surface: #ffffff;
-  --surface-muted: #fdfdfb;
-  --line: #e1e4da;
-  --line-soft: #ecefe6;
-  --text-muted: #70756b;
-  --text-subtle: #8b9086;
-  --overlay: rgba(32, 35, 29, 0.4);
-  --shadow-card: 0 18px 45px rgba(66, 75, 49, 0.1);
-}
-
 @media (min-width: 1024px) {
   .auth-page {
     padding: 16px;
@@ -447,15 +412,20 @@ body.auth-page {
   gap: 8px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background-color: var(--primary, #4f46e5);
+  background-image: var(--primary-gradient, linear-gradient(to bottom right, #6366f1, #9333ea));
+  color: var(--primary-foreground, #fff);
+  box-shadow: var(--shadow-primary, 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 8px 18px -4px rgba(79, 70, 229, 0.25));
   font: inherit;
   font-size: 15px;
   font-weight: 600;
+  transition: filter 0.16s ease, box-shadow 0.16s ease;
 }
 
 .auth-submit:hover:not(:disabled) {
-  background: color-mix(in oklch, var(--primary) 82%, var(--background));
+  filter: brightness(1.07) saturate(1.05);
+  background-color: var(--primary, #4f46e5);
+  background-image: var(--primary-gradient, linear-gradient(to bottom right, #6366f1, #9333ea));
 }
 
 .auth-submit:focus-visible {

@@ -69,24 +69,6 @@
   --shadow-card: 0 8px 24px color-mix(in oklch, black 28%, transparent);
 }
 
-body:not(.app-body):not(.student-portal-body):not(.auth-page) {
-  color-scheme: light;
-  --background: #faf9f5;
-  --foreground: #20231d;
-  --olive: #66734a;
-  --olive-dark: #414b32;
-  --olive-deep: #46512f;
-  --sage: #e8ecdf;
-  --surface: #ffffff;
-  --surface-muted: #fdfdfb;
-  --line: #e1e4da;
-  --line-soft: #ecefe6;
-  --text-muted: #70756b;
-  --text-subtle: #8b9086;
-  --shadow-card: 0 18px 45px rgba(66, 75, 49, 0.1);
-  --font-sans: "Manrope", Arial, Helvetica, sans-serif;
-}
-
 *,
 *::before,
 *::after {
@@ -159,11 +141,6 @@ button {
 ::selection {
   background: var(--accent);
   color: var(--accent-foreground);
-}
-
-body:not(.app-body):not(.student-portal-body):not(.auth-page) ::selection {
-  background: #dce3cb;
-  color: #303a21;
 }
 
 .app-body,
@@ -253,43 +230,50 @@ body:not(.app-body):not(.student-portal-body):not(.auth-page) ::selection {
   gap: 8px;
   min-height: 48px;
   padding: 0 24px;
-  border-radius: 8px;
-  border: 1px solid #5d6b3b;
-  background: #5d6b3b;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background-color: var(--primary, #4f46e5);
+  background-image: var(--primary-gradient, linear-gradient(to bottom right, #6366f1, #9333ea));
   color: #fff;
   font: inherit;
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 8px 24px rgba(65, 75, 50, 0.16);
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  box-shadow: var(--shadow-primary, 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 8px 18px -4px rgba(79, 70, 229, 0.25));
+  transition: filter 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
 }
 
 .btn:hover {
-  background: #4c592f;
+  filter: brightness(1.07) saturate(1.05);
 }
 
 .btn-secondary {
-  border-color: #c8ceba;
-  background: rgba(255, 255, 255, 0.7);
-  color: #31372a;
-  box-shadow: none;
+  border-color: #cbd5e1;
+  background: #fff;
+  background-image: none;
+  color: #0f172a;
+  box-shadow: var(--shadow-button, 0 4px 6px -1px rgba(15, 23, 42, 0.06));
+  filter: none;
 }
 
 .btn-secondary:hover {
-  border-color: #7c8960;
-  background: #fff;
+  border-color: #a5b4fc;
+  background: #f8fafc;
+  filter: none;
 }
 
 .btn-light {
   border-color: #fff;
   background: #fff;
-  color: #46512f;
-  box-shadow: 0 8px 22px rgba(24, 29, 16, 0.18);
+  background-image: none;
+  color: #3730a3;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+  filter: none;
 }
 
 .btn-light:hover {
-  background: #f4f5ef;
+  background: #eef2ff;
+  filter: none;
 }
 
 .btn-ghost-light {

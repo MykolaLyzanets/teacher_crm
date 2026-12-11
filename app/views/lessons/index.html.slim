@@ -14,14 +14,13 @@
 ]
   p.lessons-page__toast hidden="hidden" role="status" data-lessons-target="toast" data-homework-target="toast"
 
-  .lessons-page__header
-    div
-      h1.lessons-page__title = t('app.lessons.title')
-      p.lessons-page__subtitle = t('app.lessons.subtitle')
-    - if lesson_manageable?
+  - lessons_actions = nil
+  - if lesson_manageable?
+    - lessons_actions = capture do
       = link_to new_calendar_path, class: 'lessons-page__primary-btn', data: calendar_create_turbo_data do
         = lesson_icon 'plus', size: 20
         span = t('app.lessons.create')
+  = render 'shared/page_heading', icon: 'clipboard-text', tone: 'orange', title: t('app.lessons.title'), subtitle: t('app.lessons.subtitle'), actions: lessons_actions
 
   section.lessons-page__panel
     .lessons-page__toolbar

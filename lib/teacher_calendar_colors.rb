@@ -2,12 +2,12 @@
 
 module TeacherCalendarColors
   PALETTE = {
-    olive: '#66734A',
-    slate: '#6d7f93',
-    amber: '#b08a3d',
-    plum: '#7a6b8a',
-    terra: '#8a5550',
-    teal: '#5a7a72'
+    olive: '#6366F1',
+    slate: '#64748B',
+    amber: '#F59E0B',
+    plum: '#A855F7',
+    terra: '#F43F5E',
+    teal: '#14B8A6'
   }.freeze
 
   KEYS = PALETTE.keys.freeze

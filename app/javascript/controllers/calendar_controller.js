@@ -257,6 +257,7 @@ export default class extends Controller {
     this.render()
     this.boundKeydown = this.onKeydown.bind(this)
     this.boundResize = this.render.bind(this)
+    this.outcomeClock = window.setInterval(() => this.render(), 30_000)
     document.addEventListener("keydown", this.boundKeydown)
     window.addEventListener("resize", this.boundResize)
     this.openCreateFromQuery()
@@ -267,6 +268,7 @@ export default class extends Controller {
     if (this.boundLessonSaved) window.removeEventListener("calendar:lesson-saved", this.boundLessonSaved)
     if (this.boundKeydown) document.removeEventListener("keydown", this.boundKeydown)
     if (this.boundResize) window.removeEventListener("resize", this.boundResize)
+    if (this.outcomeClock) window.clearInterval(this.outcomeClock)
     if (this.hasDrawerTarget) closeModal(this.drawerTarget)
   }
 
@@ -1686,7 +1688,8 @@ export default class extends Controller {
 
       const numberClass = [
         "calendar-page__day-number",
-        isToday ? "calendar-page__day-number--today" : ""
+        isToday ? "calendar-page__day-number--today" : "",
+        !inMonth && !isToday ? "calendar-page__day-number--outside" : ""
       ].filter(Boolean).join(" ")
 
       let body = ""
@@ -2148,65 +2151,102 @@ function lessonEventAttrs(lesson, controller) {
   return `href="${escapeHtml(controller.lessonShowUrl(lesson.id))}" data-turbo="true" data-turbo-frame="lesson_details" data-lesson-id="${escapeHtml(lesson.id)}"`
 }
 
-function teacherColorHex(lesson, controller) {
-  const teacher = controller.teacherRecord(lesson.teacherId)
-  return teacher?.calendarColorHex || ""
+function lessonNeedsOutcomeMark(lesson) {
+  if (lesson.status === "cancelled" || lesson.status === "completed" || lesson.status === "no_show") {
+    return false
+  }
+  if (lesson.status && lesson.status !== "confirmed" && lesson.status !== "pending") {
+    return false
+  }
+  if (lesson.endsAt) {
+    const endMs = Date.parse(lesson.endsAt)
+    if (!Number.isNaN(endMs)) return endMs <= Date.now()
+  }
+  if (!lesson.date || !lesson.endTime) return false
+  const [hours, minutes] = String(lesson.endTime).split(":").map(Number)
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) return false
+  const end = new Date(`${lesson.date}T00:00:00`)
+  if (Number.isNaN(end.getTime())) return false
+  end.setHours(hours, minutes, 0, 0)
+  return end.getTime() <= Date.now()
 }
 
-function lessonEventPresentation(lesson, controller) {
+function lessonEventPresentation(lesson) {
   if (lesson.status === "cancelled") {
     return { className: "calendar-page__event--cancelled", style: "" }
   }
-  const hex = teacherColorHex(lesson, controller)
-  if (!hex) {
-    return { className: `calendar-page__event--${lesson.type || "individual"}`, style: "" }
+  if (lesson.status === "completed" || lesson.status === "no_show") {
+    return { className: "calendar-page__event--completed", style: "" }
   }
-  return {
-    className: "calendar-page__event--teacher",
-    style: `style="--teacher-color: ${hex}"`
+  if (lesson.status === "pending") {
+    return { className: "calendar-page__event--trial", style: "" }
   }
+  return { className: `calendar-page__event--${lesson.type || "individual"}`, style: "" }
 }
 
-function lessonDotHtml(lesson, controller) {
+function lessonDotHtml(lesson) {
   if (lesson.status === "cancelled") {
     return `<span class="calendar-page__dot calendar-page__dot--cancelled"></span>`
-  }
-  const hex = teacherColorHex(lesson, controller)
-  if (hex) {
-    return `<span class="calendar-page__dot" style="background: ${escapeHtml(hex)}"></span>`
   }
   return `<span class="calendar-page__dot calendar-page__dot--${lesson.type || "individual"}"></span>`
 }
 
+function notMarkedBadgeHtml(controller, { compact = false } = {}) {
+  const hint = escapeHtml(controller.t("calendar", "not_marked_hint") || "Lesson ended — mark attendance")
+  const label = escapeHtml(controller.t("calendar", "not_marked") || "Not marked")
+  if (compact) {
+    return `<span class="calendar-page__event-not-marked-dot" title="${hint}" aria-hidden="true"></span>`
+  }
+  return `<span class="calendar-page__event-not-marked-dot calendar-page__event-not-marked-dot--solo" title="${hint}" aria-hidden="true"></span>
+    <span class="calendar-page__event-not-marked" title="${hint}" aria-hidden="true">
+      <span class="calendar-page__event-not-marked-dot"></span>
+      ${label}
+    </span>`
+}
+
 function eventHtml(lesson, density, controller) {
-  const { className: tone, style } = lessonEventPresentation(lesson, controller)
+  const { className: tone, style } = lessonEventPresentation(lesson)
   const online = lesson.location === "online" ? controller.t("common", "online") : controller.t("common", "in_person")
   const action = lessonEventAttrs(lesson, controller)
+  const notMarked = lessonNeedsOutcomeMark(lesson)
+  const notMarkedTitle = notMarked
+    ? ` title="${escapeHtml(controller.t("calendar", "not_marked_hint") || "Lesson ended — mark attendance")}"`
+    : ""
   if (density === "compact") {
-    return `<a class="calendar-page__event calendar-page__event--compact ${tone}" ${style} ${action}>
+    return `<a class="calendar-page__event calendar-page__event--compact ${tone}" ${style} ${action}${notMarkedTitle}>
       <span class="calendar-page__event-time">${escapeHtml(formatTimeLabel(lesson.startTime))}</span>
       <span class="calendar-page__event-title">${escapeHtml(lesson.title)}</span>
+      ${notMarked ? notMarkedBadgeHtml(controller, { compact: true }) : ""}
     </a>`
   }
   if (density === "agenda") {
-    return `<a class="calendar-page__event calendar-page__event--agenda ${tone}" ${style} ${action}>
+    return `<a class="calendar-page__event calendar-page__event--agenda ${tone}" ${style} ${action}${notMarkedTitle}>
       <div class="calendar-page__event-time">${escapeHtml(formatTimeRange(lesson.startTime, lesson.endTime))}</div>
       <div>
-        <div class="calendar-page__event-title">${escapeHtml(lesson.title)}</div>
+        <div class="calendar-page__event-head">
+          <div class="calendar-page__event-title">${escapeHtml(lesson.title)}</div>
+          ${notMarked ? notMarkedBadgeHtml(controller) : ""}
+        </div>
         <div class="calendar-page__event-meta">${escapeHtml(lesson.student)} · ${escapeHtml(lesson.teacher)}</div>
         <div class="calendar-page__event-meta">${escapeHtml(controller.statusLabel(lesson.status))} · ${escapeHtml(controller.typeLabel(lesson.type))} · ${escapeHtml(online)}</div>
       </div>
     </a>`
   }
   if (density === "block") {
-    return `<a class="calendar-page__event calendar-page__event--block ${tone}" ${style} ${action}>
-      <p class="calendar-page__event-time">${escapeHtml(formatTimeRange(lesson.startTime, lesson.endTime))}</p>
+    return `<a class="calendar-page__event calendar-page__event--block ${tone}" ${style} ${action}${notMarkedTitle}>
+      <div class="calendar-page__event-head">
+        <p class="calendar-page__event-time">${escapeHtml(formatTimeRange(lesson.startTime, lesson.endTime))}</p>
+        ${notMarked ? notMarkedBadgeHtml(controller) : ""}
+      </div>
       <p class="calendar-page__event-title">${escapeHtml(lesson.title)}</p>
       <p class="calendar-page__event-meta">${escapeHtml(lesson.student)}</p>
     </a>`
   }
-  return `<a class="calendar-page__event ${tone}" ${style} ${action}>
-    <span class="calendar-page__event-time">${escapeHtml(formatTimeLabel(lesson.startTime))}</span>
+  return `<a class="calendar-page__event ${tone}" ${style} ${action}${notMarkedTitle}>
+    <span class="calendar-page__event-head">
+      <span class="calendar-page__event-time">${escapeHtml(formatTimeLabel(lesson.startTime))}</span>
+      ${notMarked ? notMarkedBadgeHtml(controller) : ""}
+    </span>
     <span class="calendar-page__event-title">${escapeHtml(lesson.title)}</span>
     <span class="calendar-page__event-meta">${escapeHtml(lesson.student)}</span>
   </a>`

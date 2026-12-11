@@ -4,14 +4,13 @@
 
 .calendar-page data=calendar_page_data
   p.calendar-page__toast hidden=true role="status" data-calendar-target="toast"
-  .calendar-page__header
-    div
-      h1.calendar-page__title = t('app.calendar.title')
-      p.calendar-page__subtitle = t('app.calendar.subtitle')
-    - if can_manage_lessons?
+  - calendar_actions = nil
+  - if can_manage_lessons?
+    - calendar_actions = capture do
       = link_to new_calendar_path, class: 'calendar-page__primary-btn', data: calendar_create_turbo_data(sync: true) do
         = icon_tag 'plus', size: 20
         span = t('app.calendar.create_lesson')
+  = render 'shared/page_heading', icon: 'calendar-event', tone: 'violet', title: t('app.calendar.title'), subtitle: t('app.calendar.subtitle'), actions: calendar_actions
 
   section.calendar-page__shell
     .calendar-page__toolbar

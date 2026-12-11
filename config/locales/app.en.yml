@@ -15,6 +15,14 @@ en:
       my_profile: My profile
       log_out: Log out
       home: danlio home
+      collapse_sidebar: Collapse sidebar
+      expand_sidebar: Expand sidebar
+      groups:
+        overview: Overview
+        schedule: Schedule
+        people: People
+        learning: Learning
+        money: Money
     header:
       open_nav: Open navigation
       close_nav: Close navigation
@@ -927,7 +935,7 @@ en:
       no_unassigned: No unassigned students available.
       working_hours_error: Set start and end times for each selected day.
       hours_order_error: End time must be later than start time.
-      color_olive: Olive
+      color_olive: Indigo
       color_slate: Slate
       color_amber: Amber
       color_plum: Plum
@@ -997,6 +1005,8 @@ en:
       no_lessons_scheduled: No lessons scheduled
       no_lessons_hint: Create a lesson or adjust your filters.
       no_lessons_day: No lessons on this day.
+      not_marked: Not marked
+      not_marked_hint: Lesson ended — mark attendance
       week_hint: Week view shows lessons for the selected week.
       drawer_title: Create lesson
       drawer_sub: Schedule a lesson with a student and teacher.

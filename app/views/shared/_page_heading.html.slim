@@ -1,0 +1,17 @@
+- icon = local_assigns.fetch(:icon)
+- tone = local_assigns.fetch(:tone, 'violet')
+- title = local_assigns.fetch(:title)
+- subtitle = local_assigns[:subtitle]
+- actions = local_assigns[:actions]
+
+.page-heading
+  .page-heading__copy
+    span.icon-tile class="icon-tile--#{tone}" aria-hidden="true"
+      = icon_tag icon, size: 23
+    .page-heading__text
+      h1.page-heading__title = title
+      - if subtitle.present?
+        p.page-heading__subtitle = subtitle
+  - if actions.present?
+    .page-heading__actions
+      = actions

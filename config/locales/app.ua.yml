@@ -15,6 +15,14 @@ ua:
       my_profile: Мій профіль
       log_out: Вийти
       home: Головна danlio
+      collapse_sidebar: Згорнути меню
+      expand_sidebar: Розгорнути меню
+      groups:
+        overview: Головне
+        schedule: Розклад
+        people: Люди
+        learning: Навчання
+        money: Фінанси
     header:
       open_nav: Відкрити меню
       close_nav: Закрити меню
@@ -936,7 +944,7 @@ ua:
       no_unassigned: Немає учнів без викладача.
       working_hours_error: Вкажіть початок і кінець для кожного вибраного дня.
       hours_order_error: Час завершення має бути пізніше за початок.
-      color_olive: Оливковий
+      color_olive: Індиго
       color_slate: Сірий
       color_amber: Бурштиновий
       color_plum: Сливовий
@@ -1006,6 +1014,8 @@ ua:
       no_lessons_scheduled: Немає запланованих уроків
       no_lessons_hint: Створіть урок або змініть фільтри.
       no_lessons_day: Немає уроків цього дня.
+      not_marked: Не позначено
+      not_marked_hint: Урок завершився — позначте відвідуваність
       week_hint: Тижневий вигляд показує уроки вибраного тижня.
       drawer_title: Створити урок
       drawer_sub: Заплануйте урок з учнем і викладачем.

@@ -3,13 +3,24 @@
 .app-sidebar class=("app-sidebar--mobile" if mobile)
   - unless mobile
     .app-sidebar__brand
-      = link_to root_path, aria: { label: t('app.nav.home') } do
-        = image_tag 'brand/danlio-logo.svg', alt: 'danlio', height: 34
+      = link_to root_path, class: 'app-sidebar__brand-link', aria: { label: t('app.nav.home') } do
+        = image_tag 'brand/danlio-logo.svg', alt: 'danlio', height: 32, class: 'app-sidebar__logo app-sidebar__logo--full'
+        = image_tag 'brand/danlio-mark.svg', alt: 'danlio', height: 32, class: 'app-sidebar__logo app-sidebar__logo--mark'
+      button.app-sidebar__collapse type="button" data-app-shell-collapse-btn="true" data-action="app-shell#toggleCollapse" data-label-collapse=t('app.nav.collapse_sidebar') data-label-expand=t('app.nav.expand_sidebar') aria-label=t('app.nav.collapse_sidebar')
+        span data-app-shell-target="collapseIcon" data-collapse-icon="collapse"
+          = icon_tag 'chevrons-left', size: 18
+        span data-app-shell-target="collapseIcon" data-collapse-icon="expand" hidden="hidden"
+          = icon_tag 'chevrons-right', size: 18
 
   nav.app-sidebar__nav aria-label=t('app.nav.main')
-    - app_nav_items.each do |item|
-      - active = controller_name == item[:match] || (controller_name == 'pages' && params[:page].to_s == item[:match])
-      = link_to item[:path], class: "app-sidebar__link#{" is-active" if active}", aria: ({ current: 'page' } if active), data: (mobile ? { action: 'app-shell#close' } : {}) do
-        span.app-sidebar__icon
-          = icon_tag item[:icon], size: 20
-        span = item[:label]
+    - app_nav_groups.each do |group|
+      .app-sidebar__group
+        p.app-sidebar__group-label = group[:label]
+        ul.app-sidebar__list
+          - group[:items].each do |item|
+            - active = controller_name == item[:match] || (controller_name == 'pages' && params[:page].to_s == item[:match])
+            li
+              = link_to item[:path], class: "app-sidebar__link#{" is-active" if active}", title: item[:label], aria: ({ current: 'page' } if active), data: (mobile ? { action: 'app-shell#close' } : {}) do
+                span.app-sidebar__icon
+                  = icon_tag item[:icon], size: 20
+                span.app-sidebar__label = item[:label]

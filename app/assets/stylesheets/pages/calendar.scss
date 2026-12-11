@@ -2,7 +2,7 @@
   margin: 0 auto;
   display: flex;
   width: 100%;
-  max-width: 1600px;
+  max-width: 100%;
   flex-direction: column;
   gap: 20px;
 
@@ -359,16 +359,24 @@
     }
 
     &--outside {
-      background: var(--card);
-      color: var(--muted-foreground);
+      background: #f8fafc;
+      color: var(--text-subtle, #94a3b8);
+
+      &:hover {
+        background: #f1f5f9;
+      }
     }
 
-    &--weekend:not(&--outside) {
-      background: var(--card);
+    &--weekend:not(&--outside):not(&--selected) {
+      background: #fcfcfd;
     }
 
     &--selected {
-      background: var(--accent);
+      background: #eef2ff;
+    }
+
+    &--selected:hover {
+      background: #eef2ff;
     }
   }
 
@@ -381,6 +389,11 @@
     border-radius: 999px;
     font-size: var(--font-size-sm);
     font-weight: 600;
+    color: var(--foreground);
+
+    &--outside {
+      color: var(--text-subtle, #94a3b8);
+    }
 
     &--today {
       background: var(--primary);
@@ -399,52 +412,56 @@
   }
 
   &__event {
+    container-type: inline-size;
     display: flex;
     width: 100%;
     flex-direction: column;
     gap: 2px;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--accent);
+    border: 1px solid #c7d2fe;
+    background: #eef2ff;
     padding: 4px 6px;
     box-sizing: border-box;
-    color: inherit;
+    color: #3730a3;
     text-align: left;
     text-decoration: none;
-    cursor: pointer;
-    text-align: left;
-    color: var(--foreground);
     cursor: pointer;
     font: inherit;
 
     &--individual {
-      border-color: var(--border);
-      background: var(--accent);
-      color: var(--foreground);
+      border-color: #c7d2fe;
+      background: #eef2ff;
+      color: #3730a3;
     }
 
     &--group {
-      border-color: color-mix(in oklch, var(--info) 35%, transparent);
-      background: color-mix(in oklch, var(--info) 16%, transparent);
-      color: var(--info);
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
     }
 
     &--trial {
-      border-color: color-mix(in oklch, var(--warning) 35%, transparent);
-      background: color-mix(in oklch, var(--warning) 16%, transparent);
-      color: var(--warning);
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: #b45309;
     }
 
     &--consultation {
-      border-color: color-mix(in oklch, var(--info) 35%, transparent);
-      background: color-mix(in oklch, var(--info) 16%, transparent);
-      color: var(--info);
+      border-color: #e9d5ff;
+      background: #faf5ff;
+      color: #7e22ce;
+    }
+
+    &--completed {
+      border-color: #c7d2fe;
+      background: #f1f5f9;
+      color: #3730a3;
     }
 
     &--cancelled {
-      border-color: color-mix(in oklch, var(--destructive) 35%, transparent);
-      background: color-mix(in oklch, var(--destructive) 16%, transparent);
-      color: var(--destructive);
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
       text-decoration: line-through;
     }
 
@@ -476,6 +493,55 @@
       border-radius: var(--radius-sm);
       padding: 6px 8px;
       box-shadow: 0 1px 2px color-mix(in oklch, black 8%, transparent);
+    }
+  }
+
+  &__event-head {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__event-not-marked {
+    display: none;
+    margin-left: auto;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid #fecaca;
+    border-radius: 999px;
+    background: #fef2f2;
+    padding: 0 6px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+    color: #b91c1c;
+    text-decoration: none;
+  }
+
+  &__event-not-marked-dot {
+    display: inline-block;
+    height: 6px;
+    width: 6px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: #ef4444;
+    box-shadow: 0 0 0 2px #fff;
+  }
+
+  &__event-not-marked-dot--solo {
+    margin-left: auto;
+  }
+
+  @container (min-width: 8rem) {
+    .calendar-page__event-not-marked {
+      display: inline-flex;
+    }
+
+    .calendar-page__event-not-marked-dot--solo {
+      display: none;
     }
   }
 
@@ -521,12 +587,13 @@
     height: 6px;
     width: 6px;
     border-radius: 999px;
-    background: var(--primary);
+    background: #6366f1;
 
-    &--group { background: var(--info); }
-    &--trial { background: var(--warning); }
-    &--consultation { background: var(--secondary); }
-    &--cancelled { background: var(--destructive); }
+    &--individual { background: #6366f1; }
+    &--group { background: #3b82f6; }
+    &--trial { background: #f59e0b; }
+    &--consultation { background: #a855f7; }
+    &--cancelled { background: #f87171; }
   }
 
   &__week,

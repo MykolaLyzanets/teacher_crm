@@ -1,10 +1,7 @@
 - content_for :title, "#{t('app.pages.materials.title')} | danlio"
 
 .materials-page
-  .materials-page__header
-    div
-      h1 = t('app.pages.materials.title')
-      p = t('app.pages.materials.description')
+  = render 'shared/page_heading', icon: 'book', tone: 'blue', title: t('app.pages.materials.title'), subtitle: t('app.pages.materials.description')
 
   - if @share_student.present?
     section.materials-page__share

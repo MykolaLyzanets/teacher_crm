@@ -5,7 +5,7 @@
   height: 72px;
   display: flex;
   align-items: center;
-  background: rgba(250, 249, 245, 0.9);
+  background: color-mix(in srgb, var(--background, #f8fafc) 90%, transparent);
   backdrop-filter: blur(12px);
 }
 
@@ -33,7 +33,7 @@
 }
 
 .nav a {
-  color: #45483f;
+  color: #334155;
   transition: color 0.2s ease;
 }
 
@@ -84,8 +84,8 @@
   display: flex;
   width: 40px;
   height: 40px;
-  border: 1px solid #dde0d5;
-  border-radius: 8px;
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 12px;
   background: #fff;
   padding: 0;
   align-items: center;

@@ -2,40 +2,40 @@
 
 .teachers-page__stats
   button.teachers-page__stat type="button" aria-label=t('app.teachers.stats_total') aria-pressed="false" data-filter="all" data-action="teachers#setStatsFilter" data-teachers-target="stat"
-    span.teachers-page__stat-icon
-      = icon_tag 'users-group', size: 26
+    span.icon-tile.icon-tile--blue.teachers-page__stat-icon aria-hidden="true"
+      = icon_tag 'users-group', size: 25
     span.teachers-page__stat-body
       span.teachers-page__stat-label = t('app.teachers.stats_total')
       span.teachers-page__stat-value = stats[:totalTeachers]
       span.teachers-page__stat-support = t('app.teachers.stats_total_support')
 
   button.teachers-page__stat type="button" aria-label=t('app.teachers.stats_active') aria-pressed="false" data-filter="active" data-action="teachers#setStatsFilter" data-teachers-target="stat"
-    span.teachers-page__stat-icon
-      = icon_tag 'user-check', size: 26
+    span.icon-tile.icon-tile--green.teachers-page__stat-icon aria-hidden="true"
+      = icon_tag 'user-check', size: 25
     span.teachers-page__stat-body
       span.teachers-page__stat-label = t('app.teachers.stats_active')
       span.teachers-page__stat-value = stats[:activeTeachers]
       span.teachers-page__stat-support = teacher_stats_supporting(stats, :active)
 
   button.teachers-page__stat type="button" aria-label=t('app.teachers.stats_with_students') aria-pressed="false" data-filter="withStudents" data-action="teachers#setStatsFilter" data-teachers-target="stat"
-    span.teachers-page__stat-icon
-      = icon_tag 'school', size: 26
+    span.icon-tile.icon-tile--violet.teachers-page__stat-icon aria-hidden="true"
+      = icon_tag 'school', size: 25
     span.teachers-page__stat-body
       span.teachers-page__stat-label = t('app.teachers.stats_with_students')
       span.teachers-page__stat-value = stats[:teachersWithStudents]
       span.teachers-page__stat-support = teacher_stats_supporting(stats, :with_students)
 
   = link_to calendar_path, class: 'teachers-page__stat teachers-page__stat--link', aria: { label: t('app.teachers.stats_lessons') } do
-    span.teachers-page__stat-icon
-      = icon_tag 'calendar-event', size: 26
+    span.icon-tile.icon-tile--orange.teachers-page__stat-icon aria-hidden="true"
+      = icon_tag 'calendar-event', size: 25
     span.teachers-page__stat-body
       span.teachers-page__stat-label = t('app.teachers.stats_lessons')
       span.teachers-page__stat-value = stats[:lessonsThisMonth]
       span.teachers-page__stat-support = teacher_stats_supporting(stats, :lessons)
 
   button.teachers-page__stat type="button" aria-label=t('app.teachers.stats_new') aria-pressed="false" data-filter="newThisMonth" data-action="teachers#setStatsFilter" data-teachers-target="stat"
-    span.teachers-page__stat-icon
-      = icon_tag 'chart-pie', size: 26
+    span.icon-tile.icon-tile--pink.teachers-page__stat-icon aria-hidden="true"
+      = icon_tag 'chart-pie', size: 25
     span.teachers-page__stat-body
       span.teachers-page__stat-label = t('app.teachers.stats_new')
       span.teachers-page__stat-value = stats[:newThisMonth]

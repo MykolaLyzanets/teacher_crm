@@ -14,13 +14,11 @@
 ]
   p.homework-page__toast hidden="hidden" role="status" data-homework-target="toast"
 
-  .homework-page__header
-    div
-      h1.homework-page__title = t('app.homework.title')
-      p.homework-page__subtitle = t('app.homework.subtitle')
+  - homework_actions = capture do
     button.homework-page__primary-btn type="button" data-action="homework#openAdd"
       = homework_icon 'plus', size: 20
       span = t('app.homework.add')
+  = render 'shared/page_heading', icon: 'book', tone: 'green', title: t('app.homework.title'), subtitle: t('app.homework.subtitle'), actions: homework_actions
 
   .homework-page__stats
     .homework-page__stat class=("is-warn" if summary[:toReview].positive?) data-homework-target="stat" data-stat="toReview"

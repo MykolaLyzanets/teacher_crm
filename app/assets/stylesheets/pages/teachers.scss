@@ -4,7 +4,7 @@
   margin: 0 auto;
   display: flex;
   width: 100%;
-  max-width: 1600px;
+  max-width: 100%;
   flex-direction: column;
   gap: 20px;
 
@@ -104,13 +104,13 @@
 
   &__stats {
     display: grid;
-    gap: 12px;
+    gap: 16px;
 
-    @media (min-width: 640px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    @media (min-width: 1100px) {
+    @media (min-width: 1280px) {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
@@ -121,36 +121,32 @@
     width: 100%;
     align-items: center;
     gap: 16px;
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--border);
-    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--line-soft, var(--border));
+    background: #fff;
     padding: 18px 20px;
     text-align: left;
-    box-shadow: 0 8px 24px color-mix(in oklch, black 8%, transparent);
+    box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
     color: inherit;
     text-decoration: none;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
     &:hover {
-      border-color: var(--border);
-      background: var(--card);
+      transform: translateY(-2px);
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
     }
 
     &[aria-pressed="true"] {
-      border-color: var(--primary);
-      background: var(--accent);
+      border-color: #c7d2fe;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15), 0 10px 15px -3px rgba(15, 23, 42, 0.08);
     }
   }
 
   &__stat-icon {
-    display: grid;
-    height: 56px;
-    width: 56px;
-    flex-shrink: 0;
-    place-items: center;
-    border-radius: var(--radius-xl);
-    background: var(--accent);
-    color: var(--foreground);
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
   }
 
   &__stat-label {
@@ -297,7 +293,7 @@
     display: none;
     gap: 16px;
     border-bottom: 1px solid var(--border);
-    background: var(--accent);
+    background: #f8fafc;
     padding: 12px 20px;
     font-size: var(--font-size-xs);
     font-weight: 600;

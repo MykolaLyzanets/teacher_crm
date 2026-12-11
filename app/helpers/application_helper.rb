@@ -73,32 +73,64 @@ module ApplicationHelper
 
   def calendar_preview_filters
     [
-      ['#66734a', t('home.calendar.filter_classes')],
-      ['#7d8b5c', t('home.calendar.filter_meetings')],
-      ['#96a077', t('home.calendar.filter_events')],
-      ['#a89a70', t('home.calendar.filter_personal')],
-      ['#a68a76', t('home.calendar.filter_reminders')]
+      ['#4f46e5', t('home.calendar.filter_classes')],
+      ['#6366f1', t('home.calendar.filter_meetings')],
+      ['#818cf8', t('home.calendar.filter_events')],
+      ['#a5b4fc', t('home.calendar.filter_personal')],
+      ['#9333ea', t('home.calendar.filter_reminders')]
     ]
   end
 
-  def app_nav_items
-    items = [
-      { path: dashboard_path, label: t('app.nav.dashboard'), icon: 'dashboard', match: 'dashboard' },
-      { path: teachers_path, label: t('app.nav.teachers'), icon: 'teachers', match: 'teachers' },
-      { path: students_path, label: t('app.nav.students'), icon: 'students', match: 'students' },
-      { path: calendar_path, label: t('app.nav.calendar'), icon: 'calendar', match: 'calendar' },
-      { path: lessons_path, label: t('app.nav.lessons'), icon: 'book', match: 'lessons' },
-      { path: homework_path, label: t('app.nav.homework'), icon: 'homework', match: 'homework' },
-      { path: payments_path, label: t('app.nav.payments'), icon: 'payments', match: 'payments' },
-      { path: reports_path, label: t('app.nav.reports'), icon: 'reports', match: 'reports' },
-      { path: messages_path, label: t('app.nav.messages'), icon: 'messages', match: 'messages' }
-    ]
+  def app_nav_groups
     hidden = []
     hidden << 'teachers' if !can_manage_teachers?
     hidden << 'payments' if !can_view_finance?
-    return items if hidden.empty?
 
-    items.reject { |item| hidden.include?(item[:match]) }
+    [
+      {
+        label: t('app.nav.groups.overview'),
+        items: [
+          { path: dashboard_path, label: t('app.nav.dashboard'), icon: 'dashboard', match: 'dashboard' }
+        ]
+      },
+      {
+        label: t('app.nav.groups.schedule'),
+        items: [
+          { path: calendar_path, label: t('app.nav.calendar'), icon: 'calendar', match: 'calendar' },
+          { path: lessons_path, label: t('app.nav.lessons'), icon: 'book', match: 'lessons' }
+        ]
+      },
+      {
+        label: t('app.nav.groups.people'),
+        items: [
+          { path: students_path, label: t('app.nav.students'), icon: 'students', match: 'students' },
+          { path: teachers_path, label: t('app.nav.teachers'), icon: 'teachers', match: 'teachers' },
+          { path: messages_path, label: t('app.nav.messages'), icon: 'messages', match: 'messages' }
+        ]
+      },
+      {
+        label: t('app.nav.groups.learning'),
+        items: [
+          { path: homework_path, label: t('app.nav.homework'), icon: 'homework', match: 'homework' }
+        ]
+      },
+      {
+        label: t('app.nav.groups.money'),
+        items: [
+          { path: payments_path, label: t('app.nav.payments'), icon: 'payments', match: 'payments' },
+          { path: reports_path, label: t('app.nav.reports'), icon: 'reports', match: 'reports' }
+        ]
+      }
+    ].filter_map do |group|
+      items = group[:items].reject { |item| hidden.include?(item[:match]) }
+      next if items.empty?
+
+      { label: group[:label], items: items }
+    end
+  end
+
+  def app_nav_items
+    app_nav_groups.flat_map { |group| group[:items] }
   end
 
   def signed_in_home_path

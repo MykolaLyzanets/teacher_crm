@@ -113,12 +113,12 @@ module StudentsHelper
     cards = [
       {
         id: 'all', label: t('app.students.stats_total'), value: total,
-        support: t('app.students.stats_total_support'), icon: 'students',
+        support: t('app.students.stats_total_support'), icon: 'users', tone: 'orange',
         aria: t('app.students.stats_total_aria')
       },
       {
         id: 'active', label: t('app.students.stats_active'), value: stats[:activeStudents],
-        support: percent_of_total(stats[:activeStudents], total), icon: 'grad',
+        support: percent_of_total(stats[:activeStudents], total), icon: 'school', tone: 'orange',
         aria: t('app.students.stats_active_aria')
       }
     ]
@@ -126,19 +126,19 @@ module StudentsHelper
       cards += [
         {
           id: 'assigned', label: t('app.students.stats_assigned'), value: stats[:assignedStudents],
-          support: percent_of_total(stats[:assignedStudents], total), icon: 'user-check',
+          support: percent_of_total(stats[:assignedStudents], total), icon: 'user-check', tone: 'pink',
           aria: t('app.students.stats_assigned_aria')
         },
         {
           id: 'unassigned', label: t('app.students.stats_unassigned'), value: stats[:unassignedStudents],
-          support: percent_of_total(stats[:unassignedStudents], total), icon: 'user-x',
+          support: percent_of_total(stats[:unassignedStudents], total), icon: 'user-x', tone: 'blue',
           aria: t('app.students.stats_unassigned_aria')
         }
       ]
     end
     cards << {
       id: 'newThisMonth', label: t('app.students.stats_new'), value: stats[:newThisMonth],
-      support: student_monthly_change_text(stats[:monthlyChangePercent]), icon: 'chart-pie',
+      support: student_monthly_change_text(stats[:monthlyChangePercent]), icon: 'chart-pie', tone: 'blue',
       aria: t('app.students.stats_new_aria')
     }
     cards

@@ -15,6 +15,8 @@ html lang="#{html_lang}"
       = stylesheet_link_tag "css/#{app_page_stylesheet}.min", "data-turbo-track": "reload"
     = csrf_meta_tags
     = render 'shared/appearance_boot'
+    script
+      | try{if(localStorage.getItem('danlio.sidebar.collapsed')==='1')document.documentElement.classList.add('sidebar-collapsed-boot')}catch(e){}
     = javascript_include_tag "theme", "data-turbo-track": "reload"
     = javascript_include_tag "application", "data-turbo-track": "reload", defer: true
     = csp_meta_tag
@@ -22,7 +24,7 @@ html lang="#{html_lang}"
 
   body.app-body class="#{controller_name}-#{action_name}"
     .app-shell data-controller="app-shell"
-      aside.app-shell__sidebar.app-shell__sidebar--desktop aria-label="Sidebar"
+      aside.app-shell__sidebar.app-shell__sidebar--desktop aria-label="Sidebar" data-app-shell-target="sidebar"
         = render 'shared/sidebar'
 
       .app-shell__drawer data-app-shell-target="drawer" hidden="hidden"
@@ -40,7 +42,8 @@ html lang="#{html_lang}"
         #flash
           = render 'layouts/flash'
         main.app-shell__content
-          = yield
+          .app-shell__content-inner
+            = yield
         - unless controller_name == 'calendar' && action_name == 'new'
           = turbo_frame_tag 'create_lesson'
         - unless lesson_modal_request?
