@@ -96,29 +96,29 @@ module ApplicationHelper
       {
         label: t('app.nav.groups.schedule'),
         items: [
-          { path: calendar_path, label: t('app.nav.calendar'), icon: 'calendar', match: 'calendar' },
-          { path: lessons_path, label: t('app.nav.lessons'), icon: 'book', match: 'lessons' }
+          { path: calendar_path, label: t('app.nav.calendar'), icon: 'calendar-event', match: 'calendar' },
+          { path: lessons_path, label: t('app.nav.lessons'), icon: 'clipboard-text', match: 'lessons' }
         ]
       },
       {
         label: t('app.nav.groups.people'),
         items: [
-          { path: students_path, label: t('app.nav.students'), icon: 'students', match: 'students' },
-          { path: teachers_path, label: t('app.nav.teachers'), icon: 'teachers', match: 'teachers' },
-          { path: messages_path, label: t('app.nav.messages'), icon: 'messages', match: 'messages' }
+          { path: students_path, label: t('app.nav.students'), icon: 'users', match: 'students' },
+          { path: teachers_path, label: t('app.nav.teachers'), icon: 'school', match: 'teachers' },
+          { path: messages_path, label: t('app.nav.messages'), icon: 'message-circle', match: 'messages' }
         ]
       },
       {
         label: t('app.nav.groups.learning'),
         items: [
-          { path: homework_path, label: t('app.nav.homework'), icon: 'homework', match: 'homework' }
+          { path: homework_path, label: t('app.nav.homework'), icon: 'book-2', match: 'homework' }
         ]
       },
       {
         label: t('app.nav.groups.money'),
         items: [
-          { path: payments_path, label: t('app.nav.payments'), icon: 'payments', match: 'payments' },
-          { path: reports_path, label: t('app.nav.reports'), icon: 'reports', match: 'reports' }
+          { path: payments_path, label: t('app.nav.payments'), icon: 'credit-card', match: 'payments' },
+          { path: reports_path, label: t('app.nav.reports'), icon: 'chart-bar', match: 'reports' }
         ]
       }
     ].filter_map do |group|

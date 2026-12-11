@@ -12,10 +12,10 @@ class PagesController < AppController
                 title: I18n.t("app.pages.#{key}.title"),
                 description: I18n.t("app.pages.#{key}.description"),
                 icon: {
-                  'homework' => 'homework',
+                  'homework' => 'book-2',
                   'materials' => 'folder',
-                  'reports' => 'reports',
-                  'messages' => 'messages'
+                  'reports' => 'chart-bar',
+                  'messages' => 'message-circle'
                 }[key]
               }
             else
