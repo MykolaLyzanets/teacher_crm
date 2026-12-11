@@ -34,7 +34,7 @@
                 - name = teacher[:displayName].presence || [teacher[:firstName], teacher[:lastName]].compact_blank.join(' ')
                 option value=teacher[:id] = name
 
-      - if can_assign_teacher?
+      - if can_manage_teachers?
         .students-page__bulk.students-page__bulk--hidden data-students-target="bulk"
           p data-students-target="bulkCount" = t('app.common.selected', count: 0)
           = form_with url: assign_dialog_students_path, method: :get, html: { id: 'bulk-assign-form', data: { turbo: true, turbo_frame: 'assign_dialog' } } do
@@ -52,8 +52,8 @@
 
     .students-page__table-wrap data-students-target="table"
       .students-page__table-head
-        span
-          - if can_assign_teacher?
+        - if can_manage_teachers?
+          span
             input type="checkbox" aria-label=t('app.students.select_all') data-students-target="selectAll" data-action="change->students#toggleAll"
         span = t('app.students.col_student')
         span = t('app.students.col_contact')
@@ -66,7 +66,7 @@
         - @students.each do |student|
           = render 'student_row', student: student, teachers: @teachers
 
-  - if can_assign_teacher?
+  - if can_manage_teachers?
     = turbo_frame_tag 'assign_dialog'
     = turbo_frame_tag 'status_dialog'
   = turbo_frame_tag 'delete_dialog'

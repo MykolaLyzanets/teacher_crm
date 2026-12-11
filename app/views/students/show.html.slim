@@ -14,7 +14,6 @@
   - homework = Array(@student_homework)
   - notes = Array(@student_notes)
   - upcoming = student_upcoming_lessons(lessons)
-  - next_lesson = upcoming.first
   - stats = student_profile_stats(lessons:, homework:)
   - activity = student_activity_items(lessons:, homework:, notes:, finance: @finance, include_finance: can_view_finance?)
   - content_for :title, "#{name} | danlio"
@@ -46,7 +45,7 @@
             = tab[:label]
 
       .students-page__tab-panel class=(active_tab == 'overview' ? nil : 'is-hidden') role="tabpanel" id="student-panel-overview" aria-labelledby="student-tab-overview" hidden=(active_tab == 'overview' ? nil : true) data-profile-tabs-target="panel" data-tab="overview"
-        = render 'students/profile/overview', student: student, upcoming: upcoming, next_lesson: next_lesson, activity: activity, pricing: @pricing, finance: @finance, balance_cents: @balance_cents
+        = render 'students/profile/overview', student: student, upcoming: upcoming, activity: activity, pricing: @pricing, finance: @finance, balance_cents: @balance_cents
 
       .students-page__tab-panel class=(active_tab == 'lessons' ? nil : 'is-hidden') role="tabpanel" id="student-panel-lessons" aria-labelledby="student-tab-lessons" hidden=(active_tab == 'lessons' ? nil : true) data-profile-tabs-target="panel" data-tab="lessons"
         = render 'students/profile/lessons', student: student, lessons: lessons

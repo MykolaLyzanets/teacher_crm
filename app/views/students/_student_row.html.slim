@@ -12,8 +12,8 @@ li.students-page__row[
   data-created=(student[:createdAt].to_s)
   data-id=student[:id]
 ]
-  .students-page__cell
-    - if can_assign_teacher?
+  - if can_manage_teachers?
+    .students-page__cell
       input type="checkbox" name="student_ids[]" value=student[:id] form="bulk-assign-form" aria-label=t('app.students.select_one', name: name) data-students-target="checkbox" data-action="change->students#syncSelection"
   .students-page__cell.students-page__student
     = student_avatar(student)

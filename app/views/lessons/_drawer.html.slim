@@ -155,9 +155,10 @@
           section.lessons-page__show-section
             .lessons-page__section-head
               h3.lessons-page__show-kicker = t('app.lessons.payment')
-              span.lessons-page__admin-lock
-                = lesson_icon 'lock', size: 14
-                = t('app.lessons.admin_only')
+              - if !current_workspace&.individual?
+                span.lessons-page__admin-lock
+                  = lesson_icon 'lock', size: 14
+                  = t('app.lessons.admin_only')
             - if payment[:group]
               .lessons-page__finance-students
                 - payment[:students].each do |row|

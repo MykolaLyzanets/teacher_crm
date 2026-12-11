@@ -171,7 +171,7 @@ RSpec.describe 'Individual user lessons', :individual_user, type: :request do
     end
   end
 
-  it 'hides teacher filter on lessons index for solo teacher' do
+  it 'hides teacher filter and column on lessons index for solo teacher' do
     create_individual_lesson!(
       teacher:,
       subject_record:,
@@ -183,6 +183,24 @@ RSpec.describe 'Individual user lessons', :individual_user, type: :request do
     get lessons_path
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include('data-lessons-target="teacher"')
+    expect(response.body).to include('lessons-page__table--no-teacher')
+  end
+
+  it 'shows payment in lesson details without school-admin-only badge' do
+    lesson = create_individual_lesson!(
+      teacher:,
+      subject_record:,
+      lesson_type:,
+      student:,
+      starts_at: 2.days.from_now.change(hour: 10, min: 0, sec: 0),
+      price_cents: 20_000
+    )
+
+    get lesson_path(id: lesson.id), headers: { 'Turbo-Frame' => 'lesson_details' }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t('app.lessons.payment'))
+    expect(response.body).not_to include(I18n.t('app.lessons.admin_only'))
   end
 
   it 'cannot complete a lesson from another workspace' do

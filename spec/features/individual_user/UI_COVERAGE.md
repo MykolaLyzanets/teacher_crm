@@ -113,8 +113,8 @@ Request suite: **47 examples, 0 failures** (`spec/requests/individual_user`, see
 | STU-007 | Students | Search | Input | Match name | Filters list | students/filters_spec.rb | Covered |
 | STU-008 | Students | Status filter | Select | Archived only | Shows archived | students/filters_spec.rb | Covered |
 | STU-009 | Students | Teacher filter | Select | Individual | Hidden (no school sections) | students/filters_spec.rb | Covered |
-| STU-010 | Students | Bulk assign | Button | Selected rows | Assign dialog opens | students/bulk_and_learner_spec.rb | Covered |
-| STU-011 | Students | Bulk status | Button | Selected rows → paused | Status updates | students/bulk_and_learner_spec.rb | Covered |
+| STU-010 | Students | Bulk assign | UI | Individual | Checkboxes + assign hidden (school-only) | students/bulk_and_learner_spec.rb | Covered |
+| STU-011 | Students | Bulk status | UI | Individual | Checkboxes + bulk bar hidden (school-only) | students/bulk_and_learner_spec.rb | Covered |
 | STU-012 | Student show | Tabs | Tab | Overview/lessons/HW/payments/notes | Panels switch | students/profile_tabs_spec.rb | Covered |
 | STU-013 | Student show | Status menu | Button | Change to paused | Status updates | students/profile_tabs_spec.rb | Covered |
 | STU-014 | Student show | Create lesson | Link | Opens calendar drawer | Drawer for student | students/profile_tabs_spec.rb | Covered |

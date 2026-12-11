@@ -617,7 +617,7 @@ RSpec.describe 'Lesson scheduling API' do
     expect(response.body).to include("data-cancel-reason=\"#{reason}\"")
   end
 
-  it 'hides the teacher filter for a single-teacher workspace' do
+  it 'hides the teacher filter and column for a single-teacher workspace' do
     workspace, teacher, subject_record, lesson_type, student = graph
     create(
       :lesson,
@@ -633,9 +633,10 @@ RSpec.describe 'Lesson scheduling API' do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include('data-lessons-target="teacher"')
+    expect(response.body).to include('lessons-page__table--no-teacher')
   end
 
-  it 'shows the teacher filter when multiple teachers exist' do
+  it 'shows the teacher filter and column when multiple teachers exist' do
     workspace, = graph
     create(:teacher_profile, workspace:)
     sign_in workspace.owner
@@ -644,6 +645,7 @@ RSpec.describe 'Lesson scheduling API' do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('data-lessons-target="teacher"')
+    expect(response.body).not_to include('lessons-page__table--no-teacher')
   end
 
   it 'lists lessons with newer ones first' do

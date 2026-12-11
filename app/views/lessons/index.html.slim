@@ -61,11 +61,16 @@
       button.lessons-page__clear type="button" data-action="lessons#clearFilters" = t('app.common.clear_filters')
 
     - show_lesson_price = can_view_finance?
-    .lessons-page__table class=('lessons-page__table--no-price' unless show_lesson_price) data-lessons-target="table" hidden=(true if @lessons.empty?)
+    - hide_teacher_col = @lock_teacher
+    - table_mods = []
+    - table_mods << 'lessons-page__table--no-price' if !show_lesson_price
+    - table_mods << 'lessons-page__table--no-teacher' if hide_teacher_col
+    .lessons-page__table class=table_mods.join(' ') data-lessons-target="table" hidden=(true if @lessons.empty?)
       .lessons-page__head
         span = t('app.lessons.col_when')
         span = t('app.lessons.col_party')
-        span = t('app.lessons.col_teacher')
+        - if !hide_teacher_col
+          span = t('app.lessons.col_teacher')
         span = t('app.lessons.col_subject')
         - if show_lesson_price
           span = t('app.lessons.col_price')
@@ -74,7 +79,7 @@
         span.lessons-page__head-actions = t('app.lessons.col_actions')
       ul.lessons-page__list
         - @lessons.each do |lesson|
-          = render 'row', lesson: lesson
+          = render 'row', lesson: lesson, hide_teacher_col: hide_teacher_col
 
   .lessons-page__cancel-tip hidden="hidden" role="tooltip" data-lessons-target="cancelTip"
 

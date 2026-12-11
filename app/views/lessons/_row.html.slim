@@ -3,6 +3,7 @@
 - subject = lesson_subject_label(lesson)
 - when_label = "#{format_lesson_day_short(lesson[:date])} · #{format_lesson_time_range(lesson[:startTime], lesson[:endTime])}"
 - show_lesson_price = can_view_finance?
+- hide_teacher_col = local_assigns.fetch(:hide_teacher_col) { @lock_teacher }
 
 li.lessons-page__row[
   data-lessons-target="row"
@@ -20,7 +21,9 @@ li.lessons-page__row[
       = render 'actions', lesson: lesson, subject: subject, upcoming: upcoming
     - students = Array(lesson[:students])
     p.lessons-page__muted.lessons-page__card-meta class=('lessons-page__card-meta--stack' if students.size > 1)
-      - if students.size > 1
+      - if hide_teacher_col
+        = lesson_students_links(lesson)
+      - elsif students.size > 1
         = lesson_students_links(lesson)
         span.lessons-page__card-teacher = lesson_teacher_link(lesson)
       - else
@@ -37,7 +40,8 @@ li.lessons-page__row[
       p.lessons-page__muted = format_lesson_time_range(lesson[:startTime], lesson[:endTime])
     div class="lessons-page__cell#{' lessons-page__cell--stack' if Array(lesson[:students]).size > 1}"
       = lesson_students_links(lesson)
-    p.lessons-page__cell = lesson_teacher_link(lesson)
+    - if !hide_teacher_col
+      p.lessons-page__cell = lesson_teacher_link(lesson)
     p.lessons-page__cell = subject
     - if show_lesson_price
       p.lessons-page__price = lesson_price_label(lesson)

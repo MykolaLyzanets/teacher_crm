@@ -1,33 +1,5 @@
 .students-page__profile-grid
   .students-page__profile-col
-    section.students-page__profile-panel
-      .students-page__profile-panel-head
-        h2 = t('app.students.next_lesson')
-      - if next_lesson
-        .students-page__next-lesson
-          div
-            p.students-page__next-date = student_profile_date_label(next_lesson[:date])
-            p.students-page__next-time = format_lesson_time_range(next_lesson[:startTime], next_lesson[:endTime])
-            p.students-page__next-title = next_lesson[:title].presence || next_lesson[:subject]
-            p.students-page__meta = t('app.students.with_teacher', name: next_lesson[:teacher])
-            p.students-page__meta
-              = next_lesson[:location].to_s == 'online' ? t('app.students.online_lesson') : t('app.students.in_person_lesson')
-              =< '·'
-              =< lesson_type_label(next_lesson)
-          .students-page__hero-actions
-            = link_to t('app.students.view_in_calendar'), calendar_path, class: 'students-page__ghost-btn'
-            = link_to t('app.students.open_lesson'), calendar_path(studentId: student[:id], lessonId: next_lesson[:id]), class: 'students-page__create-btn'
-      - else
-        .students-page__empty-card
-          .students-page__empty-icon
-            = icon_tag 'calendar-event', size: 20
-          div
-            p.students-page__empty-title = t('app.students.stats_no_upcoming')
-            p.students-page__empty-text = t('app.students.create_next_hint')
-          - if lesson_manageable?
-            = link_to new_calendar_path(student_id: student[:id]), class: 'students-page__create-btn', data: calendar_create_turbo_data do
-              = t('app.students.create_lesson')
-
     - if student_profile_school_sections?
       section.students-page__profile-panel
         .students-page__profile-panel-head
